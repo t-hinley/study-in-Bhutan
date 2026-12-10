@@ -1,0 +1,17 @@
+{% extends "auth_base.html" %}
+{% block title %}Your backup codes{% endblock %}
+{% block heading %}Save your backup codes{% endblock %}
+{% block subheading %}If you lose your phone, each of these codes lets you sign in once instead of the 6-digit code. They're shown only now, so keep them somewhere safe (a password manager, or printed and locked away).{% endblock %}
+{% block cardbody %}
+<div class="authcodes" id="codes" data-account="{{ account }}">
+  {% for c in codes %}<code>{{ c }}</code>{% endfor %}
+</div>
+<div class="authcodebtns">
+  <button type="button" class="authbtn2" id="codes-download">Download</button>
+  <button type="button" class="authbtn2" id="codes-copy">Copy</button>
+  <button type="button" class="authbtn2" id="codes-print">Print</button>
+</div>
+<label class="authcheck"><input type="checkbox" id="codes-saved"> I've saved these codes somewhere safe</label>
+<a class="authbtn is-disabled" id="codes-continue" href="{% if next %}{{ next }}{% else %}{% url 'admin:index' %}{% endif %}" aria-disabled="true"><span aria-hidden="true">&rarr;</span> Continue</a>
+<p class="authnote">Creating new codes later (from your Profile) cancels these ones.</p>
+{% endblock %}

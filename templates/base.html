@@ -1,0 +1,41 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Study in Bhutan{% endblock %}</title>
+<meta name="description" content="{% block description %}Find a program at a Bhutanese college, compare fees and intakes, and apply with free help from our counsellors.{% endblock %}">
+<link rel="canonical" href="{{ site_url }}{{ request.path }}">
+<meta property="og:title" content="{% block og_title %}Study in Bhutan{% endblock %}">
+<meta property="og:image" content="{{ site_url }}{% static 'images/bhutan-campus.jpg' %}">
+<link rel="icon" type="image/svg+xml" href="{% static 'core/logo.svg' %}">
+<link rel="preload" href="{% static 'core/fonts/alegreya-sans-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'core/fonts/alegreya-sans-latin-800-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'core/fonts.css' %}?v={{ asset_v }}">
+<link rel="stylesheet" href="{% static 'css/site.css' %}?v={{ asset_v }}">
+<script src="{% static 'js/site.js' %}?v={{ asset_v }}" defer></script>
+{% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="top" aria-label="Main"><div class="wrap">
+  <a class="logo" href="{% url 'core:home' %}"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L10 9 L15 16 L19 11 L26 24Z" fill="#7a1e2c"/><path d="M10 9 L12.5 13.5 L8 13.5Z" fill="#fff"/><circle cx="21" cy="6" r="3" fill="#f2a81d"/></svg>Study in Bhutan</a>
+  <div class="links">
+    <a href="{% url 'core:home' %}#why">Why Bhutan</a>
+    <a href="{% url 'core:programs' %}"{% if request.resolver_match.url_name == 'programs' or request.resolver_match.url_name == 'program' %} aria-current="page"{% endif %}>Programs</a>
+    <a href="{% url 'core:home' %}#how">How to apply</a>
+    <a href="{% url 'core:home' %}#living">Living here</a>
+    <a href="{% url 'core:home' %}#faq">FAQ</a>
+  </div>
+  <a class="btn sm" href="{% url 'core:apply' %}">Apply now</a>
+</div></nav>
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+<footer class="band foot"><div class="wrap cols">
+  <div><b class="fname">Study in Bhutan</b><p class="note">Help for international students who want to study at a college in Bhutan.{% if contact.operator %} Run by {{ contact.operator }}.{% endif %} Not an official government or university service.</p></div>
+  <div><b>Explore</b><br><a href="{% url 'core:programs' %}">Programs</a><br><a href="{% url 'core:home' %}#how">How to apply</a><br><a href="{% url 'core:home' %}#living">Living here</a><br><a href="{% url 'core:privacy' %}">Privacy</a></div>
+  <div><b>Contact</b><br>{% if contact.email %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a><br>{% endif %}{% if contact.phone_display %}<a href="tel:{{ contact.phone_tel }}">{{ contact.phone_display }}</a><br>{% endif %}{{ contact.address }}<br><a href="{% url 'core:apply' %}">Send us a question</a></div>
+</div></footer>
+</body>
+</html>

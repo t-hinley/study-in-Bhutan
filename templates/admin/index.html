@@ -1,0 +1,21 @@
+{% extends "admin/base_site.html" %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}<h1>Dashboard</h1>{% endblock %}
+{% block content %}
+<div class="sib-cards">
+  {% for c in cards %}<a class="sib-card" href="{{ c.url }}"><span class="sib-ico">{{ c.icon|safe }}</span><b>{{ c.n }}</b><span>{{ c.label }}</span></a>{% endfor %}
+</div>
+<section class="sib-panel">
+  <h2>Latest enquiries</h2>
+  {% if recent %}
+  <table class="sib-table">
+    <thead><tr><th>Student</th><th>Program</th><th>Intake</th><th>Status</th><th>Received</th></tr></thead>
+    <tbody>{% for e in recent %}<tr>
+      <td><a href="{% url 'admin:core_enquiry_change' e.pk %}">{{ e.full_name }}</a><br><small>{{ e.citizenship }}</small></td>
+      <td>{{ e.program_name|default:"General enquiry" }}</td><td>{{ e.intake|default:"-" }}</td>
+      <td>{{ e.get_status_display }}</td><td>{{ e.created_at|date:"j M Y" }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p>No enquiries yet. They appear here when students use the apply form.</p>{% endif %}
+</section>
+{% endblock %}
+{% block sidebar %}{% endblock %}

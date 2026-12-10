@@ -1,0 +1,268 @@
+import re
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.text import slugify
+
+LEVELS = [
+    ("Diploma", "Diploma"),
+    ("Bachelor", "Bachelor's"),
+    ("Graduate", "Postgraduate diploma"),
+    ("Master", "Master's"),
+    ("Short", "Short course"),
+]
+FIELDS = [(f, f) for f in (
+    "Engineering & IT", "Architecture", "Business", "Education", "Health", "Science",
+    "Environment & agriculture", "Humanities & culture")]
+
+
+def unique_slug(instance, text, field="slug"):
+    """A web address part from the name, made unique with -2, -3 ... when needed."""
+    base = slugify(text)[:70] or "item"
+    slug, n = base, 2
+    qs = type(instance)._default_manager.exclude(pk=instance.pk)
+    while qs.filter(**{field: slug}).exists():
+        slug, n = f"{base}-{n}", n + 1
+    return slug
+
+
+# ---- Intakes -------------------------------------------------------------------------------------------------
+_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+_INTAKE_RE = re.compile(r"^([A-Za-z]{3,9})\.?[\s,/-]*(\d{4})?$")
+INTAKES_HELP = ("One intake per line, e.g. 'Jul' or 'Jul 2027'. Each one repeats every year: once the month starts it "
+                "is no longer offered and next year's intake is shown instead. Add '| open' when applications are "
+                "open, e.g. 'Jul | open'. Students choose one when they apply.")
+
+
+def parse_intakes(text, today=None):
+    """[{'label': 'Jul 2027', 'open': True}, ...] from one intake per line ('Jul 2027 | open').
+
+    A month ('Jul' or 'Jul 2027') is a yearly intake, shown as its next start that has not begun yet; a year only
+    sets the first one. Lines that are not a month (e.g. 'Semester 1') are shown as written. Sorted by date.
+    """
+    today = today or timezone.localdate()
+    dated, other, seen = [], [], set()
+    for line in (text or "").splitlines():
+        label, _, flag = line.partition("|")
+        label, is_open = label.strip(), flag.strip().lower() == "open"
+        if not label:
+            continue
+        m = _INTAKE_RE.match(label)
+        key = m.group(1)[:3].lower() if m else ""
+        if key not in _MONTHS:
+            if label[:40] not in seen:
+                seen.add(label[:40])
+                other.append({"label": label[:40], "open": is_open})
+            continue
+        month = _MONTHS.index(key) + 1
+        year = int(m.group(2)) if m.group(2) else today.year
+        if (year, month) <= (today.year, today.month):
+            year = today.year if month > today.month else today.year + 1
+        text_label = f"{_MONTHS[month - 1].title()} {year}"
+        if text_label not in seen:
+            seen.add(text_label)
+            dated.append(((year, month), {"label": text_label, "open": is_open}))
+    return [i for _, i in sorted(dated, key=lambda d: d[0])] + other
+
+
+# ---- Institutions and programs ------------------------------------------------------------------------------
+class Institution(models.Model):
+    name = models.CharField(max_length=160, unique=True)
+    short_name = models.CharField(max_length=20, blank=True, help_text="For example CST. Shown on cards.")
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT, related_name="colleges",
+                               verbose_name="Part of",
+                               help_text="For a college of a university, choose the university (one level only).")
+    town = models.CharField(max_length=80, blank=True, help_text="For example Phuentsholing.")
+    district = models.CharField(max_length=80, blank=True, verbose_name="Dzongkhag")
+    description = models.TextField(max_length=1200, blank=True)
+    website_url = models.URLField(blank=True, verbose_name="Website")
+    colour = models.CharField(max_length=7, default="#7A1E2C", help_text="Badge colour on the cards, e.g. #7A1E2C.")
+    show_on_website = models.BooleanField(default=True)
+    sort_order = models.PositiveIntegerField(default=100)
+    slug = models.SlugField(max_length=80, unique=True, blank=True, help_text="Web address. Filled in automatically.")
+
+    class Meta:
+        ordering = ["sort_order", "name"]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def label(self):
+        return self.short_name or self.name
+
+    @property
+    def place(self):
+        parts = [self.town] + ([self.district] if self.district != self.town else [])
+        return ", ".join(p for p in parts if p)
+
+    def clean(self):
+        if self.colour and not re.fullmatch(r"#[0-9A-Fa-f]{6}", self.colour):
+            raise ValidationError({"colour": "Use a colour like #7A1E2C."})
+        if self.parent_id:
+            if self.parent_id == self.pk:
+                raise ValidationError({"parent": "An institution can't be part of itself."})
+            if self.parent.parent_id:
+                raise ValidationError({"parent": "Choose a university that is not itself part of another one."})
+            if self.pk and self.colleges.exists():
+                raise ValidationError({"parent": "This institution has its own colleges, so it can't be part of another one."})
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = unique_slug(self, self.short_name or self.name)
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse("core:institution", args=[self.slug])
+
+
+class ProgramQuerySet(models.QuerySet):
+    def live(self):
+        return self.filter(is_active=True, institution__show_on_website=True).select_related(
+            "institution", "institution__parent")
+
+
+class Program(models.Model):
+    institution = models.ForeignKey(Institution, on_delete=models.PROTECT, related_name="programs")
+    name = models.CharField(max_length=180, verbose_name="Program name")
+    level = models.CharField(max_length=10, choices=LEVELS)
+    field = models.CharField(max_length=40, choices=FIELDS, verbose_name="Field of study")
+    duration = models.CharField(max_length=60, blank=True, help_text="For example: 4 years, full time.")
+    fee_usd = models.PositiveIntegerField(null=True, blank=True, verbose_name="Yearly fee (US$)",
+                                          help_text="Tuition for international students per year, in US dollars. "
+                                                    "Empty: shown as 'Fee on request'.")
+    fee_note = models.CharField(max_length=120, blank=True,
+                                help_text="Optional, e.g. 'Nu 95,000 for SAARC students'.")
+    intakes = models.TextField(blank=True, help_text=INTAKES_HELP)
+    apply_by = models.DateField(null=True, blank=True, verbose_name="Apply by",
+                                help_text="Application deadline. Programs can be sorted by it.")
+    description = models.TextField(max_length=1500, blank=True, help_text="60 to 120 words: what students learn and who it suits.")
+    entry_requirements = models.TextField(max_length=1000, blank=True)
+    is_active = models.BooleanField(default=True, verbose_name="Show on website")
+    details_confirmed = models.BooleanField(default=False, help_text="Tick when the fee, intakes and deadline have "
+                                            "been checked with the college. Until then the page says they may change.")
+    slug = models.SlugField(max_length=90, unique=True, blank=True, help_text="Web address. Filled in automatically.")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects = ProgramQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return f"{self.name} ({self.institution.label})"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = unique_slug(self, f"{self.institution.short_name or self.institution.name} {self.name}")
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse("core:program", args=[self.slug])
+
+    @property
+    def intake_list(self):
+        return parse_intakes(self.intakes)
+
+    @property
+    def is_open(self):
+        return any(i["open"] for i in self.intake_list)
+
+    @property
+    def deadline_passed(self):
+        return bool(self.apply_by and self.apply_by < timezone.localdate())
+
+
+# ---- Enquiries ------------------------------------------------------------------------------------------------
+class Enquiry(models.Model):
+    NEW, CONTACTED, APPLIED, OFFER, ENROLLED, CLOSED = "new", "contacted", "applied", "offer", "enrolled", "closed"
+    STATUSES = [(NEW, "New"), (CONTACTED, "Contacted"), (APPLIED, "Applied to college"), (OFFER, "Offer received"),
+                (ENROLLED, "Enrolled"), (CLOSED, "Closed")]
+
+    program = models.ForeignKey(Program, null=True, blank=True, on_delete=models.SET_NULL, related_name="enquiries")
+    program_name = models.CharField(max_length=260, blank=True, help_text="Kept even if the program is removed later.")
+    full_name = models.CharField(max_length=120)
+    email = models.EmailField()
+    phone = models.CharField(max_length=30)
+    citizenship = models.CharField(max_length=80, verbose_name="Country of citizenship")
+    intake = models.CharField(max_length=40, blank=True, verbose_name="Preferred intake")
+    education = models.CharField(max_length=160, blank=True, verbose_name="Highest qualification")
+    english = models.CharField(max_length=80, blank=True, verbose_name="English test or score")
+    message = models.TextField(max_length=1500, blank=True)
+    status = models.CharField(max_length=10, choices=STATUSES, default=NEW)
+    assigned_to = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                    related_name="enquiries", limit_choices_to={"is_staff": True})
+    staff_notes = models.TextField(blank=True, help_text="Only staff see these.")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Received")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name_plural = "enquiries"
+
+    def __str__(self):
+        return f"{self.full_name} – {self.program_name or 'General enquiry'}"
+
+
+# ---- Page content -----------------------------------------------------------------------------------------------
+class Faq(models.Model):
+    question = models.CharField(max_length=200)
+    answer = models.TextField(max_length=1500)
+    sort_order = models.PositiveIntegerField(default=100)
+    is_active = models.BooleanField(default=True, verbose_name="Show on website")
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        verbose_name = "FAQ"
+        verbose_name_plural = "FAQs"
+
+    def __str__(self):
+        return self.question
+
+
+class CostItem(models.Model):
+    item = models.CharField(max_length=80)
+    per_month = models.CharField(max_length=40, verbose_name="Per month (US$)", help_text="For example: 60 to 120")
+    sort_order = models.PositiveIntegerField(default=100)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        verbose_name = "living cost"
+        verbose_name_plural = "living costs"
+
+    def __str__(self):
+        return self.item
+
+
+# ---- Two-step admin sign-in ---------------------------------------------------------------------------------------
+class AuthenticatorDevice(models.Model):
+    """A staff member's authenticator app, for two-step admin sign-in. Deleting it makes them set up the app
+    again at their next sign-in (e.g. after losing their phone)."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="authenticator")
+    secret = models.CharField(max_length=64, editable=False)
+    confirmed = models.BooleanField("Set up", default=False)
+    last_used_step = models.BigIntegerField(default=-1, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    confirmed_at = models.DateTimeField("Set up on", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "authenticator app"
+        verbose_name_plural = "authenticator apps"
+
+    def __str__(self):
+        return f"Authenticator app – {self.user.get_username()}"
+
+
+class BackupCode(models.Model):
+    """Single-use backup codes for two-step sign-in when the phone is lost. Only a keyed hash is stored."""
+
+    device = models.ForeignKey(AuthenticatorDevice, on_delete=models.CASCADE, related_name="backup_codes")
+    code_hash = models.CharField(max_length=64, editable=False)
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "backup code"

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Ask a counsellor – Study in Bhutan{% endblock %}
+{% block content %}
+<section class="band"><div class="wrap narrow">
+  <h1 class="pageh">Ask a counsellor</h1>
+  <p class="lead">Not sure which program suits you, or have a question about studying in Bhutan? Send us your details and a counsellor will contact you. It's free.</p>
+  <p class="note">Already know what you want? <a href="{% url 'core:programs' %}">Find your program</a> and apply from its page.</p>
+  <div class="applybox">{% include "core/_apply_form.html" %}</div>
+</div></section>
+{% endblock %}
