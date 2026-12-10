@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Thank you – Study in Bhutan{% endblock %}
+{% block content %}
+<section class="band"><div class="wrap narrow center">
+  <div class="tick" aria-hidden="true">✓</div>
+  <h1 class="pageh">Thank you, we have your enquiry</h1>
+  <p class="lead">{% if program_name %}You asked about <b>{{ program_name }}</b>. {% endif %}A counsellor will contact you within two working days to check your documents and explain the next steps.</p>
+  <p><a class="btn" href="{% url 'core:programs' %}">Look at more programs</a> <a class="btn alt" href="{% url 'core:home' %}#living">Read about living in Bhutan</a></p>
+</div></section>
+{% endblock %}

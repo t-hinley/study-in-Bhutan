@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ inst.name }} – Study in Bhutan{% endblock %}
+{% block content %}
+<section class="band phead"><div class="wrap">
+  <p class="crumbs"><a href="{% url 'core:programs' %}">Programs</a>{% if inst.parent %} › <a href="{{ inst.parent.get_absolute_url }}">{{ inst.parent.name }}</a>{% endif %}</p>
+  <div class="ihead"><span class="badge big" style="background:{{ inst.colour }}">{{ inst.label }}</span>
+  <div><h1 class="pageh">{{ inst.name }}</h1>{% if inst.place %}<p class="inst">{{ inst.place }}</p>{% endif %}</div></div>
+  {% if inst.description %}<p class="lead">{{ inst.description }}</p>{% endif %}
+  {% if inst.website_url %}<p><a href="{{ inst.website_url }}" rel="noopener">Visit the {{ inst.label }} website ↗</a></p>{% endif %}
+</div></section>
+{% if colleges %}<section class="band"><div class="wrap">
+  <h2>{{ colleges|length }} colleges</h2>
+  <div class="unis">{% for c in colleges %}<a class="uni" href="{{ c.get_absolute_url }}"><span class="badge big" style="background:{{ c.colour }}">{{ c.label }}</span><span><b>{{ c.name }}</b><small>{% if c.town %}{{ c.town }} · {% endif %}{{ c.n }} program{{ c.n|pluralize }}</small></span></a>{% endfor %}</div>
+  <p class="gap"><a class="btn alt" href="{% url 'core:programs' %}?college={{ inst.slug }}">See all programs at {{ inst.label }}</a></p>
+</div></section>{% endif %}
+{% if programs %}<section class="band progs"><div class="wrap">
+  <h2>Programs</h2>
+  <div class="grid">{% for p in programs %}{% include "core/_program_card.html" %}{% endfor %}</div>
+</div></section>{% endif %}
+{% endblock %}

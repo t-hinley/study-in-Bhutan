@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Privacy – Study in Bhutan{% endblock %}
+{% block content %}
+<section class="band"><div class="wrap narrow">
+  <h1 class="pageh">Privacy</h1>
+  <p>When you send the apply form we keep the details you type in: your name, email, mobile number, citizenship, the program and intake you chose, and anything else you write.</p>
+  <h3>How we use them</h3>
+  <p>Only to contact you about studying in Bhutan and to help you apply. With your agreement, we share them with the college you apply to. We never sell them or use them for unrelated advertising.</p>
+  <h3>Who sees them</h3>
+  <p>Our counsellors and administrators, who sign in with a password and a code from an authenticator app. Emails about your enquiry go to our team's inbox.</p>
+  <h3>How long we keep them</h3>
+  <p>For as long as we are helping you, and then for up to two years unless you ask us to delete them sooner.</p>
+  <h3>Your choices</h3>
+  <p>You can ask to see, correct or delete your details at any time{% if contact.email %} by emailing <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% endif %}.</p>
+  <h3>Cookies</h3>
+  <p>The public pages set no tracking or advertising cookies. A security cookie is used when you send a form.</p>
+</div></section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{% if college %}Programs at {{ college.name }}{% else %}Programs{% endif %} – Study in Bhutan{% endblock %}
+{% block content %}
+<section class="band progs"><div class="wrap">
+  <h1 class="pageh">{% if college %}Programs at {{ college.name }}{% else %}Find your program{% endif %}</h1>
+  <form class="filters" method="get" action="{% url 'core:programs' %}" data-autosubmit>
+    <div class="wide"><label for="q">Search</label><input id="q" name="q" type="search" value="{{ picked.q }}" placeholder="Program, college or town"></div>
+    <div><label for="lv">Level</label><select id="lv" name="level"><option value="">Any level</option>{% for v, l in levels %}<option value="{{ v }}"{% if picked.level == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div><label for="col">College</label><select id="col" name="college"><option value="">Any college</option>{% for c in colleges %}<option value="{{ c.slug }}"{% if picked.college == c.slug %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div><label for="sort">Sort by</label><select id="sort" name="sort">{% for v, l in sorts %}<option value="{{ v }}"{% if sort == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <input type="hidden" name="field" value="{{ picked.field }}">
+    <div class="go"><button class="btn" type="submit">Search</button></div>
+  </form>
+  <div class="chips" role="group" aria-label="Field of study">
+    <a class="chip" href="?{% if picked.q %}q={{ picked.q|urlencode }}&amp;{% endif %}level={{ picked.level }}&amp;college={{ picked.college }}&amp;sort={{ sort }}"{% if not picked.field %} aria-current="true"{% endif %}>All fields</a>
+    {% for f in fields %}<a class="chip" href="?{% if picked.q %}q={{ picked.q|urlencode }}&amp;{% endif %}level={{ picked.level }}&amp;college={{ picked.college }}&amp;sort={{ sort }}&amp;field={{ f|urlencode }}"{% if picked.field == f %} aria-current="true"{% endif %}>{{ f }}</a>{% endfor %}
+  </div>
+  <p class="note" aria-live="polite">{{ programs|length }} of {{ total }} program{{ total|pluralize }}</p>
+  {% if programs %}<div class="grid">{% for p in programs %}{% include "core/_program_card.html" %}{% endfor %}</div>
+  {% else %}<div class="empty"><h3>No programs match</h3><p>Try a different word or clear the filters.</p><a class="btn sm alt" href="{% url 'core:programs' %}">Clear filters</a> <a class="btn sm" href="{% url 'core:apply' %}">Ask a counsellor</a></div>{% endif %}
+</div></section>
+{% endblock %}

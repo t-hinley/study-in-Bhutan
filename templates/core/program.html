@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}{{ program.name }} – {{ program.institution.name }} – Study in Bhutan{% endblock %}
+{% block description %}{{ program.name }} at {{ program.institution.name }}{% if program.institution.town %}, {{ program.institution.town }}{% endif %}. Fees, intakes and how to apply.{% endblock %}
+{% block content %}
+<section class="band phead"><div class="wrap">
+  <p class="crumbs"><a href="{% url 'core:programs' %}">Programs</a> › <a href="{{ program.institution.get_absolute_url }}">{{ program.institution.name }}</a></p>
+  <div class="meta"><span class="tag">{{ program.get_level_display }}</span><span class="tag">{{ program.field }}</span>{% if program.is_open %}<span class="tag open">Applications open</span>{% endif %}</div>
+  <h1 class="pageh">{{ program.name }}</h1>
+  <p class="inst"><span class="badge" style="background:{{ program.institution.colour }}">{{ program.institution.label }}</span> {{ program.institution.name }}{% if program.institution.parent %}, {{ program.institution.parent.name }}{% endif %}{% if program.institution.place %} · {{ program.institution.place }}{% endif %}</p>
+  <dl class="facts4">
+    <div><dt>Yearly fee</dt><dd>{% if program.fee_usd %}US${{ program.fee_usd|intcomma }}{% else %}On request{% endif %}</dd>{% if program.fee_note %}<small>{{ program.fee_note }}</small>{% endif %}</div>
+    <div><dt>Length</dt><dd>{{ program.duration|default:"Ask us" }}</dd></div>
+    <div><dt>Intakes</dt><dd>{% for i in program.intake_list %}{{ i.label }}{% if not forloop.last %}, {% endif %}{% empty %}Ask us{% endfor %}</dd></div>
+    <div><dt>Apply by</dt><dd>{% if program.apply_by %}{{ program.apply_by|date:"j M Y" }}{% else %}Ask us{% endif %}</dd>{% if program.deadline_passed %}<small>This year's deadline has passed: ask us about the next intake.</small>{% endif %}</div>
+  </dl>
+  {% if not program.details_confirmed %}<p class="note">The fee, intakes and deadline are being confirmed with the college. Your counsellor checks them with you before you apply.</p>{% endif %}
+</div></section>
+<section class="band"><div class="wrap two">
+  <div>
+    {% if program.description %}<h2>About this program</h2><p>{{ program.description|linebreaksbr }}</p>{% endif %}
+    {% if program.entry_requirements %}<h3>Entry requirements</h3><p>{{ program.entry_requirements|linebreaksbr }}</p>{% endif %}
+    {% if program.institution.description %}<h3>About {{ program.institution.label }}</h3><p>{{ program.institution.description }}</p>{% endif %}
+    {% if program.institution.website_url %}<p><a href="{{ program.institution.website_url }}" rel="noopener">Visit the {{ program.institution.label }} website ↗</a></p>{% endif %}
+  </div>
+  <div class="applybox" id="apply">
+    <h2>Apply for this program</h2>
+    <p class="note">Leave your details and a counsellor contacts you to check your documents and apply with you. It's free.</p>
+    {% include "core/_apply_form.html" %}
+  </div>
+</div></section>
+{% if similar %}<section class="band progs"><div class="wrap"><h2>Similar programs</h2><div class="grid">{% for p in similar %}{% include "core/_program_card.html" %}{% endfor %}</div></div></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}{% load static %}
+{% block content %}
+<header class="hero" id="top">
+  <img class="bgimg" src="{% static 'images/bhutan-campus.jpg' %}" alt="A red-roofed campus on a forested ridge below mountains in Bhutan">
+  <div class="in">
+    <h1>Study where the mountains teach too</h1>
+    <p>Find a program at a Bhutanese college, apply with free help from our counsellors, and get ready for life in Thimphu, Paro or beyond.</p>
+    <form class="search" action="{% url 'core:programs' %}" method="get" role="search">
+      <input name="q" type="search" placeholder="Try 'engineering', 'business' or 'education'" aria-label="Search programs">
+      <select name="level" aria-label="Level"><option value="">Any level</option>{% for v, l in levels %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+      <select name="field" aria-label="Field of study"><option value="">Any field</option>{% for f in fields %}<option>{{ f }}</option>{% endfor %}</select>
+      <button class="btn" type="submit">Search programs</button>
+    </form>
+  </div>
+</header>
+
+<section class="band" id="why"><div class="wrap">
+  <h2>Why choose Bhutan</h2>
+  <p class="lead">Bhutan is one of the few places where what you learn in class is visible from your window. It is a small Himalayan kingdom that measures progress by wellbeing as well as wealth, keeps most of its land under forest, and teaches in English. For an international student that means a degree with real substance, and years in a culture very few people ever get to live inside.</p>
+  <div class="facts">{% for title, text in why %}<div class="fact"><b>{{ title }}</b>{{ text }}</div>{% endfor %}</div>
+  <p class="note gap">Studying here also means mountain weather, limited nightlife and a slower pace. Most students count that as part of the appeal.</p>
+</div></section>
+
+<section class="band progs" id="programs"><div class="wrap">
+  <div class="hd"><h2>Find your program</h2><a class="btn alt" href="{% url 'core:programs' %}">See all {{ program_count }} programs</a></div>
+  <p class="note">{{ program_count }} program{{ program_count|pluralize }} at {{ institution_count }} college{{ institution_count|pluralize }}. Fees, intakes and deadlines are checked with each college; your counsellor confirms them before you apply.</p>
+  {% if universities %}<div class="unis">{% for u in universities %}<a class="uni" href="{{ u.get_absolute_url }}"><span class="badge big" style="background:{{ u.colour }}">{{ u.label }}</span><span><b>{{ u.name }}</b><small>{% if u.college_list %}{{ u.college_list|length }} colleges · {% endif %}{{ u.program_total }} program{{ u.program_total|pluralize }}</small></span></a>{% endfor %}</div>{% endif %}
+  <div class="chips" role="group" aria-label="Field of study">{% for f in fields %}<a class="chip" href="{% url 'core:programs' %}?field={{ f|urlencode }}">{{ f }}</a>{% endfor %}</div>
+  {% if featured %}<h3 class="sub">Programs to explore</h3><div class="grid">{% for p in featured %}{% include "core/_program_card.html" %}{% endfor %}</div>{% endif %}
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <h2>How applying works</h2>
+  <div class="steps">{% for title, text, bg, fg in steps %}<div class="step"><div class="flag" style="background:{{ bg }};color:{{ fg }}">{{ forloop.counter }}</div><h3>{{ title }}</h3><p>{{ text }}</p></div>{% endfor %}</div>
+  <p><a class="btn" href="{% url 'core:programs' %}">Choose a program</a> <a class="btn alt" href="{% url 'core:apply' %}">Not sure yet? Ask us</a></p>
+</div></section>
+
+<section class="band" id="living"><div class="wrap two">
+  <div>
+    <h2>Living in Bhutan</h2>
+    <p>Most colleges offer hostel places, and towns are small and walkable. Winters are cold in the north and in high valleys, and summers bring the monsoon to the south.</p>
+    <h3>Student visa</h3>
+    <p>International students need a student visa or entry permit, usually arranged with help from the admitting college. Rules, fees and any Sustainable Development Fee exemptions change, so always check the current <a href="{{ visa_url }}" rel="noopener">Department of Immigration guideline for international students</a>.</p>
+    <h3>Money</h3>
+    <p>The currency is the ngultrum (Nu.), pegged one to one with the Indian rupee. Cards work in larger towns, but carry cash elsewhere.</p>
+  </div>
+  <div>
+    <h3>Rough monthly costs</h3>
+    {% if costs %}<div class="tablewrap"><table>
+      <thead><tr><th>Item</th><th class="n">Per month (US$)</th></tr></thead>
+      <tbody>{% for c in costs %}<tr><td>{{ c.item }}</td><td class="n">{{ c.per_month }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="note gap">A guide only. Prices differ between towns and colleges; ask your counsellor for current figures.</p>
+    {% else %}<p class="note">Ask your counsellor for current living costs.</p>{% endif %}
+  </div>
+</div></section>
+
+{% if faqs %}<section class="band soft" id="faq"><div class="wrap">
+  <h2>Questions students ask</h2>
+  {% for f in faqs %}<details><summary>{{ f.question }}</summary><p>{{ f.answer|linebreaksbr }}</p></details>{% endfor %}
+</div></section>{% endif %}
+
+<section class="band cta"><div class="wrap">
+  <h2>Ready to start your application?</h2>
+  <p>Choose a program and send your details. A counsellor contacts you to check your documents and apply with you. It's free.</p>
+  <a class="btn" href="{% url 'core:programs' %}">Find your program</a>
+</div></section>
+{% endblock %}

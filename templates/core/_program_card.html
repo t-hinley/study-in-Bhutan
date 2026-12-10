@@ -1,0 +1,10 @@
+{% load humanize %}<article class="pc">
+  <div class="meta"><span class="tag">{{ p.get_level_display }}</span>{% if p.duration %}<span class="tag">{{ p.duration }}</span>{% endif %}{% if p.is_open %}<span class="tag open">Applications open</span>{% endif %}</div>
+  <h3><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></h3>
+  <div class="inst"><span class="badge" style="background:{{ p.institution.colour }}">{{ p.institution.label }}</span> {{ p.institution.name }}{% if p.institution.town %} · {{ p.institution.town }}{% endif %}</div>
+  {% if p.apply_by %}<div class="note">{% if p.deadline_passed %}Deadline passed ({{ p.apply_by|date:"j M Y" }}){% else %}Apply by {{ p.apply_by|date:"j M Y" }}{% endif %}</div>{% elif p.intake_list %}<div class="note">Next intake: {{ p.intake_list.0.label }}</div>{% endif %}
+  <div class="row">
+    <span class="fee">{% if p.fee_usd %}US${{ p.fee_usd|intcomma }}<span class="note"> /yr</span>{% else %}<span class="note">Fee on request</span>{% endif %}</span>
+    <a class="btn sm" href="{{ p.get_absolute_url }}#apply" aria-label="Apply for {{ p.name }}">Apply</a>
+  </div>
+</article>

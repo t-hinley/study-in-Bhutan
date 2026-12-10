@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page not found – Study in Bhutan{% endblock %}
+{% block content %}
+<section class="band"><div class="wrap narrow center">
+  <h1 class="pageh">We can't find that page</h1>
+  <p class="lead">The program may have moved or closed.</p>
+  <p><a class="btn" href="{% url 'core:programs' %}">Browse programs</a> <a class="btn alt" href="{% url 'core:home' %}">Home</a></p>
+</div></section>
+{% endblock %}

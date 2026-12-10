@@ -1,0 +1,30 @@
+# Study in Bhutan website
+
+Django 5.2 site for international students who want to study in Bhutan. Separate project from SD Education
+(own database and admin); admin sign-in, security headers and deploy files follow SD Recruitment.
+
+## Run and test
+- `DJANGO_DEBUG=True python manage.py runserver`; settings from `.env` (copy `.env.example`, never commit `.env`).
+- Tests: `DJANGO_DEBUG=True python manage.py test` (SQLite, a few seconds). Run them before finishing a change.
+- Sample data: `python manage.py seed_bhutan` (`--remove`): RUB, its nine colleges and their programs (copied from
+  SD Education's `add_rub`; fees and deadlines empty, `details_confirmed` off), FAQs, living costs.
+
+## Layout
+- `config/settings.py` (reads `.env`), `config/urls.py`.
+- `core/models.py`: `Institution` (`parent` = "Part of", one level), `Program` (`objects.live()`, `intake_list` from
+  `parse_intakes`: months repeat yearly), `Enquiry`, `Faq`, `CostItem`, `AuthenticatorDevice`, `BackupCode`.
+- `core/views.py`: home, programs (`search_programs`: q / level / field / college / sort), program (apply form),
+  institution, apply (general enquiry), thanks, privacy. `core/forms.py` `EnquiryForm` (honeypot `website`,
+  phone with country code, intake required when the program lists any). `core/notifications.py` team + student emails.
+- Admin: `core/admin_site.py` (sidebar, dashboard, profile, two-step pages), `core/admin.py`, `core/two_step.py`,
+  `totp.py`, `backup_codes.py`, `auth_backends.py` (username or email), `security.py` (login pause, form limit).
+- Templates in `templates/` (`base.html`, `core/*`, `admin/*`); CSS `static/css/site.css` (prototype colours),
+  JS `static/js/site.js`. Fonts self-hosted in `static/core/fonts/` (Alegreya Sans, OFL).
+
+## Rules to keep
+- Content-Security-Policy (`core/headers.py`): only the site's own scripts, no inline `<script>` or `on...=`
+  attributes, no external fonts or scripts. Don't add any without discussing it.
+- Two-step admin sign-in is compulsory on the live site (DEBUG off); tests force it off and turn it on with
+  `override_settings`. No "remember this device".
+- Passwords: minimum length 12. Mail failures must never crash a page.
+- Plain, short wording; Australian English. Don't invent fees, deadlines or contact details: leave them empty.

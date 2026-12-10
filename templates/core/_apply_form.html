@@ -1,0 +1,12 @@
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="err full" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  {% for f in form %}{% if f.name != "website" %}
+  <div class="{% if f.name == 'message' %}full{% endif %}">
+    <label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+    {% if f.errors %}<div class="err">{{ f.errors|join:" " }}</div>{% endif %}
+  </div>{% endif %}{% endfor %}
+  <div class="hp" aria-hidden="true"><label for="{{ form.website.id_for_label }}">Leave this empty</label><input type="text" name="website" id="{{ form.website.id_for_label }}" tabindex="-1" autocomplete="off"></div>
+  <div class="full"><button class="btn" type="submit">Submit</button>
+  <p class="note gap">Free, and no commitment. We use your details only to help with your application (<a href="{% url 'core:privacy' %}">privacy</a>).</p></div>
+</form>

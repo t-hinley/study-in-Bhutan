@@ -1,0 +1,20 @@
+# Keeps the Study in Bhutan app running and starts it after a reboot.
+# Copy to /etc/systemd/system/studyinbhutan.service
+[Unit]
+Description=Study in Bhutan website (Django + Gunicorn)
+After=network.target
+
+[Service]
+User=sdadmin
+Group=www-data
+WorkingDirectory=/srv/studyinbhutan
+RuntimeDirectory=studyinbhutan
+ExecStart=/srv/studyinbhutan/.venv/bin/gunicorn config.wsgi:application \
+    --workers 2 --timeout 60 --umask 007 \
+    --bind unix:/run/studyinbhutan/gunicorn.sock \
+    --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

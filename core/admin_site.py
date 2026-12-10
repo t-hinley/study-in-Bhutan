@@ -1,0 +1,164 @@
+"""Custom-styled admin (same look and sign-in rules as the SD admins): sidebar, dashboard, profile page and
+two-step sign-in with an authenticator app (core/two_step.py)."""
+
+from django.conf import settings
+from django.contrib import admin
+from django.urls import path, reverse
+from django.utils import timezone
+from django.views.decorators.cache import never_cache
+
+SITE_NAME = "Study in Bhutan"
+
+ICONS = {
+    "dashboard": '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    "enquiry": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>',
+    "program": '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>',
+    "institution": '<path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/>',
+    "faq": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/>',
+    "costitem": '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v12"/>',
+    "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
+    "group": '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 5a3 3 0 0 1 0 6M22 19c0-2.5-1.5-4.5-4-5"/>',
+    "authenticatordevice": '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+    "site": '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    "default": '<rect x="4" y="4" width="16" height="16" rx="3"/>',
+}
+
+
+def icon(name, size=20):
+    return ('<svg class="sdi" width="%d" height="%d" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>'
+            % (size, size, ICONS.get(name, ICONS["default"])))
+
+
+class SiteAdmin(admin.AdminSite):
+    site_header = "Study in Bhutan - Admin"
+    site_title = "Study in Bhutan admin"
+    index_title = "Dashboard"
+    enable_nav_sidebar = False  # we draw our own sidebar
+
+    MAIN = ["enquiry", "program", "institution"]
+    CONTENT = ["faq", "costitem"]
+    SETTINGS = ["user", "group", "authenticatordevice"]
+    SHORT = {"institution": "Colleges", "costitem": "Living costs", "authenticatordevice": "Authenticator apps"}
+
+    def get_urls(self):
+        return [path("profile/", self.admin_view(self.profile_view), name="profile"),
+                path("two-step/", self._page("verify", signed_in=False), name="two_step"),
+                path("two-step/setup/", self._page("setup", signed_in=False), name="two_step_setup"),
+                path("two-step/backup-codes/", self._page("codes"), name="two_step_codes"),
+                path("two-step/backup-codes/new/", self._page("new_codes"), name="two_step_new_codes"),
+                path("two-step/new-phone/", self._page("new_phone"), name="two_step_new_phone")] + super().get_urls()
+
+    def _page(self, name, signed_in=True):
+        from . import two_step
+
+        def view(request):
+            return getattr(two_step, name)(request, self)
+        view = never_cache(view)
+        # The code pages are shown before the person is signed in, so they are not wrapped in admin_view.
+        return self.admin_view(view) if signed_in else view
+
+    def login(self, request, extra_context=None):
+        """Pause sign-in after repeated failures; with two-step on, a correct password leads to the code step."""
+        from django.shortcuts import render
+
+        from . import security, two_step
+        extra_context = {"site_name": SITE_NAME, **(extra_context or {})}
+        if request.method == "POST" and security.login_blocked(request):
+            security.logger.warning("Admin sign-in paused for %s (too many failures)", security.client_ip(request))
+            return render(request, "admin/login.html", {
+                "blocked": "Too many failed sign-in attempts. Please wait 15 minutes and try again.",
+                "site_name": SITE_NAME}, status=429)
+        self.login_form = two_step.AdminLoginForm  # "username or email" wording
+        return self._login(request, extra_context)
+
+    def _login(self, request, extra_context):
+        from django.contrib.auth import REDIRECT_FIELD_NAME
+        from django.http import HttpResponseRedirect
+
+        from . import two_step
+        if not settings.ADMIN_TWO_FACTOR:
+            return super().login(request, extra_context)
+        if request.method == "GET" and self.has_permission(request):
+            return HttpResponseRedirect(reverse("admin:index", current_app=self.name))
+        context = {**self.each_context(request), "title": "Log in", "subtitle": None,
+                   "app_path": request.get_full_path(), "username": request.user.get_username()}
+        if REDIRECT_FIELD_NAME not in request.GET and REDIRECT_FIELD_NAME not in request.POST:
+            context[REDIRECT_FIELD_NAME] = reverse("admin:index", current_app=self.name)
+        context.update(extra_context)
+        request.current_app = self.name
+        return two_step.TwoStepLoginView.as_view(
+            extra_context=context, authentication_form=two_step.AdminLoginForm,
+            template_name="admin/login.html")(request)
+
+    def logout(self, request, extra_context=None):
+        if request.method == "POST":
+            from django.contrib.auth import logout as auth_logout
+            from django.shortcuts import redirect
+            auth_logout(request)
+            return redirect("admin:login")
+        return super().logout(request, extra_context)
+
+    def profile_view(self, request):
+        from django.template.response import TemplateResponse
+
+        from . import backup_codes
+        user = request.user
+        device = getattr(user, "authenticator", None)
+        return TemplateResponse(request, "admin/profile.html", {
+            **self.each_context(request), "title": "Profile",
+            "p_name": user.get_full_name() or user.get_username(), "p_email": user.email,
+            "p_joined": user.date_joined, "p_active": user.is_active,
+            "p_role": "Administrator" if user.is_superuser else "Staff", "p_last_login": user.last_login,
+            "p_two_step_on": settings.ADMIN_TWO_FACTOR, "p_authenticator": device,
+            "p_backup_left": backup_codes.remaining(device),
+        })
+
+    def each_context(self, request):
+        ctx = super().each_context(request)
+        if request.user.is_authenticated and request.user.is_staff:
+            ctx["sd_nav"] = self._nav(request)
+            ctx["sd_icon_site"] = icon("site")
+        return ctx
+
+    def _nav(self, request):
+        found = {}
+        for app in self.get_app_list(request):
+            for m in app["models"]:
+                found[m["object_name"].lower()] = m
+
+        def items(keys):
+            out = []
+            for k in keys:
+                m = found.get(k)
+                if m and m.get("admin_url"):
+                    out.append({"label": self.SHORT.get(k, m["name"]), "url": m["admin_url"], "icon": icon(k),
+                                "active": request.path.startswith(m["admin_url"])})
+            return out
+
+        dash = {"label": "Dashboard", "url": reverse("admin:index"), "icon": icon("dashboard"),
+                "active": request.path == reverse("admin:index")}
+        known = set(self.MAIN + self.CONTENT + self.SETTINGS)
+        rest = items(self.CONTENT) + items(self.SETTINGS) + items([k for k in found if k not in known])
+        return {"main": [dash] + items(self.MAIN), "rest": rest}
+
+    def index(self, request, extra_context=None):
+        from .models import Enquiry, Institution, Program
+        enquiries = Enquiry.objects.all()
+        month_start = timezone.localdate().replace(day=1)
+        url = reverse("admin:core_enquiry_changelist")
+        cards = [
+            ("New enquiries", enquiries.filter(status=Enquiry.NEW).count(), url + "?status__exact=new", "enquiry"),
+            ("Assigned to you (open)", enquiries.filter(assigned_to=request.user).exclude(
+                status__in=[Enquiry.ENROLLED, Enquiry.CLOSED]).count(), url + "?assigned=me", "user"),
+            ("Received this month", enquiries.filter(created_at__date__gte=month_start).count(), url, "enquiry"),
+            ("Programs on the website", Program.objects.live().count(), reverse("admin:core_program_changelist"), "program"),
+            ("Colleges", Institution.objects.filter(show_on_website=True).count(),
+             reverse("admin:core_institution_changelist"), "institution"),
+            ("Programs to check with colleges", Program.objects.filter(is_active=True, details_confirmed=False).count(),
+             reverse("admin:core_program_changelist") + "?details_confirmed__exact=0", "faq"),
+        ]
+        extra_context = {**(extra_context or {}),
+                         "cards": [{"label": a, "n": n, "url": u, "icon": icon(i, 22)} for a, n, u, i in cards],
+                         "recent": enquiries.select_related("program")[:8]}
+        return super().index(request, extra_context)
