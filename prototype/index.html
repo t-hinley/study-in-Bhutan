@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study in Bhutan</title>
+<meta name="claude:search" content="A prototype website for international students who want to study in Bhutan, with a searchable list of programs and a student portal. Visitors browse programs, sign up, fill in a profile, upload documents and track application status. It opens on a full-width mountain photo with a campus on a ridge, in saffron and maroon, similar to an admissions marketplace.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a warm, calm national welcome with a working admissions tool inside
+   IDEA a prayer-flag string and dzong poster: saffron and robe-maroon fields, flags mark each step
+   PICTURE TP's own photo of a red-roofed campus below the mountains, full bleed; title and search sit on a dark fade
+   COLOUR white ground, robe maroon #7a1e2c ink and bands, saffron #f2a81d dominant field, sky blue accent for links
+   TYPE Alegreya Sans 800 display + Alegreya Sans text
+   LAYOUT full-bleed scene with title bottom-left and search bar; then bands: why, programs, steps, portal, living, faq, footer */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170d10);--ink:light-dark(#2a1216,#f6ece4);--soft:light-dark(#6b5257,#c9b5ad);--maroon:light-dark(#7a1e2c,#e2787f);--robe:#7a1e2c;--saf:#f2a81d;--saf2:light-dark(#fff3dc,#2b1d10);--line:light-dark(#ead9cf,#3a272b);--card:light-dark(#fffaf4,#211418);--sky:light-dark(#1d5fa8,#8cc0ff);--ok:light-dark(#17803d,#6fd497)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(38px,6vw,64px);font-weight:800}
+h2{font-size:clamp(30px,4vw,44px);font-weight:800;color:var(--maroon)}
+h3{font-size:21px;font-weight:700}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--sky)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.note{font-size:14px;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--robe);background:var(--robe);color:#fff;font:700 16px inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--maroon);border-color:var(--maroon)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:15px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+input,select,textarea{font:16px inherit;font-family:inherit;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+label{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:var(--maroon);text-decoration:none;margin-right:auto}
+nav .links{display:flex;gap:4px 16px;flex-wrap:wrap}
+nav .links a{color:var(--ink);text-decoration:none;font-weight:500;padding:6px 0}
+nav .links a:hover{color:var(--maroon)}
+/* hero */
+.hero{position:relative;background:#3a1418;color:#2a1216;overflow:hidden}
+.hero .bgimg{position:absolute;left:0;top:-96px;width:100%;height:calc(100% + 96px);object-fit:cover;object-position:center 75%;filter:saturate(1.15) contrast(1.05)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,8,10,0) 45%,rgba(42,12,18,.7) 100%),linear-gradient(90deg,rgba(42,12,18,.35),rgba(42,12,18,0) 50%)}
+.hero .in{z-index:1}
+.hero .in{position:relative;max-width:1240px;margin:0 auto;padding:clamp(260px,38vw,500px) max(5vw,16px) 44px;display:grid;gap:18px}
+.hero h1{max-width:13ch;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.hero p{color:#fff;font-size:19px;max-width:46ch;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.search{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;background:#fff;padding:10px;border-radius:14px;box-shadow:0 8px 0 rgba(92,20,32,.35);max-width:900px}
+.search input,.search select{border-color:#ead9cf;background:#fff;color:#2a1216}
+/* why */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px;margin-top:20px}
+.fact{border-top:4px solid var(--saf);padding-top:14px}
+.lead{font-size:19px;max-width:72ch}
+.fact b{display:block;font-size:clamp(24px,2.6vw,30px);color:var(--maroon);line-height:1.05;margin-bottom:4px}
+/* programs */
+.progs{background:var(--saf2)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0 18px}
+.filters>div{flex:1 1 170px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{min-height:38px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px inherit;font-family:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--robe);border-color:var(--robe);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.pc{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.pc .inst{font-size:15px;color:var(--soft)}
+.pc .meta{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--saf2);color:var(--maroon);white-space:nowrap}
+.progs .tag{background:var(--card)}
+.pc .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+.fee{font-weight:800;font-size:19px;white-space:nowrap}
+.empty{padding:30px;text-align:center;border:2px dashed var(--line);border-radius:14px}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;position:relative;margin-top:26px}
+.steps::before{content:"";position:absolute;left:4%;right:4%;top:22px;border-top:2px solid var(--soft);opacity:.5}
+.step{position:relative}
+.flag{width:44px;height:44px;border-radius:6px 6px 6px 0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;margin-bottom:12px}
+/* portal */
+.portal{background:var(--robe);color:#fff}
+.portal h2{color:#fff}
+.portal .note{color:#f1d7cd}
+.app{background:var(--bg);color:var(--ink);border-radius:18px;overflow:hidden;display:grid;grid-template-columns:230px minmax(0,1fr);min-height:520px;margin-top:20px;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.side{background:var(--card);border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:6px}
+.who{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.av{width:42px;height:42px;border-radius:50%;background:var(--saf);color:#2a1216;display:grid;place-items:center;font-weight:800;flex:none}
+.tab{all:unset;cursor:pointer;padding:10px 12px;border-radius:10px;font-weight:700;display:flex;justify-content:space-between;min-height:24px}
+.tab:hover{background:var(--saf2)}
+.tab[aria-selected=true]{background:var(--robe);color:#fff}
+.tab:focus-visible{outline:3px solid var(--saf)}
+.cnt{font-size:13px;background:var(--saf);color:#2a1216;border-radius:99px;padding:1px 8px}
+.pane{padding:clamp(18px,3vw,32px)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;max-width:720px}
+.form .full{grid-column:1/-1}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer;background:var(--card)}
+.drop.over{border-color:var(--saf);background:var(--saf2)}
+.reqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin:16px 0}
+.req{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:flex-start}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;font-weight:800}
+.req.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.files{list-style:none;padding:0;margin:0}
+.files li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.appcard{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:14px 0 8px}
+.track div{height:8px;border-radius:4px;background:var(--line)}
+.track div.on{background:var(--saf)}
+.track div.now{background:var(--robe)}
+.stg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;font-size:13px;color:var(--soft)}
+.stg span.on{color:var(--ink);font-weight:700}
+.hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.status{font-weight:800;color:var(--maroon);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--robe);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+/* living */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px}
+.cta{background:var(--saf);color:#2a1216;text-align:center}
+.cta h2{color:#2a1216}
+.cta p{margin-inline:auto}
+footer{background:#2a1216;color:#e9d6cc}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:20px}
+footer a{color:#ffd27a}
+.ph{display:inline-block;font-size:12px;font-weight:700;background:#ffe39a;color:#5c3b00;border-radius:6px;padding:1px 7px;vertical-align:middle}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.who{width:100%;margin-bottom:4px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps::before{display:none}}
+@media(max-width:700px){.search{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.search input{grid-column:1/-1}.search .btn{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}.form{grid-template-columns:minmax(0,1fr)}.track,.stg{grid-template-columns:repeat(6,minmax(0,1fr))}.stg span{font-size:11px;overflow-wrap:anywhere}nav .links{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}nav .links a{flex:none}}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L10 9 L15 16 L19 11 L26 24Z" fill="#7a1e2c"/><path d="M10 9 L12.5 13.5 L8 13.5Z" fill="#fff"/><circle cx="21" cy="6" r="3" fill="#f2a81d"/></svg>Study in Bhutan</a>
+  <div class="links"><a href="#why">Why Bhutan</a><a href="#programs">Programs</a><a href="#how">How to apply</a><a href="#living">Living here</a><a href="#faq">FAQ</a></div>
+  <a class="btn sm" href="#portal">Student portal</a>
+</div></nav>
+
+<header class="hero" id="top">
+  <img class="bgimg" src="bhutan-campus.jpg" alt="A red-roofed campus on a forested ridge below mountains in Bhutan">
+  <div class="in">
+    <h1>Study where the mountains teach too</h1>
+    <p>Find a program at a Bhutanese college, apply online, and follow your application from first upload to arrival in Thimphu, Paro or beyond.</p>
+    <form class="search" id="heroSearch">
+      <input id="hq" type="search" placeholder="Try 'engineering', 'Buddhist studies' or 'nursing'" aria-label="Search programs">
+      <select id="hl" aria-label="Level"><option value="">Any level</option><option>Diploma</option><option>Bachelor's</option><option>Master's</option><option>Short course</option></select>
+      <select id="hf" aria-label="Field"></select>
+      <button class="btn" type="submit">Search programs</button>
+    </form>
+  </div>
+</header>
+
+<section class="band" id="why"><div class="wrap">
+  <h2>Why choose Bhutan</h2>
+  <p class="lead">Bhutan is one of the few places where what you learn in class is visible from your window. It is a small Himalayan kingdom that measures progress by wellbeing as well as wealth, keeps most of its land under forest, and teaches in English. For an international student that means a degree with real substance, and years in a culture very few people ever get to live inside.</p>
+  <div class="facts">
+    <div class="fact"><b>Taught in English</b>English is the language of instruction in Bhutan's universities and colleges, so you can start your degree without learning a new language first. You'll pick up some Dzongkha along the way.</div>
+    <div class="fact"><b>A country built on wellbeing</b>Gross National Happiness guides national policy. Students in business, education, environment and public policy study it as a working model, not a slogan.</div>
+    <div class="fact"><b>A living lab for the environment</b>The constitution requires most of the country to stay forested, and Bhutan absorbs more carbon than it emits. Field work in climate, forestry, hydropower and mountain farming starts close to campus.</div>
+    <div class="fact"><b>Small classes, real attention</b>Colleges are compact and often residential. Lecturers know students by name, and it is easy to find a mentor for research or a project.</div>
+    <div class="fact"><b>Culture you live, not visit</b>Dzongs, monasteries, archery matches and tshechu festivals are part of ordinary life. Studying here gives you time to understand them, which a short trip never does.</div>
+    <div class="fact"><b>Calm, safe and welcoming</b>Towns are small and people are known for their courtesy. Many students find it an easy place to settle, focus and make friends from across South Asia and beyond.</div>
+  </div>
+  <p class="note" style="margin-top:22px">Studying here also means mountain weather, limited nightlife and a slower pace. Most students count that as part of the appeal.</p>
+</div></section>
+
+<section class="band progs" id="programs"><div class="wrap">
+  <h2>Find your program</h2>
+  <p class="note">Sample listings for this prototype: institution names are real, but every program, fee, intake and deadline below is a placeholder to be replaced with confirmed data from each college.</p>
+  <div class="filters">
+    <div><label for="q">Search</label><input id="q" type="search" placeholder="Program, college or town"></div>
+    <div><label for="lv">Level</label><select id="lv"><option value="">Any level</option><option>Diploma</option><option>Bachelor's</option><option>Master's</option><option>Short course</option></select></div>
+    <div><label for="sort">Sort by</label><select id="sort"><option value="name">Name</option><option value="fee">Lowest fee</option><option value="dl">Nearest deadline</option></select></div>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Field of study"></div>
+  <p id="count" class="note" aria-live="polite"></p>
+  <div class="grid" id="plist"></div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <h2>How applying works</h2>
+  <div class="steps">
+    <div class="step"><div class="flag" style="background:#1d5fa8">1</div><h3>Choose programs</h3><p>Compare programs, fees and intakes, and save up to five to apply for.</p></div>
+    <div class="step"><div class="flag" style="background:#f2a81d;color:#2a1216">2</div><h3>Build your profile</h3><p>Add your details and upload your passport, transcripts and English test once.</p></div>
+    <div class="step"><div class="flag" style="background:#c8202f">3</div><h3>Submit and track</h3><p>Each college reviews your file. You see every status change in the portal.</p></div>
+    <div class="step"><div class="flag" style="background:#17803d">4</div><h3>Offer and entry permit</h3><p>Accept your offer, and the college helps with the student visa paperwork.</p></div>
+  </div>
+</div></section>
+
+<section class="band portal" id="portal"><div class="wrap">
+  <h2>Student portal</h2>
+  <p class="note">Prototype: it opens with a sample student so you can see it working. Anything you enter stays in this browser only and is not sent anywhere. <button class="btn sm alt" id="reset" style="color:#fff;border-color:#fff">Start empty</button></p>
+  <div class="app">
+    <div class="side" role="tablist" aria-label="Portal sections">
+      <div class="who"><div class="av" id="av">?</div><div><b id="wname">Guest</b><div class="note" id="wmail" style="color:var(--soft)">Not signed up</div></div></div>
+      <button class="tab" role="tab" data-t="account" id="t-account">Sign up</button>
+      <button class="tab" role="tab" data-t="profile" id="t-profile">Profile</button>
+      <button class="tab" role="tab" data-t="docs" id="t-docs">Documents <span class="cnt" id="cdocs">0</span></button>
+      <button class="tab" role="tab" data-t="apps" id="t-apps">Applications <span class="cnt" id="capps">0</span></button>
+    </div>
+    <div class="pane" id="pane" role="tabpanel"></div>
+  </div>
+</div></section>
+
+<section class="band" id="living"><div class="wrap two">
+  <div>
+    <h2>Living in Bhutan</h2>
+    <p>Most colleges offer hostel places, and towns are small and walkable. Winters are cold in the north and in high valleys, and summers bring the monsoon to the south.</p>
+    <h3>Student visa</h3>
+    <p>International students need a student visa or entry permit, usually arranged with help from the admitting college. Rules, fees and any Sustainable Development Fee exemptions change, so always check the current <a href="https://www.doi.gov.bt/wp-content/uploads/2026/05/VisaEntry-Permit-Guideline-for-International-Students-2026.pdf">Department of Immigration guideline for international students</a>.</p>
+    <h3>Money</h3>
+    <p>The currency is the ngultrum (Nu.), pegged one to one with the Indian rupee. Cards work in larger towns, but carry cash elsewhere.</p>
+  </div>
+  <div>
+    <h3>Rough monthly costs <span class="ph">Placeholder</span></h3>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Item</th><th style="text-align:right">Per month (USD)</th></tr></thead>
+      <tbody id="costs"></tbody>
+    </table></div>
+    <p class="note" style="margin-top:10px">Guesses for layout only. These need checking against current college and city prices before launch.</p>
+  </div>
+</div></section>
+
+<section class="band" id="faq" style="background:var(--saf2)"><div class="wrap">
+  <h2>Questions students ask</h2>
+  <div id="faqs"></div>
+</div></section>
+
+<section class="band cta"><div class="wrap">
+  <h2>Ready to start your application?</h2>
+  <p>Create your profile once and apply to several Bhutanese colleges from one place.</p>
+  <a class="btn" href="#portal">Open the student portal</a>
+</div></section>
+
+<footer class="band"><div class="wrap cols">
+  <div><b style="font-size:20px;color:#fff">Study in Bhutan</b><p class="note" style="color:#c9b5ad">A prototype admissions portal for international students. Not an official government or university service.</p></div>
+  <div><b style="color:#fff">Explore</b><br><a href="#programs">Programs</a><br><a href="#how">How to apply</a><br><a href="#living">Living here</a></div>
+  <div><b style="color:#fff">Contact</b> <span class="ph">Placeholder</span><br>admissions@example.com<br>+975 2 000 000<br>Thimphu, Bhutan</div>
+</div></footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fields=["Engineering & IT","Business","Health","Education","Environment & agriculture","Humanities & culture"];
+const P=[
+ {id:"cst-ce",n:"Bachelor of Engineering in Civil Engineering",i:"College of Science and Technology",t:"Phuentsholing",l:"Bachelor's",f:"Engineering & IT",d:"4 years",fee:4800,dl:"2027-05-15"},
+ {id:"cst-ee",n:"Bachelor of Engineering in Electrical Engineering",i:"College of Science and Technology",t:"Phuentsholing",l:"Bachelor's",f:"Engineering & IT",d:"4 years",fee:4800,dl:"2027-05-15"},
+ {id:"gcit-cs",n:"BSc Computer Science (AI specialisation)",i:"Gyalpozhing College of Information Technology",t:"Thimphu",l:"Bachelor's",f:"Engineering & IT",d:"4 years",fee:4200,dl:"2027-04-30"},
+ {id:"jnec-dip",n:"Diploma in Mechanical Engineering",i:"Jigme Namgyel Engineering College",t:"Dewathang",l:"Diploma",f:"Engineering & IT",d:"3 years",fee:3000,dl:"2027-05-31"},
+ {id:"gcbs-bba",n:"Bachelor of Business Administration",i:"Gaeddu College of Business Studies",t:"Gedu",l:"Bachelor's",f:"Business",d:"3 years",fee:3600,dl:"2027-05-15"},
+ {id:"rim-mba",n:"Master of Business Administration",i:"Royal Institute of Management",t:"Thimphu",l:"Master's",f:"Business",d:"2 years",fee:6500,dl:"2027-03-31"},
+ {id:"rtc-ba",n:"BA in Political Science and Sociology",i:"Royal Thimphu College",t:"Thimphu",l:"Bachelor's",f:"Humanities & culture",d:"3 years",fee:5200,dl:"2027-06-15"},
+ {id:"kgu-nurse",n:"BSc Nursing and Midwifery",i:"Khesar Gyalpo University of Medical Sciences",t:"Thimphu",l:"Bachelor's",f:"Health",d:"4 years",fee:5500,dl:"2027-04-15"},
+ {id:"pce-med",n:"Master of Education",i:"Paro College of Education",t:"Paro",l:"Master's",f:"Education",d:"2 years",fee:4500,dl:"2027-03-15"},
+ {id:"cnr-env",n:"BSc Environment and Climate Studies",i:"College of Natural Resources",t:"Lobesa, Punakha",l:"Bachelor's",f:"Environment & agriculture",d:"4 years",fee:4000,dl:"2027-05-15"},
+ {id:"cnr-sc",n:"Sustainable Mountain Farming (field course)",i:"College of Natural Resources",t:"Lobesa, Punakha",l:"Short course",f:"Environment & agriculture",d:"6 weeks",fee:1800,dl:"2027-02-28"},
+ {id:"sher-ba",n:"BA in Dzongkha and English Studies",i:"Sherubtse College",t:"Kanglung",l:"Bachelor's",f:"Humanities & culture",d:"3 years",fee:3800,dl:"2027-05-31"},
+ {id:"clcs-bs",n:"BA in Buddhist and Himalayan Studies",i:"College of Language and Culture Studies",t:"Taktse, Trongsa",l:"Bachelor's",f:"Humanities & culture",d:"3 years",fee:3500,dl:"2027-05-31"},
+ {id:"gnh-sc",n:"Gross National Happiness in Practice",i:"Royal Thimphu College",t:"Thimphu",l:"Short course",f:"Humanities & culture",d:"4 weeks",fee:1500,dl:"2027-03-31"}
+];
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const STAGES=["Draft","Submitted","Under review","Offer","Entry permit","Enrolled"];
+const REQ=[["passport","Passport bio page"],["transcript","Academic transcripts"],["english","English test or waiver"],["photo","Passport photo"],["sop","Statement of purpose"],["finance","Proof of funds"]];
+const fmtDate=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const sample=()=>({user:{name:"Ana Ruiz",email:"ana.ruiz@example.com",country:"Spain",dob:"2004-03-12",level:"Bachelor's",field:"Environment & agriculture",edu:"Bachillerato, IES Valencia, 2025",english:"IELTS 7.0",intake:"July 2027",bio:"I want to study how mountain communities adapt to a changing climate."},
+ docs:[{k:"passport",name:"passport_bio.pdf",size:412000,date:"2026-11-20"},{k:"transcript",name:"bachillerato_transcript.pdf",size:880000,date:"2026-11-20"},{k:"english",name:"ielts_result.pdf",size:230000,date:"2026-11-22"},{k:"photo",name:"photo.jpg",size:150000,date:"2026-11-22"}],
+ apps:[{id:"cnr-env",stage:2,date:"2026-11-25"},{id:"sher-ba",stage:1,date:"2026-12-01"},{id:"cnr-sc",stage:0,date:"2026-12-05"}],sampleData:true});
+const KEY="sib-portal-v1";
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S)S=sample();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let tab=S.user?"apps":"account";
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2400)};
+
+
+/* programs */
+let field="";
+const fieldOpts='<option value="">Any field</option>'+fields.map(f=>`<option>${esc(f)}</option>`).join("");
+$("#hf").innerHTML=fieldOpts;
+const renderChips=()=>{$("#chips").innerHTML=["",...fields].map(f=>`<button class="chip" data-f="${esc(f)}" aria-pressed="${f===field}">${f?esc(f):"All fields"}</button>`).join("")};
+const renderProgs=()=>{
+ const q=$("#q").value.trim().toLowerCase(),lv=$("#lv").value,so=$("#sort").value;
+ let L=P.filter(p=>(!lv||p.l===lv)&&(!field||p.f===field)&&(!q||(p.n+" "+p.i+" "+p.t+" "+p.f).toLowerCase().includes(q)));
+ L.sort(so==="fee"?(a,b)=>a.fee-b.fee:so==="dl"?(a,b)=>a.dl.localeCompare(b.dl):(a,b)=>a.n.localeCompare(b.n));
+ $("#count").textContent=L.length+" of "+P.length+" sample programs";
+ const applied=new Set(S.apps.map(a=>a.id));
+ $("#plist").innerHTML=L.length?L.map(p=>`<article class="pc"><div class="meta"><span class="tag">${esc(p.l)}</span><span class="tag">${esc(p.d)}</span></div><h3>${esc(p.n)}</h3><div class="inst">${esc(p.i)} · ${esc(p.t)}</div><div class="note">Apply by ${fmtDate(p.dl)}</div><div class="row"><span class="fee">US$${p.fee.toLocaleString()}<span class="note" style="font-weight:500"> /yr</span></span>${applied.has(p.id)?'<a class="btn sm alt" href="#portal" data-go="apps">In your list</a>':`<button class="btn sm" data-apply="${esc(p.id)}">Apply</button>`}</div></article>`).join(""):`<div class="empty"><h3>No programs match</h3><p style="margin:0 auto">Try a different word or clear the filters.</p><button class="btn sm alt" id="clr" style="margin-top:10px">Clear filters</button></div>`;
+};
+renderChips();renderProgs();
+["#q","#lv","#sort"].forEach(s=>$(s).addEventListener("input",renderProgs));
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;field=b.dataset.f;renderChips();renderProgs()});
+$("#heroSearch").addEventListener("submit",e=>{e.preventDefault();$("#q").value=$("#hq").value;$("#lv").value=$("#hl").value;field=$("#hf").value;renderChips();renderProgs();$("#programs").scrollIntoView()});
+$("#plist").addEventListener("click",e=>{
+ if(e.target.id==="clr"){$("#q").value="";$("#lv").value="";field="";renderChips();renderProgs();return}
+ const g=e.target.closest("[data-go]");if(g){tab="apps";renderPortal();return}
+ const b=e.target.closest("[data-apply]");if(!b)return;
+ if(!S.user){tab="account";renderPortal();$("#portal").scrollIntoView();toast("Sign up first, then apply in one click");S.pending=b.dataset.apply;return}
+ if(S.apps.length>=5){toast("You can have up to five applications");return}
+ S.apps.push({id:b.dataset.apply,stage:0,date:today()});save();renderProgs();tab="apps";renderPortal();toast("Added to your applications as a draft");
+});
+
+/* portal */
+const docOf=k=>S.docs.find(d=>d.k===k);
+const kb=n=>n>1e6?(n/1e6).toFixed(1)+" MB":Math.round(n/1e3)+" KB";
+const views={
+ account:()=>S.user?`<h3>You're signed up</h3><p>Signed in as <b>${esc(S.user.name)}</b> (${esc(S.user.email)}).${S.sampleData?' This is a sample student.':''}</p><button class="btn alt" id="signout">Sign out</button>`:
+ `<h3>Create your account</h3><p class="note">One account lets you apply to several colleges.</p><form class="form" id="fsign"><div><label for="su-name">Full name (as in passport)</label><input id="su-name" required autocomplete="name"></div><div><label for="su-email">Email</label><input id="su-email" type="email" required autocomplete="email"></div><div><label for="su-country">Country of citizenship</label><input id="su-country" required autocomplete="country-name"></div><div><label for="su-pw">Password</label><input id="su-pw" type="password" minlength="8" required autocomplete="new-password"></div><div class="full"><button class="btn" type="submit">Create account</button> <span class="note">Prototype only: nothing is sent and no password is stored.</span></div></form>`,
+ profile:()=>{if(!S.user)return need();const u=S.user;const opt=(a,v)=>a.map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("");
+  return `<h3>Your profile</h3><p class="note">Colleges see this with every application.</p><form class="form" id="fprof">
+  <div><label for="p-name">Full name</label><input id="p-name" name="name" value="${esc(u.name)}"></div>
+  <div><label for="p-email">Email</label><input id="p-email" name="email" type="email" value="${esc(u.email)}"></div>
+  <div><label for="p-country">Citizenship</label><input id="p-country" name="country" value="${esc(u.country)}"></div>
+  <div><label for="p-dob">Date of birth</label><input id="p-dob" name="dob" type="date" value="${esc(u.dob||"")}"></div>
+  <div><label for="p-level">Level wanted</label><select id="p-level" name="level">${opt(["Diploma","Bachelor's","Master's","Short course"],u.level)}</select></div>
+  <div><label for="p-field">Field of interest</label><select id="p-field" name="field">${opt(fields,u.field)}</select></div>
+  <div><label for="p-edu">Highest qualification</label><input id="p-edu" name="edu" value="${esc(u.edu||"")}"></div>
+  <div><label for="p-eng">English proficiency</label><input id="p-eng" name="english" value="${esc(u.english||"")}" placeholder="IELTS, TOEFL, or medium of instruction"></div>
+  <div><label for="p-intake">Preferred intake</label><select id="p-intake" name="intake">${opt(["February 2027","July 2027","February 2028"],u.intake)}</select></div>
+  <div class="full"><label for="p-bio">Why Bhutan, in a few lines</label><textarea id="p-bio" name="bio" rows="3">${esc(u.bio||"")}</textarea></div>
+  <div class="full"><button class="btn" type="submit">Save profile</button></div></form>`},
+ docs:()=>{if(!S.user)return need();const done=REQ.filter(r=>docOf(r[0])).length;
+  return `<div class="hd"><h3>Documents</h3><span class="status">${done} of ${REQ.length} ready</span></div><div class="reqs">${REQ.map(([k,l])=>{const d=docOf(k);return `<div class="req${d?" done":""}"><span class="dot">${d?"✓":""}</span><div><b>${esc(l)}</b><div class="note">${d?esc(d.name):"Not uploaded"}</div></div></div>`}).join("")}</div>
+  <div class="form" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:end;margin-bottom:12px"><div><label for="dkind">Document type</label><select id="dkind">${REQ.map(([k,l])=>`<option value="${k}"${docOf(k)?"":""}>${esc(l)}</option>`).join("")}</select></div><div><label class="drop" id="drop" for="dfile">Drop a PDF or image here, or tap to choose<input id="dfile" type="file" accept=".pdf,image/*" hidden></label></div></div>
+  <ul class="files">${S.docs.map((d,i)=>`<li><span><b>${esc(d.name)}</b><br><span class="note">${esc((REQ.find(r=>r[0]===d.k)||[0,""])[1])} · ${kb(d.size)} · ${fmtDate(d.date)}</span></span><button class="btn sm alt" data-del="${i}">Remove</button></li>`).join("")||'<li class="note">No files yet.</li>'}</ul>
+  <p class="note" style="margin-top:10px">Prototype: only the file name and size are kept, in this browser. The file itself is not uploaded.</p>`},
+ apps:()=>{if(!S.user)return need();const ready=REQ.filter(r=>docOf(r[0])).length>=4;
+  return `<div class="hd"><h3>Applications</h3><a class="btn sm alt" href="#programs">Add a program</a></div>${S.apps.length?S.apps.map((a,i)=>{const p=byId[a.id]||{n:a.id,i:"",t:""};return `<div class="appcard"><div class="hd"><div><b style="font-size:19px">${esc(p.n)}</b><div class="note">${esc(p.i)} · ${esc(p.t)} · started ${fmtDate(a.date)}</div></div><span class="status">${STAGES[a.stage]}</span></div>
+   <div class="track">${STAGES.map((s,j)=>`<div class="${j<a.stage?"on":j===a.stage?"now":""}"></div>`).join("")}</div><div class="stg">${STAGES.map((s,j)=>`<span class="${j<=a.stage?"on":""}">${s}</span>`).join("")}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${a.stage===0?`<button class="btn sm" data-sub="${i}"${ready?"":" disabled title='Upload at least 4 documents first'"}>Submit application</button><button class="btn sm alt" data-rm="${i}">Remove</button>`:a.stage<5?`<button class="btn sm alt" data-adv="${i}">Simulate next status</button>`:'<span class="note">Welcome to Bhutan.</span>'}</div>
+   ${a.stage===0&&!ready?'<p class="note" style="margin:8px 0 0">Upload at least four required documents to submit.</p>':""}${a.stage===3?'<p class="note" style="margin:8px 0 0">Offer received. Next, the college helps you apply for your student entry permit.</p>':""}</div>`}).join(""):'<div class="empty"><h3>No applications yet</h3><p style="margin:0 auto">Browse programs and press Apply.</p><a class="btn sm" href="#programs" style="margin-top:10px">Browse programs</a></div>'}`}
+};
+const need=()=>`<div class="empty"><h3>Sign up first</h3><p style="margin:0 auto">Create an account to fill in your profile, upload documents and apply.</p><button class="btn sm" data-go="account" style="margin-top:10px">Sign up</button></div>`;
+const renderPortal=()=>{
+ document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.t===tab));
+ $("#t-account").firstChild.textContent=S.user?"Account":"Sign up";
+ $("#pane").innerHTML=views[tab]();
+ $("#cdocs").textContent=S.docs.length;$("#capps").textContent=S.apps.length;
+ $("#wname").textContent=S.user?S.user.name:"Guest";$("#wmail").textContent=S.user?S.user.email:"Not signed up";
+ $("#av").textContent=S.user?S.user.name.split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase():"?";
+ const drop=$("#drop");if(drop){["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove("over")));drop.addEventListener("drop",e=>{e.preventDefault();addFiles(e.dataTransfer.files)});$("#dfile").addEventListener("change",e=>addFiles(e.target.files))}
+};
+const addFiles=fs=>{const k=$("#dkind").value;for(const f of fs){if(f.size>10e6){toast("Files must be under 10 MB");continue}S.docs=S.docs.filter(d=>d.k!==k);S.docs.push({k,name:f.name,size:f.size,date:today()})}save();renderPortal();toast("Document added")};
+$(".side").addEventListener("click",e=>{const t=e.target.closest(".tab");if(t){tab=t.dataset.t;renderPortal()}});
+$(".side").addEventListener("keydown",e=>{if(!["ArrowDown","ArrowUp","ArrowLeft","ArrowRight"].includes(e.key))return;const ts=[...document.querySelectorAll(".tab")];let i=ts.findIndex(t=>t.dataset.t===tab);i=(i+(e.key==="ArrowDown"||e.key==="ArrowRight"?1:ts.length-1))%ts.length;tab=ts[i].dataset.t;renderPortal();ts[i].focus();e.preventDefault()});
+$("#pane").addEventListener("submit",e=>{e.preventDefault();
+ if(e.target.id==="fsign"){S={user:{name:$("#su-name").value.trim(),email:$("#su-email").value.trim(),country:$("#su-country").value.trim(),level:"Bachelor's",field:fields[0],intake:"July 2027"},docs:[],apps:S.pending?[{id:S.pending,stage:0,date:today()}]:[]};save();tab="profile";renderPortal();renderProgs();toast("Account created. Now complete your profile.")}
+ if(e.target.id==="fprof"){const fd=new FormData(e.target);for(const [k,v] of fd)S.user[k]=String(v).trim();save();renderPortal();toast("Profile saved")}
+});
+$("#pane").addEventListener("click",e=>{const d=e.target.dataset;
+ if(d.go){tab=d.go;renderPortal()}
+ else if(e.target.id==="signout"){S={user:null,docs:[],apps:[]};save();tab="account";renderPortal();renderProgs()}
+ else if(d.del!==undefined){S.docs.splice(+d.del,1);save();renderPortal()}
+ else if(d.rm!==undefined){S.apps.splice(+d.rm,1);save();renderPortal();renderProgs()}
+ else if(d.sub!==undefined){S.apps[+d.sub].stage=1;save();renderPortal();toast("Application submitted")}
+ else if(d.adv!==undefined){const a=S.apps[+d.adv];a.stage=Math.min(5,a.stage+1);save();renderPortal();toast("Status: "+STAGES[a.stage])}
+});
+$("#reset").addEventListener("click",()=>{S={user:null,docs:[],apps:[]};save();tab="account";renderPortal();renderProgs();toast("Portal cleared")});
+renderPortal();
+
+/* living + faq */
+$("#costs").innerHTML=[["Hostel room on campus","60 to 120"],["Shared flat in Thimphu","150 to 300"],["Food","120 to 200"],["Local transport","15 to 40"],["Phone and data","10 to 20"],["Books and supplies","20 to 40"]].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join("");
+$("#faqs").innerHTML=[["Do I need to speak Dzongkha?","No. Teaching is in English. Some colleges offer Dzongkha classes, and learning a few phrases is appreciated."],["When are the intakes?","Most degree programs start in the second half of the year, with some in February. Each listing shows its own deadline once confirmed by the college."],["Can I work while studying?","Check the current immigration guideline. Student entry permits are generally for study only."],["Is there a fee to apply through this portal?","Placeholder: the fee model has not been decided yet."],["Are there scholarships?","Some government and partner scholarships exist for specific countries. See the Ministry of Foreign Affairs page on study opportunities in the Royal University of Bhutan."]].map(([q,a])=>`<details><summary>${q}</summary><p style="margin:8px 0 0">${a}</p></details>`).join("");
+}
+</script>
+</body>
+</html>
