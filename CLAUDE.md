@@ -147,7 +147,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Footer (`base.html`, `.foot2*`, every public page): dark band with a saffron top edge; "Study in Bhutan" as text (no logo, decided) and a short line;
   "Explore" (Study areas, How to apply, Living here, Questions) and "Contact" (email, phone and address only when set
   in `contact`, then Send us a question) with saffron headings and icons; links without underline until hovered; a
-  bottom bar with the copyright, "Not an official government or university service.", Privacy and Back to top.
+  bottom bar with the copyright ("© <year> Study in Bhutan"; no "Not an official ..." line, removed, decided), Privacy and Back to top.
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
   offset underline; breadcrumbs muted, no underline, current page bold.
