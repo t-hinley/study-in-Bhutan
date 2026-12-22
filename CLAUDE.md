@@ -130,9 +130,11 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   live, Student visa, Money) beside a "Rough monthly costs" card (maroon header, each `CostItem` with its amount as a
   "US$ ..." pill, the guide note at the bottom). The Department of Immigration guideline link opens in a new tab
   (`target="_blank" rel="noopener"`, an external-link icon and screen-reader text "(opens in a new tab)").
-- Home FAQ "Questions students ask" (`#faq`, `.faqx*`): heading and a short line ("Can't find yours? Send us your
-  question", to the general enquiry page) on the left, sticky on wide screens; each `Faq` a white card (`<details>`)
-  with a round + button that turns into a filled maroon - when open, the answer under a dashed line. One column under 900px.
+- Home FAQ "Questions students ask" (`#faq`, `.faqx*`; a layout common on education sites, decided): heading and a
+  short line on the left (sticky on wide screens); on the right one white panel of numbered questions ("01" in orange),
+  each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
+  maroon left edge. The first is open; opening one closes the others (`<details name="faq">`); it slides open where the
+  browser supports it. No buttons or links in this section (decided). One column under 900px.
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
   offset underline; breadcrumbs muted, no underline, current page bold.
