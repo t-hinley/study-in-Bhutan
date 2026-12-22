@@ -128,6 +128,10 @@ TIME_ZONE = os.environ.get("TIME_ZONE", "Asia/Thimphu")
 USE_I18N = True
 USE_TZ = True
 
+# Uploaded files (college logos). Not served by Nginx: Django serves logos through its own address
+# (`core:institution_logo`), so hidden colleges stay hidden. Folder next to the code unless set in .env.
+MEDIA_ROOT = Path(os.environ.get("DJANGO_MEDIA_ROOT", BASE_DIR / "private_media"))
+
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"

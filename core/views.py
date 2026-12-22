@@ -3,7 +3,7 @@ from datetime import datetime
 from django.contrib.auth import logout as auth_logout
 from django.contrib.auth import views as auth_views
 from django.db.models import Count, Q
-from django.http import Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_GET, require_POST
@@ -231,3 +231,17 @@ class PasswordResetView(auth_views.PasswordResetView):
 
 class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
     success_url = reverse_lazy("password_reset_complete")
+
+
+def institution_logo(request, slug):
+    """A college's logo. Hidden colleges' logos are shown only to staff (for the admin preview)."""
+    inst = get_object_or_404(Institution, slug=slug)
+    if not inst.logo or not (inst.show_on_website or request.user.is_staff):
+        raise Http404
+    try:
+        resp = FileResponse(inst.logo.open("rb"))
+    except OSError:
+        raise Http404
+    resp["Cache-Control"] = "public, max-age=86400" if inst.show_on_website else "private, no-store"
+    resp["X-Content-Type-Options"] = "nosniff"
+    return resp

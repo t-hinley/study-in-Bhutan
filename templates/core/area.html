@@ -27,7 +27,7 @@ No program names (decided). views.area; old program addresses redirect here.{% e
   <p class="note">Explore the programs on each college's website, then come back and send us an enquiry below.</p>
   <ul class="igrid">{% for r in colleges %}
     <li class="icard" style="--ic:{{ r.inst.colour }}">
-      <div class="ilogobox"><span>{{ r.inst.label }}</span></div>
+      <div class="ilogobox">{% include "core/_logo.html" with i=r.inst lazy=1 %}</div>
       <div class="ibody">
         <p class="ichips">{% for l in r.levels %}<span>{{ l }}</span>{% endfor %}</p>
         <h3><a href="{{ r.inst.get_absolute_url }}">{{ r.inst.name }}</a></h3>

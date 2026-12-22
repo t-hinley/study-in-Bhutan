@@ -54,7 +54,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   fixed, level choices = levels offered there, "Not sure yet" allowed), then "Other study areas".
 - University and college pages (`core/institution.html`, `.ihero*`, `.icard`, `.smx*`, `.icta`): header panel (round
   logo: a filled circle in the institution's colour inside a tinted ring; no "Part of" line (decided, the breadcrumb
-  still links the university); college cards use the same round logo, decided, place, fact chips; a university: "What you can study"
+  still links the university); college cards use the same round logo, decided, and so does the university in the "Where you can study" strip (`.fwhere-logo`), place, fact chips; a university: "What you can study"
   + "Explore programs on the <label> website" (new tab); a college (no colleges of its own): only that website button, filled (decided: no
   "What you can study" button on college pages)), college cards with level chips, "What you can study at <label>/here" (no line under the heading,
   decided): study areas x levels with ticks (each area links to its page; cards on phones), then a maroon "Interested in <label>?" band.
@@ -75,6 +75,21 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   on the server and in the browser when you leave the box): a word typed all in small letters or all in capitals gets a
   capital first letter, also after a hyphen or apostrophe ("mary-jane o'brien" -> "Mary-Jane O'Brien"); mixed case
   (McDonald) stays as typed.
+- College logos (`Institution.logo`, migration 0004; Pillow): PNG, JPG or WebP up to 2 MB, checked with Pillow that
+  the picture really is what its extension says (`models.validate_logo`; no SVG), saved under a random name in
+  `private_media/logos/` (`MEDIA_ROOT`, `DJANGO_MEDIA_ROOT` in `.env`), the old file removed when replaced, cleared or
+  the college deleted (signals in `models.py`). Served by Django at `/colleges/<slug>/logo/` (`views.institution_logo`,
+  `Institution.logo_url` with a version for caching; hidden colleges' logos only for staff), not by Nginx. Shown in the
+  round logo (`core/_logo.html`: the picture on white inside the coloured ring; without a logo the short name on the
+  colour) on college/university pages, college cards and "Where you can study". Nginx `client_max_body_size 3m`.
+- Admin college page (`InstitutionAdmin`, `InstitutionForm`, `admin/core/institution/change_form.html` + `_field.html`,
+  `.ia-*` in `admin.css`): cards "Institution" (Name, Short name and Website, Description), "Where it is" (Part of: only
+  universities, no add/edit icons, "Not part of a university"; Town; Dzongkhag), "Logo" (round preview "How it looks on
+  the website", "Choose picture" with the file name, "Remove the logo", Colour picker; live preview in `admin_ui.js`
+  `data-logo-editor`, a data: picture the CSP allows), "Programs" (staff only: name, study area, level, on website;
+  "+ Add program" with `?institution=`), side panel: Show on website switch, Order in lists, Page address after
+  "/colleges/", Save, See it on the website, Delete. No help lines, examples as placeholders. View-only users get the
+  standard page.
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).

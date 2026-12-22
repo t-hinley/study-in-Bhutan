@@ -74,3 +74,38 @@ document.querySelectorAll("form[data-confirm]").forEach(function (f) {
     note.addEventListener("mouseleave", function () { timer = setTimeout(function () { dismiss(note); }, 2500); });
   });
 })();
+
+/* College page: live logo preview. Choosing a picture shows it in the circle straight away (a data: picture, which
+   the Content-Security-Policy allows); the colour box changes the ring; "Remove the logo" shows the short name. */
+(function () {
+  var ed = document.querySelector("[data-logo-editor]");
+  if (!ed) return;
+  var input = ed.querySelector("[data-logo-input]"), name = ed.querySelector("[data-logo-name]"),
+      prev = ed.querySelector("[data-logo-preview]"), disc = prev.querySelector(".ia-disc"),
+      clear = ed.querySelector("[data-logo-clear]"), colour = ed.querySelector('input[type="color"]'),
+      colourText = ed.querySelector("[data-colour-text]"), short = document.getElementById("id_short_name"),
+      full = document.getElementById("id_name"), saved = disc.innerHTML, savedHas = disc.classList.contains("has-logo");
+  function label() { return (short && short.value.trim()) || (full && full.value.trim()) || "Logo"; }
+  function showLabel() {
+    disc.classList.remove("has-logo"); disc.textContent = "";
+    var b = document.createElement("b"); b.setAttribute("data-logo-label", ""); b.textContent = label(); disc.appendChild(b);
+  }
+  function showImg(src, alt) {
+    disc.classList.add("has-logo"); disc.textContent = "";
+    var img = document.createElement("img"); img.src = src; img.alt = alt; disc.appendChild(img);
+  }
+  input.addEventListener("change", function () {
+    var f = input.files && input.files[0];
+    if (!f) { name.textContent = savedHas ? "A logo is uploaded" : "No picture chosen"; disc.innerHTML = saved; disc.classList.toggle("has-logo", savedHas); return; }
+    name.textContent = f.name + " (" + Math.max(1, Math.round(f.size / 1024)) + " KB)" + (f.size > 2 * 1024 * 1024 ? ": larger than 2 MB" : "");
+    if (clear) clear.checked = false;
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { showLabel(); return; }
+    var r = new FileReader(); r.onload = function () { showImg(r.result, "New logo"); }; r.readAsDataURL(f);
+  });
+  if (clear) clear.addEventListener("change", function () {
+    if (clear.checked) { input.value = ""; name.textContent = "The logo will be removed when you save"; showLabel(); }
+    else { name.textContent = "A logo is uploaded"; disc.innerHTML = saved; disc.classList.toggle("has-logo", savedHas); }
+  });
+  if (colour) colour.addEventListener("input", function () { prev.style.setProperty("--ic", colour.value); if (colourText) colourText.textContent = colour.value.toUpperCase(); });
+  [short, full].forEach(function (box) { if (box) box.addEventListener("input", function () { var b = disc.querySelector("[data-logo-label]"); if (b) b.textContent = label(); }); });
+})();
