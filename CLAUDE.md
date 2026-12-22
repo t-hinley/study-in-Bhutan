@@ -39,6 +39,12 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   programs" (a college, jumps to its list) plus "<label> website" (new tab)); college cards 4 a row with level chips and
   a "View college" footer; program cards there leave out the college line (`here`); then a maroon "Interested in
   <label>?" band with "Ask about studying here" (the general enquiry form).
+- Programs page (`core/programs.html`, `.phero`, `.fcard`, `.rbar` in `site.css`), same style (decided): breadcrumbs,
+  heading and a line with the program and college counts, a white filter card (search with icon, Level, College, Sort
+  by, Search; Field of study chips under a line; two boxes a row on phones, chips scroll sideways), a results bar
+  ("All N programs" / "N of M programs match" + Clear filters), then the maroon "Not sure which program suits you?" band.
+  Program cards (`_program_card.html`, everywhere): a top edge in the college's colour, lift on hover, intake or
+  deadline with a calendar icon, Details link + Apply button.
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
   offset underline; breadcrumbs muted, no underline, current page bold.

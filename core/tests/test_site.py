@@ -63,6 +63,17 @@ class SiteTests(TestCase):
         self.assertEqual(names(level="Master"), [])
         self.assertNotIn(self.hidden.name, names())
 
+    def test_programs_page_layout(self):
+        r = self.client.get("/programs/")
+        self.assertContains(r, 'class="fcard"')  # filter card in the header band
+        self.assertContains(r, "All <b>2</b> programs")
+        self.assertNotContains(r, "Clear filters")
+        self.assertContains(r, "Not sure which program suits you?")
+        self.assertContains(r, "Details of " + self.ba.name)
+        r = self.client.get("/programs/", {"level": "Master"})
+        self.assertContains(r, "<b>0</b> of 2 programs match")
+        self.assertContains(r, "Clear filters")
+
     def test_university_page_lists_colleges(self):
         r = self.client.get(self.uni.get_absolute_url())
         self.assertContains(r, "College of Science and Technology")
