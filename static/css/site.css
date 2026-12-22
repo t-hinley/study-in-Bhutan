@@ -312,3 +312,6 @@ details p{margin:8px 0 0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:900px){.lv-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.lv-card{grid-template-columns:minmax(0,1fr);gap:12px;padding:18px}.lv-rows{padding:4px 18px}.lv-costs-h,.lv-note{padding-left:18px;padding-right:18px}}
+
+/* Home: "Where you can study" sits above "Choose a study area" (decided). */
+.progs .wrap>.fwhere:first-child{margin:0 0 40px}
