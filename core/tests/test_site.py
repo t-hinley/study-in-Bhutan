@@ -620,3 +620,13 @@ class ReportsTests(TestCase):
         r = self.client.get(reverse("admin:reports"), {"report": "areas", "fmt": "csv",
                                                        "date_from": "2026-12-10", "date_to": "2026-12-01"})
         self.assertContains(r, "The end date must be on or after the start date.")
+
+
+class ContactDetailsTests(TestCase):
+    def test_footer_shows_office_details(self):
+        from core import content
+        r = self.client.get(reverse("core:home"))
+        self.assertContains(r, f'href="mailto:{content.CONTACT["email"]}"')
+        self.assertContains(r, f'href="tel:{content.CONTACT["phone_tel"]}"')
+        self.assertContains(r, content.CONTACT["address"])
+        self.assertEqual(content._tel(content.DEFAULT_PHONE), "+97577106892")

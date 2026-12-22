@@ -13,12 +13,18 @@ def _tel(display):
     return digits
 
 
-_PHONE = _env("BUSINESS_PHONE")
+# The office's details (from the Study in Bhutan Facebook page, December 2026). .env can change them; a .env line left
+# empty uses these.
+DEFAULT_PHONE = "+975 77106892"
+DEFAULT_EMAIL = "info@sdpteltd.com"
+DEFAULT_ADDRESS = "Cowin Apartment, Samdrupling Demkhong, GMC, 31101, Bhutan"
+
+_PHONE = _env("BUSINESS_PHONE") or DEFAULT_PHONE
 CONTACT = {
-    "email": _env("BUSINESS_EMAIL"),
+    "email": _env("BUSINESS_EMAIL") or DEFAULT_EMAIL,
     "phone_display": _PHONE,
     "phone_tel": _tel(_PHONE),
-    "address": _env("BUSINESS_ADDRESS", "Thimphu, Bhutan"),
+    "address": _env("BUSINESS_ADDRESS") or DEFAULT_ADDRESS,
     "operator": _env("SITE_OPERATOR"),  # who runs the site, e.g. "SD Education Pty Ltd" (shown in the footer)
 }
 
