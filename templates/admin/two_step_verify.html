@@ -14,9 +14,9 @@
     <label for="id_code">6-digit code</label>
     <input type="text" name="code" id="id_code" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" placeholder="123 456" autofocus required>
   {% endif %}
-  <button class="authbtn" type="submit"><span aria-hidden="true">&rarr;</span> Verify</button>
+  <button class="authbtn" type="submit">Verify <svg class="authico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </form>
 <p class="authlinks">{% if backup %}<a href="?">Use my authenticator app instead</a>{% else %}<a href="?backup=1">Lost your phone? Use a backup code</a>{% endif %}</p>
-<p class="authlinks"><a href="{% url 'admin:login' %}">Back to log in</a></p>
+<p class="authlinks"><a href="{% url 'admin:login' %}"><svg class="authico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to log in</a></p>
 <p class="authnote">No phone and no backup codes? Ask an administrator to reset your two-step login.</p>
 {% endblock %}
