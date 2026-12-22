@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from core.models import Enquiry, Institution, Program, parse_intakes
+from core.models import CostItem, Enquiry, Institution, Program, parse_intakes
 
 STATIC = {"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
           "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}
@@ -556,3 +556,68 @@ class EnquiryAdminTests(TestCase):
         self.e.refresh_from_db()
         self.assertEqual((self.e.status, self.e.assigned_to, self.e.staff_notes, self.e.full_name),
                          ("contacted", self.boss, "Called.", "Karma Wangmo"))  # the student's details can't be changed
+
+
+class CostItemAdminTests(TestCase):
+    """Living cost page in cards with a preview of its row on the home page."""
+
+    def setUp(self):
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1"))
+        self.c = CostItem.objects.create(item="Food", per_month="120 to 200", sort_order=10)
+
+    def test_page_and_save(self):
+        url = reverse("admin:core_costitem_change", args=[self.c.pk])
+        r = self.client.get(url)
+        for text in ("How it looks on the website", "Rough monthly costs", "data-cost-preview", "<span>US$</span>"):
+            self.assertContains(r, text)
+        r = self.client.post(url, {"item": "Food and groceries", "per_month": "130 to 210", "sort_order": 5, "_save": "Save"})
+        self.assertEqual(r.status_code, 302)
+        self.c.refresh_from_db()
+        self.assertEqual((self.c.item, self.c.per_month, self.c.sort_order), ("Food and groceries", "130 to 210", 5))
+        self.assertEqual(self.client.get(reverse("admin:core_costitem_add")).status_code, 200)
+
+
+class ReportsTests(TestCase):
+    """Reports page: administrators only, CSV / PDF / Word, every download recorded, CSV formulas made safe."""
+
+    def setUp(self):
+        from django.contrib.auth.models import User
+        self.boss = User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1")
+        self.staff = User.objects.create_user("sam", "sam@example.com", "a-long-password-2", is_staff=True)
+        Enquiry.objects.create(full_name="=HYPERLINK(1)", email="a@example.com", phone="+9779812345678",
+                               citizenship="Nepal", field="Science", level="Bachelor", assigned_to=self.boss)
+        Enquiry.objects.create(full_name="Pema Choden", email="p@example.com", phone="+919876543210",
+                               citizenship="India", status=Enquiry.ENROLLED)
+
+    def test_staff_cannot_open_reports(self):
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.get(reverse("admin:reports")).status_code, 403)
+        self.assertNotContains(self.client.get(reverse("admin:index")), "Download reports")
+
+    def test_page_and_downloads(self):
+        from core.models import ReportDownload
+        self.client.force_login(self.boss)
+        r = self.client.get(reverse("admin:reports"))
+        for text in ("Choose a report", "Study areas", "Counsellor progress", "Download report"):
+            self.assertContains(r, text)
+        self.assertContains(self.client.get(reverse("admin:index")), "Download reports")
+        r = self.client.get(reverse("admin:reports"), {"report": "enquiries", "fmt": "csv"})
+        body = r.content.decode("utf-8-sig")
+        self.assertIn("attachment;", r["Content-Disposition"])
+        self.assertIn("'=HYPERLINK(1)", body)       # formula made safe
+        self.assertIn("+9779812345678", body)       # phone numbers stay as they are
+        for rep in ("areas", "progress"):
+            for fmt, start in (("pdf", b"%PDF"), ("docx", b"PK")):
+                r = self.client.get(reverse("admin:reports"), {"report": rep, "fmt": fmt})
+                self.assertTrue(r.content.startswith(start), (rep, fmt))
+        self.assertEqual(ReportDownload.objects.count(), 5)
+        d = ReportDownload.objects.order_by("created_at").first()
+        self.assertEqual((d.username, d.report, d.file_type, d.rows, d.period), ("boss", "enquiries", "csv", 2, "All dates"))
+        self.assertEqual(self.client.get(reverse("admin:core_reportdownload_changelist")).status_code, 200)
+
+    def test_dates_checked(self):
+        self.client.force_login(self.boss)
+        r = self.client.get(reverse("admin:reports"), {"report": "areas", "fmt": "csv",
+                                                       "date_from": "2026-12-10", "date_to": "2026-12-01"})
+        self.assertContains(r, "The end date must be on or after the start date.")

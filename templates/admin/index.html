@@ -1,6 +1,6 @@
 {% extends "admin/base_site.html" %}
 {% block nav-breadcrumbs %}{% endblock %}
-{% block content_title %}<h1>Dashboard</h1>{% endblock %}
+{% block content_title %}<div class="sib-dhead"><h1>Dashboard</h1>{% if reports_url %}<a class="sib-rpbtn" href="{{ reports_url }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg>Download reports</a>{% endif %}</div>{% endblock %}
 {% block content %}
 <div class="sib-cards">
   {% for c in cards %}<a class="sib-card" href="{{ c.url }}"><span class="sib-ico">{{ c.icon|safe }}</span><b>{{ c.n }}</b><span>{{ c.label }}</span></a>{% endfor %}
@@ -13,7 +13,7 @@
     <tbody>{% for e in recent %}<tr>
       <td><a href="{% url 'admin:core_enquiry_change' e.pk %}">{{ e.full_name }}</a><br><small>{{ e.citizenship }}</small></td>
       <td>{{ e.subject }}</td>
-      <td>{{ e.get_status_display }}</td><td>{{ e.created_at|date:"j M Y" }}</td></tr>{% endfor %}</tbody>
+      <td><span class="eq-stage st-{{ e.status }}">{{ e.get_status_display }}</span></td><td>{{ e.created_at|date:"j M Y" }}</td></tr>{% endfor %}</tbody>
   </table>
   {% else %}<p>No enquiries yet. They appear here when students use the apply form.</p>{% endif %}
 </section>

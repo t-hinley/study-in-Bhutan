@@ -367,3 +367,23 @@ def _remove_replaced_logo(sender, instance, **kwargs):
 def _remove_logo_of_deleted(sender, instance, **kwargs):
     if sender is Institution:
         _delete_file(instance.logo)
+
+
+class ReportDownload(models.Model):
+    """Audit log: every report downloaded from the admin Reports page (who, which report, period, file type, rows)."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    username = models.CharField(max_length=150, blank=True)
+    report = models.CharField(max_length=40)
+    file_type = models.CharField(max_length=10)
+    period = models.CharField(max_length=60, blank=True)
+    rows = models.PositiveIntegerField(default=0)
+    ip = models.CharField(max_length=64, blank=True, verbose_name="Address")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Downloaded")
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "report download"
+        verbose_name_plural = "report downloads"
+
+    def __str__(self):
+        return f"{self.report} ({self.file_type}) by {self.username or '-'}"

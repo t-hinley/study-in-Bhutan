@@ -2,9 +2,10 @@ from django import forms
 from django.contrib import admin
 from django.db.models import Count
 from django.utils.html import format_html
+from django.utils.formats import date_format
 
 from .admin_lists import FilterBarMixin
-from .models import AuthenticatorDevice, CostItem, Enquiry, Faq, Institution, Program
+from .models import AuthenticatorDevice, CostItem, Enquiry, Faq, Institution, Program, ReportDownload
 
 
 class AssignedFilter(admin.SimpleListFilter):
@@ -213,7 +214,7 @@ class ProgramAdmin(FilterBarMixin, admin.ModelAdmin):
     """Cards page (`admin/core/program/change_form.html`): Program, Fees intakes and deadline, Details, side panel."""
     form = ProgramForm
     change_form_template = "admin/core/program/change_form.html"
-    list_display = ("name", "institution", "level", "field", "fee_cell", "apply_by", "details_confirmed", "is_active")
+    list_display = ("name", "institution", "level", "field", "fee_cell", "apply_by_cell", "checked_cell", "is_active")
     list_filter = ("field", "level", "institution", "details_confirmed")
     list_editable = ("is_active",)
     search_fields = ("name", "institution__name", "institution__short_name")
@@ -230,7 +231,17 @@ class ProgramAdmin(FilterBarMixin, admin.ModelAdmin):
 
     @admin.display(description="Yearly fee", ordering="fee_usd")
     def fee_cell(self, obj):
-        return f"US${obj.fee_usd:,}" if obj.fee_usd else "-"
+        return f"US${obj.fee_usd:,}" if obj.fee_usd else format_html('<span class="sd-dash">-</span>')
+
+    @admin.display(description="Apply by", ordering="apply_by")
+    def apply_by_cell(self, obj):
+        return date_format(obj.apply_by, "j M Y") if obj.apply_by else format_html('<span class="sd-dash">-</span>')
+
+    @admin.display(description="Details", ordering="details_confirmed")
+    def checked_cell(self, obj):
+        if obj.details_confirmed:
+            return format_html('<span class="sd-pill sd-pill--ok">Checked</span>')
+        return format_html('<span class="sd-pill sd-pill--warn">To check</span>')
 
     def _back_to_college(self, request, obj, default):
         # Opened from a college page ("+ Add program" or a program in its list): plain Save goes back there.
@@ -258,8 +269,31 @@ class FaqAdmin(FilterBarMixin, admin.ModelAdmin):
     add_label = "Add FAQ"
 
 
+class CostItemForm(forms.ModelForm):
+    """Living cost page: plain boxes, examples as placeholders, no help lines."""
+
+    class Meta:
+        model = CostItem
+        fields = ("item", "per_month", "sort_order")
+        widgets = {
+            "item": forms.TextInput(attrs={"placeholder": "For example Hostel room on campus", "data-cost-item": ""}),
+            "per_month": forms.TextInput(attrs={"placeholder": "For example 60 to 120", "data-cost-amount": ""}),
+            "sort_order": forms.NumberInput(attrs={"min": 0}),
+        }
+        labels = {"per_month": "Per month"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for f in self.fields.values():
+            f.help_text = ""
+
+
 @admin.register(CostItem)
 class CostItemAdmin(FilterBarMixin, admin.ModelAdmin):
+    """Cards page (`admin/core/costitem/change_form.html`): Living cost (Item, Per month after "US$") with a preview of
+    its row in "Rough monthly costs" on the home page; side panel Order in lists, Save, All living costs, Delete."""
+    form = CostItemForm
+    change_form_template = "admin/core/costitem/change_form.html"
     list_display = ("item", "per_month", "sort_order")
     list_editable = ("per_month", "sort_order")
     search_fields = ("item",)
@@ -303,3 +337,37 @@ class AuthenticatorDeviceAdmin(FilterBarMixin, admin.ModelAdmin):
 
 
 from . import user_admin  # noqa: E402,F401  (the users page, SD Education design)
+
+
+@admin.register(ReportDownload)
+class ReportDownloadAdmin(FilterBarMixin, admin.ModelAdmin):
+    """Audit log of report downloads: administrators only, read only."""
+    list_display = ("created_at", "username", "report_name", "file_type", "period", "rows", "ip")
+    list_filter = ("report", "file_type", "created_at")
+    primary_filters = ("report", "file_type")
+    filter_titles = {"report": "Report", "file_type": "File type", "created_at": "Downloaded"}
+    search_fields = ("username", "ip")
+    list_title = "Report downloads"
+    list_subtitle = "Every report downloaded from the Reports page"
+    search_placeholder = "Search username or address…"
+    list_display_links = None
+
+    @admin.display(description="Report", ordering="report")
+    def report_name(self, obj):
+        from .reports import REPORT_CARDS
+        return REPORT_CARDS.get(obj.report, (obj.report,))[0]
+
+    def has_module_permission(self, request):
+        return request.user.is_active and request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_active and request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

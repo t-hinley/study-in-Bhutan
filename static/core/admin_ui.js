@@ -117,3 +117,14 @@ document.addEventListener("change", function (e) {
   all.closest("[data-acg]").querySelectorAll('input[type="radio"][value="' + all.value + '"]').forEach(function (r) { r.checked = true; });
   all.value = "";
 });
+
+// Living cost page: the preview row follows the Item and Per month boxes as you type.
+(function () {
+  var prev = document.querySelector("[data-cost-preview]");
+  if (!prev) return;
+  [["[data-cost-item]", "[data-cost-item-out]", "Item"], ["[data-cost-amount]", "[data-cost-amount-out]", "0 to 0"]].forEach(function (p) {
+    var box = document.querySelector(p[0]), out = prev.querySelector(p[1]);
+    if (!box || !out) return;
+    box.addEventListener("input", function () { out.textContent = box.value.trim() || p[2]; });
+  });
+})();

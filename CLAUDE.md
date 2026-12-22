@@ -104,6 +104,14 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   per page" remembered per list in the session (`core/admin_lists.py` `FilterBarMixin`, `core/list_filters.py`,
   `templates/admin/filterbar_change_list.html`, `.fb-*` in `admin.css`, `data-nav`/`data-live-search` in `admin_ui.js`).
   Colleges: `PartOfFilter` (each university, or "Not part of a university").
+- Admin tables (decided; every admin list and the dashboard's Latest enquiries; the "Admin tables" block at the end of
+  `admin.css`, `#changelist #result_list ...` so it beats Django's own `#changelist table` rules): a white card with
+  rounded corners, a light cream header row in small capitals (the sorted column a shade darker), dividers between rows
+  (no stripes), a light saffron hover, the first column bold maroon, boxes changed in the table (order, stage, per month)
+  as rounded boxes, "Action: [...] Go" as one bar (Go outlined maroon), the footer with pages, per page and a maroon
+  Save. Empty values a muted dash (`.sd-dash`); yes/no values as pills (`.sd-pill--ok/--warn/--off`: Programs
+  "Details" Checked / To check, `ProgramAdmin.checked_cell`); the dashboard's stages use the enquiry page's coloured
+  `.eq-stage` pills. Wide tables scroll sideways inside the card; on phones the Action bar wraps.
 - Admin program page (`ProgramAdmin`, `ProgramForm`, `admin/core/program/change_form.html`, same `.ia-*` cards and
   `admin/_ia_field.html`): "Program" (Program name; College (no add/edit icons, "Select college") and Duration; Study
   area and Level), "Fees, intakes and deadline" (Yearly fee and Fee note, Intakes with "Current intakes" chips and a
@@ -134,6 +142,18 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   side panel "Progress": Stage, Counsellor (staff only, no add/edit icons, "Nobody yet"), Staff notes, Save, Email them /
   Call. Only the progress boxes can be changed (the student's details come from the form). On phones the student's
   details come first. View-only users get the standard page.
+- Admin living cost page (`CostItemAdmin`, `CostItemForm`, `admin/core/costitem/change_form.html`, `.cost-prev*` in
+  `admin.css`): card "Living cost" (Item, Per month after a "US$" prefix; examples as placeholders, no help lines), card
+  "How it looks on the website" (its row in "Rough monthly costs", updated as you type: `data-cost-preview` in
+  `admin_ui.js`), side panel Order in lists, Save, All living costs, Delete.
+- Reports (`/admin/reports/`, `SiteAdmin.reports_view`, `core/reports.py`, `admin/reports.html`, `static/core/reports.js`,
+  `.rp-*` in `admin.css`; copied from SD Education, decided): administrators only (403 for other staff; "Reports" in the
+  sidebar and a "Download reports" button on the dashboard only for them). Report cards with icon and name only (the
+  explanation is a hover title): Enquiries (every enquiry received in the period), Study areas (enquiries per study area
+  and level: new, in progress, enrolled, closed), Counsellor progress; dates with quick ranges; CSV, PDF or Word
+  (reportlab, python-docx). Every download is recorded in `ReportDownload` (migration 0006; admin "Report downloads",
+  administrators only, read only) and the `core.audit` log. CSV cells that start like a formula get a leading ' (phone
+  numbers like +61412345678 stay as they are).
 - Thank-you page (`/thank-you/`, shown once after an enquiry): tick, "Thank you, we have your enquiry", a bar that
   empties and "Taking you back to the form in N seconds. Go back now"; after `views.THANKS_SECONDS` (6) it fades and
   goes back to the form page it came from (`session["enquiry_back"]`: `/apply/`, or the study area page `#enquire`),
