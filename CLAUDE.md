@@ -185,6 +185,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
   maroon left edge. All start closed (decided); opening one closes the others (`<details name="faq">`); it slides open where the
   browser supports it. No buttons or links in this section (decided). One column under 900px.
+- Home "Why choose Bhutan" (`#why`, `.facts`/`.fact`, points from `content.WHY`): 4 a row on wide screens (decided;
+  6 points = 4 + 2, leaving room beside the second row, e.g. for a promotional video), 2 under 1000px, 1 under 560px.
 - Home "International students" (`#intl`, `.intl-*`, right after the study areas and before How applying works, on
   white (How applying works on cream, so the colours alternate); "International students" in the top menu between Study
   areas and How to apply, and in the footer, the same order as the page, decided). Top menu: Why Bhutan, Study areas,

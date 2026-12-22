@@ -444,3 +444,7 @@ details p{margin:8px 0 0}
 .soclist a{display:block;width:36px;height:36px;border-radius:9px;transition:transform .15s,box-shadow .15s}
 .soclist a:hover,.soclist a:focus-visible{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.35)}
 .soclist svg{display:block;width:36px;height:36px}
+/* Why choose Bhutan: 4 a row on wide screens (decided; 6 points = 4 + 2), 2 on tablets, 1 on phones */
+#why .facts{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 28px}
+@media(max-width:1000px){#why .facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#why .facts{grid-template-columns:minmax(0,1fr)}}
