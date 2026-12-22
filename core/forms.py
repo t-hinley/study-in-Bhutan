@@ -17,6 +17,27 @@ EMAIL_RE = re.compile(
 EMAIL_ERROR = "Enter a valid email address, for example name@gmail.com."
 
 
+# Full name: letters (any language, accents and Dzongkha/Indic vowel signs too), words joined by a space, hyphen,
+# apostrophe or full stop (Mary-Jane, O'Brien, Karma D. Wangmo); no digits or symbols. The browser runs the same rule
+# (data-name on the box, site.js, with \p{L}\p{M}).
+_LETTER = r"(?:(?![\d_])[\w\u0300-\u036f\u0900-\u0dff\u0f0b\u0f0c\u0f71-\u0fbc])"  # not digits; tsheg ་ is a letter here
+NAME_RE = re.compile(rf"^{_LETTER}+(?:(?:[ '\u2019-]|\. ?){_LETTER}+)*\.?$")
+NAME_BROWSER_RE = r"^[\p{L}\p{M}\u0f0b\u0f0c]+(?:(?:[ '\u2019-]|\. ?)[\p{L}\p{M}\u0f0b\u0f0c]+)*\.?$"
+NAME_ERROR = "Use letters only, as in your passport, for example Karma Dorji Wangmo."
+
+
+def tidy_name(name):
+    """Make capitals uniform: a word typed all in small letters (or all in capitals) gets a capital first letter,
+    also after a hyphen or apostrophe ("mary-jane o'brien" -> "Mary-Jane O'Brien"). Mixed case such as McDonald is
+    left as typed."""
+    words = []
+    for word in name.split(" "):
+        if word.islower() or word.isupper():
+            word = "".join(p[:1].upper() + p[1:].lower() for p in re.split(r"([-'\u2019.])", word))
+        words.append(word)
+    return " ".join(words)
+
+
 class ResidenceSelect(forms.Select):
     """Each country carries its code and an example number, so the mobile box can show them (site.js)."""
 
@@ -44,7 +65,8 @@ class EnquiryForm(forms.ModelForm):
                   "education": "Highest qualification (optional)", "english": "English test and score (optional)",
                   "message": "Anything else? (optional)"}
         widgets = {
-            "full_name": forms.TextInput(attrs={"autocomplete": "name"}),
+            "full_name": forms.TextInput(attrs={"autocomplete": "name", "autocapitalize": "words", "maxlength": 120,
+                                                "data-name": NAME_BROWSER_RE, "data-name-error": NAME_ERROR}),
             "email": forms.EmailInput(attrs={"autocomplete": "email", "data-email": EMAIL_RE.pattern,
                                              "data-email-error": EMAIL_ERROR, "maxlength": 254}),
             "phone": forms.TextInput(attrs={"autocomplete": "tel-national", "inputmode": "tel", "data-phone": ""}),
@@ -101,9 +123,11 @@ class EnquiryForm(forms.ModelForm):
 
     def clean_full_name(self):
         name = " ".join(self.cleaned_data["full_name"].split())
-        if len(name) < 2 or re.search(r"https?://|www\.", name, re.I):
+        if re.search(r"https?://|www\.", name, re.I) or not NAME_RE.match(name):
+            raise ValidationError(NAME_ERROR)
+        if sum(ch.isalpha() for ch in name) < 2:
             raise ValidationError("Enter your full name.")
-        return name
+        return tidy_name(name)
 
     def clean_message(self):
         text = self.cleaned_data.get("message", "")

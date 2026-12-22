@@ -20,6 +20,31 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     sel.addEventListener("change", show); show();
   });
+  // Enquiry form: the full name is checked with the same rule as the server when you leave the box, and words typed
+  // all in small letters (or all in capitals) get a capital first letter: "karma dorji wangmo" -> "Karma Dorji Wangmo".
+  document.querySelectorAll("input[data-name]").forEach(function (box) {
+    var rx = new RegExp(box.getAttribute("data-name"), "u"), msg = box.getAttribute("data-name-error"), wrap = box.parentNode;
+    function tidy(v) {
+      return v.trim().split(/\s+/).map(function (w) {
+        if (w !== w.toLowerCase() && w !== w.toUpperCase()) return w;   // mixed case (McDonald) stays as typed
+        return w.split(/([-'\u2019.])/).map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase(); }).join("");
+      }).join(" ");
+    }
+    function check() {
+      var v = box.value.trim().replace(/\s+/g, " "), bad = v !== "" && (!rx.test(v) || /https?:\/\/|www\./i.test(v)), e = wrap.querySelector(".err");
+      if (v && !bad) box.value = tidy(v);
+      if (bad && !e) { e = document.createElement("div"); e.className = "err"; e.id = box.id + "-err"; wrap.appendChild(e); }
+      if (e) { e.textContent = bad ? msg : ""; e.hidden = !bad; }
+      box.setAttribute("aria-invalid", bad ? "true" : "false");
+      if (bad) box.setAttribute("aria-describedby", box.id + "-err"); else box.removeAttribute("aria-describedby");
+      return !bad;
+    }
+    box.addEventListener("blur", check);
+    box.addEventListener("input", function () { if (box.getAttribute("aria-invalid") === "true") check(); });
+    box.form.addEventListener("submit", function (e) {
+      if (!check()) { e.preventDefault(); e.stopImmediatePropagation(); box.focus(); }
+    });
+  });
   // Enquiry form: the email box is checked with the same pattern as the server when you leave it (and on submit).
   document.querySelectorAll("input[data-email]").forEach(function (box) {
     var rx = new RegExp(box.getAttribute("data-email")), msg = box.getAttribute("data-email-error"), wrap = box.parentNode;
