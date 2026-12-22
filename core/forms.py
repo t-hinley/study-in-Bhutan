@@ -25,6 +25,7 @@ class EnquiryForm(forms.ModelForm):
 
     website = forms.CharField(required=False, label="Leave this empty")  # honeypot: people never see it
     residence = forms.ChoiceField(label="Country of residence", widget=ResidenceSelect(attrs={"data-residence": ""}))
+    citizenship = forms.ChoiceField(label="Country of citizenship")
 
     class Meta:
         model = Enquiry
@@ -37,7 +38,6 @@ class EnquiryForm(forms.ModelForm):
             "full_name": forms.TextInput(attrs={"autocomplete": "name"}),
             "email": forms.EmailInput(attrs={"autocomplete": "email"}),
             "phone": forms.TextInput(attrs={"autocomplete": "tel-national", "inputmode": "tel", "data-phone": ""}),
-            "citizenship": forms.TextInput(attrs={"autocomplete": "country-name"}),
             "education": forms.TextInput(attrs={"placeholder": "For example Class XII, 2025"}),
             "english": forms.TextInput(attrs={"placeholder": "IELTS 6.5, or taught in English"}),
             "message": forms.Textarea(attrs={"rows": 3, "placeholder": "For example a question about a college or course"}),
@@ -49,6 +49,7 @@ class EnquiryForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.area = area
         self.fields["residence"].choices = [("", "Select country")] + phones.residence_choices()
+        self.fields["citizenship"].choices = [("", "Select country")] + phones.residence_choices()
         self.phone_country = phones.COUNTRIES.get(self.data.get("residence") if self.is_bound else None)
         self.fields["phone"].widget.attrs["placeholder"] = (self.phone_country or {}).get("example", "Choose your country first")
         if area:
@@ -76,6 +77,11 @@ class EnquiryForm(forms.ModelForm):
         elif "phone" in data:
             data.pop("phone")  # choose the country first; its own error is shown
         return data
+
+    def clean_citizenship(self):
+        """Saved as the country's name ("Other" for Other country)."""
+        iso = self.cleaned_data.get("citizenship")
+        return phones.COUNTRIES[iso]["name"] if iso in phones.COUNTRIES else "Other"
 
     def clean_full_name(self):
         name = " ".join(self.cleaned_data["full_name"].split())
