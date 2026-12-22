@@ -1,10 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Thank you – Study in Bhutan{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="{{ back_seconds }};url={{ back }}">{% endblock %}
 {% block content %}
+{% comment %}Shown once after an enquiry; after a few seconds it goes back to the form page it came from (a meta refresh, so it works without JavaScript; site.js counts down). Decided.{% endcomment %}
 <section class="band"><div class="wrap narrow center">
-  <div class="tick" aria-hidden="true">✓</div>
-  <h1 class="pageh">Thank you, we have your enquiry</h1>
-  <p class="lead">{% if asked_about %}You asked about <b>{{ asked_about }}</b>. {% endif %}A counsellor will contact you within two working days to check your documents and explain the next steps.</p>
-  <p><a class="btn" href="{% url 'core:programs' %}">See the study areas</a> <a class="btn alt" href="{% url 'core:home' %}#living">Read about living in Bhutan</a></p>
+  <div class="thx" data-countdown="{{ back_seconds }}" data-back="{{ back }}" style="--secs:{{ back_seconds }}s">
+    <div class="tick" aria-hidden="true">✓</div>
+    <h1 class="pageh">Thank you, we have your enquiry</h1>
+    <p class="lead">{% if asked_about %}You asked about <b>{{ asked_about }}</b>. {% endif %}A counsellor will contact you within two working days to check your documents and explain the next steps.</p>
+    <div class="thx-bar" aria-hidden="true"><span></span></div>
+    <p class="note" role="status">Taking you back to the form in <b data-count>{{ back_seconds }}</b> seconds. <a href="{{ back }}">Go back now</a></p>
+  </div>
 </div></section>
 {% endblock %}

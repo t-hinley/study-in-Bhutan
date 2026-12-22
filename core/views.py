@@ -171,16 +171,24 @@ def _enquiry(request, template, extra, **form_kwargs):
             send_team_email(enquiry, request)
             send_student_email(enquiry, request)
             request.session["enquiry_sent"] = enquiry.subject if (enquiry.field or enquiry.level) else ""
+            request.session["enquiry_back"] = request.path + ("#enquire" if form_kwargs.get("area") else "")
             return redirect("core:thanks")
         else:
             status = 400
     return render(request, template, {**_common(), **extra, "form": form}, status=status)
 
 
+THANKS_SECONDS = 6  # the thank-you page goes back to the form page after this many seconds
+
+
 def thanks(request):
     if "enquiry_sent" not in request.session:
         return redirect("core:home")
-    return render(request, "core/thanks.html", {"asked_about": request.session.pop("enquiry_sent")})
+    back = request.session.pop("enquiry_back", "")
+    if not back.startswith("/") or back.startswith("//"):
+        back = reverse("core:apply")
+    return render(request, "core/thanks.html", {"asked_about": request.session.pop("enquiry_sent"), "back": back,
+                                                "back_seconds": THANKS_SECONDS})
 
 
 def institution(request, slug):
