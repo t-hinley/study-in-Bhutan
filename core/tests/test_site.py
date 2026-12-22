@@ -531,3 +531,28 @@ class ThanksGoesBackTests(TestCase):
     def test_general_form_goes_back_to_apply(self):
         self.client.post("/apply/", {**PERSON, "residence": "AU", "phone": "0412 345 678"})
         self.assertContains(self.client.get(reverse("core:thanks")), 'content="6;url=/apply/"', html=False)
+
+
+class EnquiryAdminTests(TestCase):
+    """Admin enquiry page in cards: the student's details read only, Progress (Stage, Counsellor, Staff notes) saves."""
+
+    def setUp(self):
+        from django.contrib.auth.models import User
+        self.boss = User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1")
+        self.client.force_login(self.boss)
+        self.e = Enquiry.objects.create(full_name="Karma Wangmo", email="karma@example.com", phone="+9779812345678",
+                                        residence="Nepal", citizenship="Nepal", field="Science", level="Bachelor",
+                                        message="When is the next intake?")
+
+    def test_page_shows_cards_and_saves_progress(self):
+        url = reverse("admin:core_enquiry_change", args=[self.e.pk])
+        r = self.client.get(url)
+        for text in ("Contact details", "What they want to study", "Their message", "When is the next intake?",
+                     'href="mailto:karma@example.com"', "Nobody yet"):
+            self.assertContains(r, text)
+        r = self.client.post(url, {"status": "contacted", "assigned_to": self.boss.pk, "staff_notes": "Called.",
+                                   "full_name": "Changed", "_save": "Save"})
+        self.assertEqual(r.status_code, 302)
+        self.e.refresh_from_db()
+        self.assertEqual((self.e.status, self.e.assigned_to, self.e.staff_notes, self.e.full_name),
+                         ("contacted", self.boss, "Called.", "Karma Wangmo"))  # the student's details can't be changed

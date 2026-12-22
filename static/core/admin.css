@@ -636,3 +636,27 @@ a .sd-person b { text-decoration: none; }
   background: #fff; color: #7A1E2C !important; font-weight: 700; font-size: 14px; text-decoration: none !important; }
 .fb-link:hover { background: #FBF1EE; border-color: #7A1E2C; }
 @media (max-width: 767px) { .fb-search { flex: 1 1 100%; width: 100%; box-sizing: border-box; } .fb-search input { width: 100%; } }
+
+/* ---- Enquiry page (admin/core/enquiry/change_form.html) ---- */
+.eq-head{display:flex;align-items:center;gap:16px}
+.eq-av{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#FBEFE6;color:var(--primary);font-size:22px;font-weight:800}
+.eq-who{flex:1;min-width:0}
+.eq-name{margin:0!important;padding:0!important;background:none!important;font-size:22px!important;font-weight:800;color:var(--body-loud-color)!important;text-transform:none!important;letter-spacing:0!important}
+.eq-sub{margin:2px 0 0;font-size:15px;font-weight:600;color:var(--primary)}
+.eq-meta{margin:4px 0 0;font-size:13px;color:var(--body-quiet-color)}
+.eq-stage{flex:none;padding:5px 14px;border-radius:99px;font-size:13px;font-weight:800;background:#EEF0F5;color:#4A5468}
+.eq-stage.st-new{background:#FFF1D6;color:#8A5A00}
+.eq-stage.st-contacted{background:#E6F0FB;color:#1D5FA8}
+.eq-stage.st-applied{background:#EFE9FB;color:#5B3BA8}
+.eq-stage.st-offer{background:#FBEFE6;color:var(--primary)}
+.eq-stage.st-enrolled{background:#DDF6EC;color:#16784F}
+.eq-stage.st-closed{background:#EEF0F5;color:#4A5468}
+.eq-none{color:var(--body-quiet-color);font-style:italic}
+.ua-stile a{font-weight:600;overflow-wrap:anywhere}
+.eq-msg{margin:0;padding:14px 18px;border-left:4px solid var(--primary);border-radius:0 12px 12px 0;background:var(--darkened-bg);font-size:15px;line-height:1.6;color:var(--body-fg)}
+.eq-prog{display:grid;gap:14px;margin-bottom:6px}
+.eq-prog textarea{min-height:130px}
+.eq-acts{display:flex;gap:8px;margin:12px 0}
+.eq-acts .ua-btn{flex:1;justify-content:center}
+@media(max-width:700px){.eq-head{flex-wrap:wrap;align-items:flex-start}.eq-who{flex-basis:calc(100% - 70px)}.eq-stage{margin-left:70px}.eq-name{font-size:19px!important}}
+@media(max-width:1100px){.eq-page .ia-side{order:0}}

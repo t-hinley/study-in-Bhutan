@@ -22,8 +22,32 @@ class AssignedFilter(admin.SimpleListFilter):
         return queryset
 
 
+class EnquiryAdminForm(forms.ModelForm):
+    """Enquiry page in the admin: only the progress boxes can be changed (the student's details come from the form)."""
+
+    class Meta:
+        model = Enquiry
+        fields = ("status", "assigned_to", "staff_notes")
+        widgets = {"staff_notes": forms.Textarea(attrs={"rows": 6, "placeholder": "Calls, emails, documents received, next step"})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if "assigned_to" in self.fields:
+            widget = self.fields["assigned_to"].widget
+            self.fields["assigned_to"].widget = getattr(widget, "widget", widget)  # no add/edit icons
+            self.fields["assigned_to"].empty_label = "Nobody yet"
+            self.fields["assigned_to"].label_from_instance = lambda u: u.get_full_name() or u.username
+            self.fields["assigned_to"].label = "Counsellor"
+            self.fields["status"].label = "Stage"
+            self.fields["staff_notes"].help_text = ""
+
+
 @admin.register(Enquiry)
 class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
+    """Cards page (`admin/core/enquiry/change_form.html`): the student, what they want to study, their message;
+    side panel Progress (Stage, Counsellor, Staff notes, Save) with Email / Call links."""
+    form = EnquiryAdminForm
+    change_form_template = "admin/core/enquiry/change_form.html"
     list_display = ("full_name", "subject_cell", "citizenship", "status", "assigned_to", "created_at")
     list_filter = ("status", AssignedFilter, "field", "level", "created_at")
     list_editable = ("status",)

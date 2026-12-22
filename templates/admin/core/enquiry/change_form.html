@@ -1,0 +1,75 @@
+{% extends "admin/change_form.html" %}
+{% comment %}Enquiry page in the admin, in cards like the college and program pages: a header with the student's name,
+what they want to study and the stage; "Contact details", "What they want to study", "Their message" (all from the
+website form, read only); side panel "Progress" (Stage, Counsellor, Staff notes, Save) and Email / Call.
+View-only users get the standard page.{% endcomment %}
+
+{% block field_sets %}{% if not has_change_permission %}{{ block.super }}{% else %}
+{% with f=adminform.form e=original %}
+{% if f.non_field_errors %}<div class="ia-err ia-err-top">{{ f.non_field_errors|join:" " }}</div>{% endif %}
+<div class="ia-page eq-page">
+  <div class="ia-main">
+    <section class="ia-card eq-head">
+      <span class="eq-av" aria-hidden="true">{{ e.full_name|slice:":1"|upper }}</span>
+      <div class="eq-who">
+        <h2 class="eq-name">{{ e.full_name }}</h2>
+        <p class="eq-sub">{{ e.subject }}</p>
+        <p class="eq-meta">Received {{ e.created_at|date:"j M Y, g:i a" }}{% if e.updated_at and e.updated_at|date:"YmdHi" != e.created_at|date:"YmdHi" %} · updated {{ e.updated_at|date:"j M Y, g:i a" }}{% endif %}</p>
+      </div>
+      <span class="eq-stage st-{{ e.status }}">{{ e.get_status_display }}</span>
+    </section>
+
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.3-3.6 4.3-5.5 8-5.5s6.7 1.9 8 5.5"/></svg></span>Contact details</h2>
+      <div class="ua-sgrid">
+        <div class="ua-stile"><span class="ua-slabel">Email</span><a href="mailto:{{ e.email }}">{{ e.email }}</a></div>
+        <div class="ua-stile"><span class="ua-slabel">Mobile number</span>{% if e.phone %}<a href="tel:{{ e.phone }}">{{ e.phone }}</a>{% else %}<span class="eq-none">Not given</span>{% endif %}</div>
+        <div class="ua-stile"><span class="ua-slabel">Country of residence</span>{{ e.residence|default:"Not given" }}</div>
+        <div class="ua-stile"><span class="ua-slabel">Country of citizenship</span>{{ e.citizenship|default:"Not given" }}</div>
+      </div>
+    </section>
+
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span>What they want to study</h2>
+      <div class="ua-sgrid">
+        <div class="ua-stile"><span class="ua-slabel">Study area</span>{% if e.field %}{{ e.get_field_display }}{% else %}<span class="eq-none">Not sure yet</span>{% endif %}</div>
+        <div class="ua-stile"><span class="ua-slabel">Study level</span>{% if e.level %}{{ e.get_level_display }}{% else %}<span class="eq-none">Not sure yet</span>{% endif %}</div>
+        <div class="ua-stile"><span class="ua-slabel">Highest qualification</span>{% if e.education %}{{ e.education }}{% else %}<span class="eq-none">Not given</span>{% endif %}</div>
+        <div class="ua-stile"><span class="ua-slabel">English test and score</span>{% if e.english %}{{ e.english }}{% else %}<span class="eq-none">Not given</span>{% endif %}</div>
+        {% if e.program_id or e.program_name or e.intake %}
+        <div class="ua-stile ua-stile--wide"><span class="ua-slabel">From the old program pages</span>{{ e.program_name|default:e.program }}{% if e.intake %} · intake {{ e.intake }}{% endif %}</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/></svg></span>Their message</h2>
+      {% if e.message %}<blockquote class="eq-msg">{{ e.message|linebreaksbr }}</blockquote>{% else %}<p class="ia-empty">They didn't write a message.</p>{% endif %}
+    </section>
+  </div>
+
+  <aside class="ia-side">
+    <section class="ia-card ia-save">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h4l3-7 4 14 3-7h2"/></svg></span>Progress</h2>
+      <div class="eq-prog">
+        {% include "admin/_ia_field.html" with f=f.status %}
+        {% include "admin/_ia_field.html" with f=f.assigned_to %}
+        {% include "admin/_ia_field.html" with f=f.staff_notes %}
+      </div>
+      <p class="ia-hint ia-sidehint">Staff notes are only for staff; the student never sees them.</p>
+      <button type="submit" name="_save" class="ia-btn">Save</button>
+      <div class="eq-acts">
+        <a class="ua-btn" href="mailto:{{ e.email }}">Email them</a>
+        {% if e.phone %}<a class="ua-btn" href="tel:{{ e.phone }}">Call</a>{% endif %}
+      </div>
+      {% if has_delete_permission %}<div class="ia-links"><a href="{% url 'admin:core_enquiry_changelist' %}">All enquiries</a><a class="ia-del" href="{% url 'admin:core_enquiry_delete' e.pk %}">Delete</a></div>{% endif %}
+    </section>
+  </aside>
+</div>
+{% endwith %}
+{% endif %}{% endblock %}
+
+{% block inline_field_sets %}{% if not has_change_permission %}{{ block.super }}{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}{% if not has_change_permission %}{{ block.super }}{% endif %}{% endblock %}
+{% block object-tools %}{% endblock %}
+{% block content_subtitle %}{% endblock %}
