@@ -75,7 +75,7 @@
     <p>Quick answers to what international students ask us most.</p>
   </div>
   <div class="faqx-list">{% for f in faqs %}
-    <details class="faqx-q" name="faq"{% if forloop.first %} open{% endif %}><summary><span class="faqx-t">{{ f.question }}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></summary><div class="faqx-a"><p>{{ f.answer|linebreaksbr }}</p></div></details>{% endfor %}
+    <details class="faqx-q" name="faq"><summary><span class="faqx-t">{{ f.question }}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></summary><div class="faqx-a"><p>{{ f.answer|linebreaksbr }}</p></div></details>{% endfor %}
   </div>
 </div></section>{% endif %}
 

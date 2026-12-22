@@ -133,7 +133,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Home FAQ "Questions students ask" (`#faq`, `.faqx*`; a layout common on education sites, decided): heading and a
   short line on the left (sticky on wide screens); on the right one white panel of questions (no numbers, decided),
   each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
-  maroon left edge. The first is open; opening one closes the others (`<details name="faq">`); it slides open where the
+  maroon left edge. All start closed (decided); opening one closes the others (`<details name="faq">`); it slides open where the
   browser supports it. No buttons or links in this section (decided). One column under 900px.
 - Home closing call to action (`.cta2*`): a maroon card on white with faint mountains along the bottom, "Ready to
   start your application?", a line, three ticked points (Free of charge, Documents checked, We apply with you) and one
