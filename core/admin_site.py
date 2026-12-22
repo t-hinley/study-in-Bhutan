@@ -38,7 +38,7 @@ class SiteAdmin(admin.AdminSite):
 
     MAIN = ["enquiry", "program", "institution"]
     CONTENT = ["faq", "costitem"]
-    SETTINGS = ["user", "group", "authenticatordevice"]
+    SETTINGS = ["user", "authenticatordevice"]
     SHORT = {"institution": "Colleges", "costitem": "Living costs", "authenticatordevice": "Authenticator apps"}
 
     def get_urls(self):

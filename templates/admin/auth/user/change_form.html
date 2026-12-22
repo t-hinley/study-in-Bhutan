@@ -1,0 +1,80 @@
+{% extends "admin/change_form.html" %}
+{% comment %}Users page (add and change) in SD Education's design, on this site's cards: Their details, Access cards,
+Admin access (None / View / Edit per area, grouped, "Set all"), Sign-in tiles, side panel with "Can sign in" and Save.{% endcomment %}
+
+{% block field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% else %}
+{% with f=adminform.form %}
+{% if f.non_field_errors %}<div class="ia-err ia-err-top">{{ f.non_field_errors|join:" " }}</div>{% endif %}
+<div class="ia-page">
+  <div class="ia-main">
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg></span>Their details</h2>
+      <div class="ia-grid">
+        {% include "admin/_ia_field.html" with f=f.full_name %}
+        {% include "admin/_ia_field.html" with f=f.email %}
+        {% include "admin/_ia_field.html" with f=f.username %}
+      </div>
+    </section>
+
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>What they can do</h2>
+      {{ f.role }}
+      {% if f.role.errors %}<div class="ia-err">{{ f.role.errors|join:" " }}</div>{% endif %}
+      {% if f.own %}<p class="ia-hint">You can't change your own access.</p>{% endif %}
+    </section>
+
+    {% if add %}
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>Their password</h2>
+      <p class="ia-note">You choose it and tell them. Ask them to change it after signing in.</p>
+      <div class="ia-grid">
+        {% include "admin/_ia_field.html" with f=f.password1 %}
+        {% include "admin/_ia_field.html" with f=f.password2 %}
+      </div>
+    </section>
+    {% else %}
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Admin access</h2>
+      <p class="ia-note">Only for staff: administrators can always open everything.</p>
+      <div class="ua-acg-grid">
+        {% for title, fields in f.access_groups %}
+        <section class="ua-acg" data-acg>
+          <div class="ua-acg-h"><h3>{{ title }}</h3>
+            {% if fields|length > 1 %}<select class="ua-acg-all" data-acg-all aria-label="Set all in {{ title }}" data-native>
+              <option value="">Set all</option><option value="none">None</option><option value="view">View</option><option value="edit">Edit</option>
+            </select>{% endif %}</div>
+          {% for fld in fields %}<div class="ua-acg-row"><span>{{ fld.label }}</span>{{ fld }}</div>{% endfor %}
+        </section>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>Sign-in</h2>
+      <div class="ua-sgrid">
+        <div class="ua-stile ua-stile--wide"><span class="ua-slabel">Password</span>
+          <div class="ua-pw"><span class="ua-badge">{% if ua_has_password %}Set{% else %}Not set{% endif %}</span>
+            <a class="ua-btn" href="{% url 'admin:auth_user_password_change' original.pk %}">Set a new password</a>
+            {% if original.email %}<button type="submit" class="ua-btn" formaction="{% url 'admin:auth_user_send_reset' original.pk %}" formmethod="post" formnovalidate name="_send_reset">Email a reset link</button>{% else %}<span class="ia-hint">Add an email address to send a reset link</span>{% endif %}</div></div>
+        <div class="ua-stile ua-stile--wide"><span class="ua-slabel">Two-step sign-in</span><div>{{ ua_two_step }}</div></div>
+        <div class="ua-stile"><span class="ua-slabel">Last signed in</span><div>{{ ua_last }}</div></div>
+        <div class="ua-stile"><span class="ua-slabel">Joined</span><div>{{ ua_joined }}</div></div>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="ia-side">
+    <section class="ia-card ia-save">
+      {% if not add %}<label class="ia-switch" for="{{ f.is_active.id_for_label }}"><span>Can sign in</span>{{ f.is_active }}<i aria-hidden="true"></i></label>
+      <p class="ia-hint ia-sidehint">{% if f.own %}You can't switch off your own account.{% else %}Switch off when someone leaves: their account and the enquiries they handled are kept.{% endif %}</p>{% endif %}
+      <button type="submit" name="_save" class="ia-btn">{% if add %}Add user{% else %}Save{% endif %}</button>
+    </section>
+  </aside>
+</div>
+{% endwith %}
+{% endif %}{% endblock %}
+
+{% block inline_field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}{% if not has_change_permission and not add %}{{ block.super }}{% endif %}{% endblock %}
+{% block object-tools %}{% endblock %}

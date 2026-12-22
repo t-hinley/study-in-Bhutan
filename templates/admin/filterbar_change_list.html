@@ -1,0 +1,72 @@
+{% extends "admin/change_list.html" %}
+{% load admin_urls admin_list %}
+{% block content_title %}
+  <div class="fb-title">
+    <div><h1>{{ fb_list_title }}</h1>{% if fb_list_subtitle %}<p>{{ fb_list_subtitle }}</p>{% endif %}</div>
+    {% if fb_add_label or fb_links %}<div class="fb-actions">{% for l in fb_links %}<a class="fb-link" href="{{ l.url }}">{{ l.label }}</a>{% endfor %}{% if fb_add_label %}<a class="fb-add" href="{% url cl.opts|admin_urlname:'add' %}{{ fb_add_query }}"><span aria-hidden="true">+</span> {{ fb_add_label }}</a>{% endif %}</div>{% endif %}
+  </div>
+{% endblock %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Home</a> &rsaquo; {% for label, url in fb_crumbs %}<a href="{{ url }}">{{ label }}</a> &rsaquo; {% endfor %}{{ fb_list_title }}</div>{% endblock %}
+{% block object-tools %}{% endblock %}
+{% block filters %}{% endblock %}
+{% block date_hierarchy %}{% endblock %}
+
+{% block search %}
+<div class="fb">
+  <nav class="fb-tabs" aria-label="Quick views">
+    {% for t in fb_tabs %}
+      <a href="{{ t.url }}" class="fb-tab{% if t.on %} is-on{% endif %}{% if t.tone %} fb-tab--{{ t.tone }}{% endif %}"{% if t.on %} aria-current="page"{% endif %}>{{ t.label }} <b>{{ t.count }}</b></a>
+    {% endfor %}
+  </nav>
+
+  <div class="fb-bar">
+    {% if fb_has_search %}<form class="fb-search" method="get" role="search" data-live-search>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" name="q" value="{{ cl.query }}" placeholder="{{ fb_search_placeholder }}" aria-label="Search">
+      {% for k, v in fb_hidden %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    </form>{% endif %}
+
+    {% for f in fb_primary %}
+      <label class="fb-dd{% if f.active %} is-set{% endif %}" data-dd-box>
+        <span class="fb-dd__t">{{ f.title }}:</span>
+        <select data-nav aria-label="{{ f.title }}">
+          {% for o in f.options %}<option value="{{ o.url }}"{% if o.selected %} selected{% endif %}>{% if forloop.first %}Any{% else %}{{ o.label }}{% endif %}</option>{% endfor %}
+        </select>
+      </label>
+    {% endfor %}
+
+    {% if fb_more %}
+    <details class="fb-more"{% if fb_more_active %} data-active{% endif %}>
+      <summary>+ More filters{% if fb_more_active %} <b>{{ fb_more_active }}</b>{% endif %}</summary>
+      <div class="fb-panel">
+        <p class="fb-panel__h">More filters</p>
+        {% for f in fb_more %}
+          <label class="fb-field">
+            <span>{{ f.title }}</span>
+            <select data-nav{% if f.active %} class="is-set"{% endif %}>
+              {% for o in f.options %}<option value="{{ o.url }}"{% if o.selected %} selected{% endif %}>{% if forloop.first %}Any{% else %}{{ o.label }}{% endif %}</option>{% endfor %}
+            </select>
+          </label>
+        {% endfor %}
+      </div>
+    </details>
+    {% endif %}
+  </div>
+
+  <div class="fb-chips">
+    {% for c in fb_chips %}<a class="fb-chip" href="{{ c.url }}" title="Remove this filter">{{ c.label }} <i aria-hidden="true">✕</i></a>{% endfor %}
+    {% if fb_chips %}<a class="fb-clear" href="{{ fb_clear_url }}">Clear all</a>{% endif %}
+    <span class="fb-count">Showing {{ cl.result_count }} of {{ cl.full_result_count|default:cl.result_count }}</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block pagination %}
+<div class="fb-pager">
+  {% if fb_per_page %}<label class="fb-per">Show
+    <select data-nav aria-label="Rows per page">
+      {% for o in fb_per_page %}<option value="{{ o.url }}"{% if o.on %} selected{% endif %}>{{ o.n }}</option>{% endfor %}
+    </select> per page</label>{% endif %}
+  {% pagination cl %}
+</div>
+{% endblock %}

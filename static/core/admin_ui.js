@@ -109,3 +109,11 @@ document.querySelectorAll("form[data-confirm]").forEach(function (f) {
   if (colour) colour.addEventListener("input", function () { prev.style.setProperty("--ic", colour.value); if (colourText) colourText.textContent = colour.value.toUpperCase(); });
   [short, full].forEach(function (box) { if (box) box.addEventListener("input", function () { var b = disc.querySelector("[data-logo-label]"); if (b) b.textContent = label(); }); });
 })();
+
+/* Users page, Admin access: "Set all" in a group card sets every area in it to None, View or Edit. */
+document.addEventListener("change", function (e) {
+  var all = e.target.closest && e.target.closest("[data-acg-all]");
+  if (!all || !all.value) return;
+  all.closest("[data-acg]").querySelectorAll('input[type="radio"][value="' + all.value + '"]').forEach(function (r) { r.checked = true; });
+  all.value = "";
+});

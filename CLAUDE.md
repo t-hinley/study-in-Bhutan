@@ -35,6 +35,11 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   still filters too); SD Education's copy keeps it read-only.
 - Checkboxes use SD Education's design (decided): a rounded box with a maroon tick (`static/core/checkbox.css`, zero
   specificity `:where()`; loaded by `base.html`, `admin/base_site.html` and `auth_base.html`; class `sd-native` opts out).
+- Date boxes (`<input type="date">`, e.g. a program's Apply by) open SD Education's calendar (decided):
+  `static/core/datepicker.js` (a copy of SD Education's, keep them the same) and `datepicker.css` in this site's colours
+  (fixed colours, because this site's `--soft` is a text colour: maroon chosen day and today ring, light saffron under
+  the pointer); loaded by `base.html` and `admin/base_site.html`. Weeks start Monday, Today and Clear, keyboard works,
+  the box keeps its yyyy-mm-dd value and typing still works; phones keep their own picker; `data-native` opts out.
 - No program names on the website (decided): the site shows study areas (`models.FIELDS`) and levels only, and
   students enquire. No program counts either (decided): students explore programs on each college's own website
   (`Institution.website_url`, new tab: "Programs on the <label> website" on college cards `.iweb`, "Explore programs on
@@ -90,12 +95,29 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   "+ Add program" with `?institution=`), side panel: Show on website switch, Order in lists, Page address after
   "/colleges/", Save, See it on the website, Delete. No help lines, examples as placeholders. View-only users get the
   standard page.
+- Admin list in SD Education's design (decided; so far the Colleges list): quick tabs with counts (All / Shown /
+  Hidden), a filter bar instead of Django's filter column (search box, one pill per filter "Part of: Any", "More filters"
+  for the rest, removable chips, "Showing N of M"), the orange Add button top right ("Add college"), "Show [10/20/40/50]
+  per page" remembered per list in the session (`core/admin_lists.py` `FilterBarMixin`, `core/list_filters.py`,
+  `templates/admin/filterbar_change_list.html`, `.fb-*` in `admin.css`, `data-nav`/`data-live-search` in `admin_ui.js`).
+  Colleges: `PartOfFilter` (each university, or "Not part of a university").
 - Admin program page (`ProgramAdmin`, `ProgramForm`, `admin/core/program/change_form.html`, same `.ia-*` cards and
   `admin/_ia_field.html`): "Program" (Program name; College (no add/edit icons, "Select college") and Duration; Study
   area and Level), "Fees, intakes and deadline" (Yearly fee and Fee note, Intakes with "Current intakes" chips and a
   date box for Apply by, a "checked with the college" switch = `details_confirmed`), "Details" (Description, Entry
   requirements; not on the website), side panel: Show on website switch, Save, Its college, Delete. No help lines,
   examples as placeholders. Opened from a college page (`?from=college`), Save goes back to that college.
+- Admin users page in SD Education's design (decided; `core/user_admin.py`, `admin/auth/user/change_form.html` for add
+  and change, `.ua-*` in `admin.css`, on the same `.ia-*` cards): "Their details" (one Full name box, split on save:
+  first word = first name; Email address; Username), "What they can do" (cards Staff / Administrator / No staff access,
+  title only), "Admin access" (None / View / Edit per area, grouped cards with "Set all", `AREAS`/`ACCESS_GROUPS`,
+  `apply_area_access` sets the user's own `core` permissions; `data-acg-all` in `admin_ui.js`), "Sign-in" tiles
+  (Password: Set a new password / Email a reset link (`auth_user_send_reset`, the "Forgot your password?" email; mail
+  failures show a message), Two-step sign-in, Last signed in, Joined); side panel "Can sign in" switch + Save. Add
+  user: details, Staff/Administrator, a password you choose; then their page opens to set access. No deleting users
+  (switch "Can sign in" off: enquiries keep who handled them); you can't change your own access or switch yourself off;
+  the last active administrator stays one. List: Name, Email, Access, Account, Two-step, Last signed in; filters
+  Account and Access. Groups are not in the admin (access is set per person).
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).
