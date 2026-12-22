@@ -224,3 +224,37 @@ details p{margin:8px 0 0}
 @media (prefers-reduced-motion:reduce){.pc{transition:none}.pc:hover{transform:none}}
 @media(max-width:700px){.frow{gap:10px}.frow>div{flex:1 1 calc(50% - 5px)}.frow>.fsearch{flex:1 1 100%}.frow>.fgo{flex:1 1 calc(50% - 5px)}.fgo .btn{width:100%}.ffield .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chip{flex:none}}
 
+
+
+/* ---- Home "Find your program": field of study tiles (no program list), then "Where you can study" ---- */
+.ftiles{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.ftile{--fc:var(--maroon);--fc-soft:var(--saf2);position:relative;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px 20px 18px;transition:transform .15s,box-shadow .15s,border-color .15s}
+.ftile:hover,.ftile:focus-within{transform:translateY(-3px);box-shadow:0 14px 30px rgba(42,18,22,.10);border-color:color-mix(in srgb,var(--fc) 40%,#fff)}
+.ftile-ico{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--fc-soft);color:var(--fc);margin-bottom:14px}
+.ftile-ico svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ftile h3{font-size:21px;line-height:1.2;margin:0 0 6px}
+.ftile h3 a{color:var(--ink);text-decoration:none}
+.ftile h3 a::after{content:"";position:absolute;inset:0;border-radius:18px}
+.ftile-n{margin:0 0 10px;font-size:15px;color:var(--soft)}
+.ftile-n b{color:var(--ink)}
+.ftile-lv{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 14px}
+.ftile-lv span{font-size:12px;font-weight:700;color:var(--fc);background:var(--fc-soft);border-radius:6px;padding:2px 8px}
+.ftile .igo{color:var(--fc)}
+.ftile .igo-ico{background:var(--fc-soft);color:var(--fc)}
+.ftile:hover .igo-ico,.ftile:focus-within .igo-ico{background:var(--fc);color:#fff;transform:translateX(3px)}
+.fc0{--fc:#1d5fa8;--fc-soft:#e6eefa}.fc1{--fc:#8a4b14;--fc-soft:#f8ecdf}.fc2{--fc:#7a1e2c;--fc-soft:#f8e6e9}.fc3{--fc:#6b3fa0;--fc-soft:#efe8f8}
+.fc4{--fc:#b3261e;--fc-soft:#fbe9e7}.fc5{--fc:#0f7b6c;--fc-soft:#e1f3f0}.fc6{--fc:#2f7d32;--fc-soft:#e6f3e6}.fc7{--fc:#a0610a;--fc-soft:#fdf0d9}
+.ftile-ask{background:linear-gradient(140deg,var(--maroon),#4a1019);border-color:transparent;--fc:#fff;--fc-soft:rgba(255,255,255,.14)}
+.ftile-ask h3 a{color:#fff}
+.ftile-ask .ftile-n{color:#f3dcd2}
+.ftile-ask .igo{border-top-color:rgba(255,255,255,.2);color:var(--saf)}
+.ftile-ask:hover .igo-ico,.ftile-ask:focus-within .igo-ico{background:var(--saf);color:#2a1216}
+.fwhere{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:22px;padding:14px 18px;background:var(--bg);border:1px solid var(--line);border-radius:16px}
+.fwhere-t{font-weight:700;color:var(--soft);font-size:15px}
+.fwhere-u{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:10px}
+.fwhere-u:hover{background:var(--saf2);color:var(--maroon)}
+.fwhere-u small{color:var(--soft);font-size:14px}
+.fwhere-u:hover .bico{transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){.ftile{transition:none}.ftile:hover{transform:none}}
+@media(max-width:1000px){.ftiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.ftiles{grid-template-columns:minmax(0,1fr);gap:12px}.ftile{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;align-items:start;padding:16px}.ftile-ico{grid-row:1/span 3;width:48px;height:48px;margin:0}.ftile-ico svg{width:26px;height:26px}.ftile h3{font-size:19px;margin:2px 0 4px}.ftile-lv{margin:0}.ftile .igo{display:none}.ftile-ask .ftile-n{margin:0}}

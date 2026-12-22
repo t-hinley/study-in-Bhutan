@@ -63,6 +63,15 @@ class SiteTests(TestCase):
         self.assertEqual(names(level="Master"), [])
         self.assertNotIn(self.hidden.name, names())
 
+    def test_home_shows_field_tiles_not_programs(self):
+        r = self.client.get("/")
+        self.assertContains(r, 'class="ftile fc0"')  # Engineering & IT, the first field
+        self.assertContains(r, "/programs/?field=Engineering%20%26%20IT")
+        self.assertContains(r, "/programs/?field=Humanities%20%26%20culture")
+        self.assertNotContains(r, "/programs/?field=Health")  # no programs in that field
+        self.assertContains(r, "Not sure yet?")
+        self.assertNotContains(r, self.civil.name)  # programs are no longer listed on the home page
+
     def test_programs_page_layout(self):
         r = self.client.get("/programs/")
         self.assertContains(r, 'class="fcard"')  # filter card in the header band

@@ -45,6 +45,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   ("All N programs" / "N of M programs match" + Clear filters), then the maroon "Not sure which program suits you?" band.
   Program cards (`_program_card.html`, everywhere): a top edge in the college's colour, lift on hover, intake or
   deadline with a calendar icon, Details link + Apply button.
+- Home "Find your program" (decided): no program list. A tile per field of study with programs (`views._field_tiles`,
+  `models.FIELDS` order; line icons in `content.FIELD_ICONS`, colours `.fc0`-`.fc7`): icon, name, programs and colleges
+  count, level chips, "View programs" (opens `/programs/?field=...`); then a maroon "Not sure yet?" tile (Ask a counsellor);
+  then a "Where you can study" strip linking each university. 4 a row, 2 on tablets, one compact row each on phones.
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
   offset underline; breadcrumbs muted, no underline, current page bold.
