@@ -208,17 +208,27 @@ details p{margin:8px 0 0}
 .fask-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .ftile-ask:hover .fask-btn,.ftile-ask:focus-within .fask-btn{background:#ffbe3d}
 .ftile-ask:hover .fask-btn svg,.ftile-ask:focus-within .fask-btn svg{transform:translateX(3px)}
-.fwhere{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:22px;padding:14px 18px;background:var(--bg);border:1px solid var(--line);border-radius:16px}
-.fwhere-t{font-weight:700;color:var(--soft);font-size:15px}
-.fwhere-u{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:10px}
-.fwhere-u:hover{background:var(--saf2);color:var(--maroon)}
-.fwhere-u small{color:var(--soft);font-size:14px}
-.fwhere-logo{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--ic);color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em;box-shadow:0 0 0 4px color-mix(in srgb,var(--ic) 16%,#fff);margin-right:4px}
+.fwhere{margin-top:26px}
+.fwhere-t{margin:0 0 10px;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.fwhere-u{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px 22px;padding:20px 24px;background:linear-gradient(var(--ic),var(--ic)) left/5px 100% no-repeat,linear-gradient(100deg,color-mix(in srgb,var(--ic) 7%,#fff),#fff 55%);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.fwhere-u+.fwhere-u{margin-top:12px}
+.fwhere-u:hover,.fwhere-u:focus-within{transform:translateY(-2px);box-shadow:0 14px 30px rgba(42,18,22,.10)}
+.fwhere-logo{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--ic);color:#fff;font-size:16px;font-weight:800;letter-spacing:.02em;box-shadow:0 0 0 6px color-mix(in srgb,var(--ic) 14%,#fff)}
+.fwhere-body{min-width:0}
+.fwhere-body b{display:block;font-size:21px;line-height:1.2}
+.fwhere-body b a{color:var(--ink);text-decoration:none}
+.fwhere-body b a::after{content:"";position:absolute;inset:0;border-radius:18px}
+.fwhere-body small{display:block;margin-top:2px;color:var(--soft);font-size:15px}
+.fwhere-cols{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;max-width:none}
+.fwhere-cols span{padding:2px 9px;border-radius:7px;background:color-mix(in srgb,var(--ic) 10%,#fff);color:var(--ic);font-size:12.5px;font-weight:700}
+.fwhere-go{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;background:var(--ic);color:#fff;font-weight:700;white-space:nowrap;box-shadow:0 6px 14px color-mix(in srgb,var(--ic) 28%,transparent)}
+.fwhere-go svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.fwhere-u:hover .fwhere-go svg,.fwhere-u:focus-within .fwhere-go svg{transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){.fwhere-u{transition:none}.fwhere-u:hover{transform:none}}
+@media(max-width:700px){.fwhere-u{grid-template-columns:auto minmax(0,1fr);padding:16px;gap:12px 14px}.fwhere-logo{width:54px;height:54px;font-size:13px;align-self:start}.fwhere-body b{font-size:19px}.fwhere-go{grid-column:1/-1;justify-content:center}}
 /* An uploaded logo: the picture inside the circle, on white so any logo shows clearly. */
 .ihero-logo span.has-logo,.ilogobox span.has-logo,.fwhere-logo.has-logo{background:#fff;padding:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--ic) 25%,#fff)}
 .has-logo img{display:block;width:84%;height:84%;object-fit:contain}
-@media(max-width:600px){.fwhere-u{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:6px 4px}.fwhere-logo{grid-row:1/span 2}.fwhere-u b{align-self:end}.fwhere-u small{grid-column:2;align-self:start}.fwhere-u .bico{grid-column:3;grid-row:1/span 2}}
-.fwhere-u:hover .bico{transform:translateX(3px)}
 @media (prefers-reduced-motion:reduce){.ftile{transition:none}.ftile:hover{transform:none}}
 @media(max-width:1000px){.ftiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.ftiles{grid-template-columns:minmax(0,1fr);gap:12px}.ftile{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;align-items:start;padding:16px}.ftile-ico{grid-row:1/span 3;width:48px;height:48px;margin:0}.ftile-ico svg{width:26px;height:26px}.ftile h3{font-size:19px;margin:2px 0 4px}.ftile-lv{margin:0}.ftile .igo{display:none}.ftile-ask .ftile-n{margin:0}}
