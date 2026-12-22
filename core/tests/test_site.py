@@ -10,7 +10,8 @@ from core.models import Enquiry, Institution, Program, parse_intakes
 
 STATIC = {"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
           "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}
-PERSON = {"full_name": "Ana Ruiz", "email": "ana@example.com", "phone": "+34 612 345 678", "citizenship": "Spain"}
+PERSON = {"full_name": "Ana Ruiz", "email": "ana@example.com", "residence": "ES", "phone": "+34 612 345 678",
+          "citizenship": "Spain"}
 
 
 @override_settings(STORAGES=STATIC, ENQUIRY_NOTIFICATION_EMAILS=["team@example.com"])
@@ -113,7 +114,7 @@ class SiteTests(TestCase):
     def test_area_enquiry_checks_phone_and_level(self):
         r = self.client.post("/programs/engineering-it/", {**PERSON, "phone": "0412 345 678", "level": "Master"})
         self.assertEqual(r.status_code, 400)
-        self.assertContains(r, "Start with + and your country code", status_code=400)
+        self.assertContains(r, "mobile number in Spain", status_code=400)
         self.assertContains(r, "Select a valid choice", status_code=400)  # no Master's in this area
         self.assertFalse(Enquiry.objects.exists())
         self.assertRedirects(self.client.post("/programs/engineering-it/", PERSON), reverse("core:thanks"),
@@ -153,6 +154,28 @@ class SiteTests(TestCase):
         self.assertContains(r, "Humanities &amp; culture")
         self.assertNotContains(r, self.ba.name)
         self.assertNotContains(r, "Business")  # its only Business program is hidden
+
+    def test_country_of_residence_gives_the_mobile_code(self):
+        # Country of residence comes before the mobile number; its code is shown, so the student types only the number.
+        r = self.client.get("/programs/engineering-it/")
+        html = r.content.decode()
+        self.assertLess(html.index('name="residence"'), html.index('name="phone"'))
+        self.assertContains(r, '<option value="AU" data-dial="+61" data-example="412 345 678">Australia</option>', html=False)
+        self.client.post("/apply/", {**PERSON, "residence": "AU", "phone": "0412 345 678"})
+        e = Enquiry.objects.get()
+        self.assertEqual((e.residence, e.phone), ("Australia", "+61412345678"))
+        self.assertIn("Country of residence: Australia", mail.outbox[0].body)
+        # A number typed with + is kept (another country's mobile), "Other country" needs the code.
+        self.client.post("/apply/", {**PERSON, "email": "b@example.com", "residence": "AU", "phone": "+91 98765 43210"})
+        self.assertEqual(Enquiry.objects.get(email="b@example.com").phone, "+919876543210")
+        r = self.client.post("/apply/", {**PERSON, "email": "c@example.com", "residence": "OTHER", "phone": "11 91234 5678"})
+        self.assertContains(r, "Start with + and your country code", status_code=400)
+        self.client.post("/apply/", {**PERSON, "email": "c@example.com", "residence": "OTHER", "phone": "+55 11 91234 5678"})
+        self.assertEqual(Enquiry.objects.get(email="c@example.com").residence, "Other")
+        r = self.client.post("/apply/", {**PERSON, "email": "d@example.com", "residence": ""})
+        self.assertContains(r, "This field is required", status_code=400)
+        r = self.client.post("/apply/", {**PERSON, "email": "d@example.com", "residence": "AU", "phone": "0312 345 678"})
+        self.assertContains(r, "mobile number in Australia", status_code=400)
 
     def test_general_enquiry(self):
         self.client.post("/apply/", {**PERSON, "message": "Which college is best for IT?"})

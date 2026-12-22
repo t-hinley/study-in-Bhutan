@@ -54,6 +54,13 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   panel in the institution's colour, "Part of" for a college, place, fact chips, "What you can study" + "<label>
   website" (new tab)), college cards with level chips, "What you can study at <label>/here": study areas x levels with
   ticks (each area links to its page; cards on phones), then a maroon "Interested in <label>?" band.
+- Enquiry form: Country of residence (`Enquiry.residence`, migration 0003; a dropdown from `core/phones.py`, India,
+  Bangladesh, Nepal, Australia first, then A to Z, then "Other country") comes before Mobile number. Choosing a country
+  shows its code in front of the mobile box (`.telbox`/`.telcc`, `site.js`, `data-dial`/`data-example` on each option)
+  and its example number as the placeholder, so the student types only their own number (a leading 0 is dropped); the
+  server adds the code and checks the number with that country's rule (`phones.clean_mobile`, rules copied from SD
+  Education's `validators.py`, keep them the same). A number typed with + is taken as given (another country's mobile);
+  "Other country" needs the + code. Saved as +61412345678.
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).

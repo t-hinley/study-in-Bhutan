@@ -28,13 +28,13 @@ class EnquiryAdmin(admin.ModelAdmin):
     search_fields = ("full_name", "email", "phone", "program_name", "citizenship")
     date_hierarchy = "created_at"
     list_per_page = 50
-    readonly_fields = ("field", "level", "program", "program_name", "full_name", "email", "phone", "citizenship", "intake",
+    readonly_fields = ("field", "level", "program", "program_name", "full_name", "email", "residence", "phone", "citizenship", "intake",
                        "education", "english", "message", "created_at", "updated_at")
     fieldsets = (
         ("Progress", {"fields": ("status", "assigned_to", "staff_notes")}),
         ("What they want to study", {"fields": ("field", "level")}),
         ("From the old program pages", {"fields": ("program", "program_name", "intake"), "classes": ("collapse",)}),
-        ("Student", {"fields": ("full_name", "email", "phone", "citizenship", "education", "english", "message")}),
+        ("Student", {"fields": ("full_name", "email", "residence", "phone", "citizenship", "education", "english", "message")}),
         ("Dates", {"fields": ("created_at", "updated_at")}),
     )
 

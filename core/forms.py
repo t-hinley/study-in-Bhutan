@@ -3,23 +3,20 @@ import re
 from django import forms
 from django.core.exceptions import ValidationError
 
+from . import phones
 from .models import Enquiry
 
-PHONE_HELP = "Start with + and your country code, for example +975 17 123 456 or +91 98765 43210."
 
 
-def clean_phone(value):
-    raw = (value or "").strip()
-    if not re.fullmatch(r"\+?[\d\s().-]+", raw):
-        raise ValidationError("Use numbers only. " + PHONE_HELP)
-    digits = re.sub(r"\D", "", raw)
-    if raw.startswith("00"):
-        digits = digits[2:]
-    elif not raw.startswith("+"):
-        raise ValidationError(PHONE_HELP)
-    if not 8 <= len(digits) <= 15 or len(set(digits)) == 1:
-        raise ValidationError("That number doesn't look right. " + PHONE_HELP)
-    return "+" + digits
+class ResidenceSelect(forms.Select):
+    """Each country carries its code and an example number, so the mobile box can show them (site.js)."""
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex, attrs)
+        c = phones.COUNTRIES.get(value)
+        if c:
+            option["attrs"].update({"data-dial": "+" + c["dial"], "data-example": c["example"]})
+        return option
 
 
 class EnquiryForm(forms.ModelForm):
@@ -27,18 +24,19 @@ class EnquiryForm(forms.ModelForm):
     "Ask a counsellor" page (area and level both optional). Programs aren't listed on the site (decided)."""
 
     website = forms.CharField(required=False, label="Leave this empty")  # honeypot: people never see it
+    residence = forms.ChoiceField(label="Country of residence", widget=ResidenceSelect(attrs={"data-residence": ""}))
 
     class Meta:
         model = Enquiry
-        fields = ["full_name", "email", "phone", "citizenship", "field", "level", "education", "english", "message"]
-        labels = {"full_name": "Full name (as in your passport)", "phone": "Mobile number (with country code)",
+        fields = ["full_name", "email", "residence", "phone", "citizenship", "field", "level", "education", "english", "message"]
+        labels = {"full_name": "Full name (as in your passport)", "phone": "Mobile number",
                   "field": "What would you like to study? (optional)", "level": "Study level (optional)",
                   "education": "Highest qualification (optional)", "english": "English test and score (optional)",
                   "message": "Anything else? (optional)"}
         widgets = {
             "full_name": forms.TextInput(attrs={"autocomplete": "name"}),
             "email": forms.EmailInput(attrs={"autocomplete": "email"}),
-            "phone": forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel", "placeholder": "+975 17 123 456"}),
+            "phone": forms.TextInput(attrs={"autocomplete": "tel-national", "inputmode": "tel", "data-phone": ""}),
             "citizenship": forms.TextInput(attrs={"autocomplete": "country-name"}),
             "education": forms.TextInput(attrs={"placeholder": "For example Class XII, 2025"}),
             "english": forms.TextInput(attrs={"placeholder": "IELTS 6.5, or taught in English"}),
@@ -50,6 +48,9 @@ class EnquiryForm(forms.ModelForm):
         fields / levels: the choices on the general form (areas and levels that have programs)."""
         super().__init__(*args, **kwargs)
         self.area = area
+        self.fields["residence"].choices = [("", "Select country")] + phones.residence_choices()
+        self.phone_country = phones.COUNTRIES.get(self.data.get("residence") if self.is_bound else None)
+        self.fields["phone"].widget.attrs["placeholder"] = (self.phone_country or {}).get("example", "Choose your country first")
         if area:
             del self.fields["field"]
             level_choices = area_levels or []
@@ -65,8 +66,16 @@ class EnquiryForm(forms.ModelForm):
         for name in ("full_name", "email", "phone", "citizenship"):
             self.fields[name].required = True
 
-    def clean_phone(self):
-        return clean_phone(self.cleaned_data.get("phone"))
+    def clean(self):
+        data = super().clean()
+        if "phone" in data and data.get("residence"):
+            try:
+                data["phone"] = phones.clean_mobile(data["residence"], data["phone"])
+            except ValidationError as e:
+                self.add_error("phone", e)
+        elif "phone" in data:
+            data.pop("phone")  # choose the country first; its own error is shown
+        return data
 
     def clean_full_name(self):
         name = " ".join(self.cleaned_data["full_name"].split())
@@ -82,6 +91,8 @@ class EnquiryForm(forms.ModelForm):
 
     def save(self, commit=True):
         enquiry = super().save(commit=False)
+        iso = self.cleaned_data.get("residence")
+        enquiry.residence = phones.COUNTRIES[iso]["name"] if iso in phones.COUNTRIES else "Other"
         if self.area:
             enquiry.field = self.area
         if commit:

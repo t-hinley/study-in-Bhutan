@@ -197,6 +197,7 @@ class Enquiry(models.Model):
     full_name = models.CharField(max_length=120)
     email = models.EmailField()
     phone = models.CharField(max_length=30)
+    residence = models.CharField(max_length=80, blank=True, verbose_name="Country of residence")
     citizenship = models.CharField(max_length=80, verbose_name="Country of citizenship")
     field = models.CharField(max_length=40, choices=FIELDS, blank=True, verbose_name="Study area")
     level = models.CharField(max_length=10, choices=LEVELS, blank=True, verbose_name="Study level")
