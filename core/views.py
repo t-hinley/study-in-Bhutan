@@ -74,11 +74,11 @@ def programs(request):
     found, sort = search_programs(request.GET)
     picked = {k: request.GET.get(k, "") for k in ("q", "level", "field", "college")}
     college = Institution.objects.filter(slug=picked["college"], show_on_website=True).first() if picked["college"] else None
+    colleges = Institution.objects.filter(show_on_website=True, programs__is_active=True).distinct().order_by("name")
     return render(request, "core/programs.html", {
         **_common(), "programs": found, "sort": sort, "sorts": SORTS, "picked": picked, "college": college,
         "total": Program.objects.live().count(), "filtered": any(picked.values()),
-        "colleges": Institution.objects.filter(show_on_website=True, programs__is_active=True).distinct()
-        .order_by("name"),
+        "colleges": colleges, "college_count": len(colleges),
     })
 
 
