@@ -26,19 +26,7 @@
   {% include "core/_field_tiles.html" %}
 </div></section>
 
-<section class="band how" id="how"><div class="wrap">
-  <h2>How applying works</h2>
-  {% comment %}Step cards with an icon each (by position), joined by arrows on wide screens (no buttons under them, decided).{% endcomment %}
-  <ol class="hsteps">{% for title, text, bg, fg in steps %}
-    <li class="hstep">
-      <div class="hstep-top"><span class="hstep-ico" aria-hidden="true"><svg viewBox="0 0 24 24">{% if forloop.counter == 1 %}<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>{% elif forloop.counter == 2 %}<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>{% elif forloop.counter == 3 %}<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>{% else %}<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>{% endif %}</svg></span></div>
-      <h3>{{ title }}</h3>
-      <p>{{ text }}</p>
-    </li>{% endfor %}
-  </ol>
-</div></section>
-
-{% if intl %}<section class="band soft intl" id="intl"><div class="wrap">
+{% if intl %}<section class="band intl" id="intl"><div class="wrap">
   {% comment %}International students: a short summary of {{ intl.uni.name }}'s page for international students (core/content.py INTL_URLS; check it each year, fees change), then a card linking to that page. No buttons (decided).{% endcomment %}
   <h2>International students</h2>
   <p class="intl-lead">What the {{ intl.uni.name }} asks of international students, in brief. All programmes are taught in English.</p>
@@ -66,6 +54,18 @@
   </div>
   {% include "core/_intl_link.html" %}
 </div></section>{% endif %}
+
+<section class="band soft how" id="how"><div class="wrap">
+  <h2>How applying works</h2>
+  {% comment %}Step cards with an icon each (by position), joined by arrows on wide screens (no buttons under them, decided).{% endcomment %}
+  <ol class="hsteps">{% for title, text, bg, fg in steps %}
+    <li class="hstep">
+      <div class="hstep-top"><span class="hstep-ico" aria-hidden="true"><svg viewBox="0 0 24 24">{% if forloop.counter == 1 %}<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>{% elif forloop.counter == 2 %}<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>{% elif forloop.counter == 3 %}<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>{% else %}<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>{% endif %}</svg></span></div>
+      <h3>{{ title }}</h3>
+      <p>{{ text }}</p>
+    </li>{% endfor %}
+  </ol>
+</div></section>
 
 <section class="band living" id="living"><div class="wrap">
   {% comment %}Living in Bhutan: three info cards with icons (Where you live, Student visa, Money) beside a monthly costs card. The visa guideline opens in a new tab.{% endcomment %}
