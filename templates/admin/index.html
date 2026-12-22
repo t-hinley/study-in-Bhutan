@@ -13,7 +13,7 @@
     <tbody>{% for e in recent %}<tr>
       <td><a href="{% url 'admin:core_enquiry_change' e.pk %}">{{ e.full_name }}</a><br><small>{{ e.citizenship }}</small></td>
       <td>{{ e.subject }}</td>
-      <td>{{ e.get_status_display }}</td><td>{{ e.created_at|date:"j M Y" }}</td></tr>{% endfor %}</tbody>
+      <td><span class="eq-stage st-{{ e.status }}">{{ e.get_status_display }}</span></td><td>{{ e.created_at|date:"j M Y" }}</td></tr>{% endfor %}</tbody>
   </table>
   {% else %}<p>No enquiries yet. They appear here when students use the apply form.</p>{% endif %}
 </section>

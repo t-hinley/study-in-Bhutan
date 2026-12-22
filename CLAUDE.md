@@ -104,6 +104,14 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   per page" remembered per list in the session (`core/admin_lists.py` `FilterBarMixin`, `core/list_filters.py`,
   `templates/admin/filterbar_change_list.html`, `.fb-*` in `admin.css`, `data-nav`/`data-live-search` in `admin_ui.js`).
   Colleges: `PartOfFilter` (each university, or "Not part of a university").
+- Admin tables (decided; every admin list and the dashboard's Latest enquiries; the "Admin tables" block at the end of
+  `admin.css`, `#changelist #result_list ...` so it beats Django's own `#changelist table` rules): a white card with
+  rounded corners, a light cream header row in small capitals (the sorted column a shade darker), dividers between rows
+  (no stripes), a light saffron hover, the first column bold maroon, boxes changed in the table (order, stage, per month)
+  as rounded boxes, "Action: [...] Go" as one bar (Go outlined maroon), the footer with pages, per page and a maroon
+  Save. Empty values a muted dash (`.sd-dash`); yes/no values as pills (`.sd-pill--ok/--warn/--off`: Programs
+  "Details" Checked / To check, `ProgramAdmin.checked_cell`); the dashboard's stages use the enquiry page's coloured
+  `.eq-stage` pills. Wide tables scroll sideways inside the card; on phones the Action bar wraps.
 - Admin program page (`ProgramAdmin`, `ProgramForm`, `admin/core/program/change_form.html`, same `.ia-*` cards and
   `admin/_ia_field.html`): "Program" (Program name; College (no add/edit icons, "Select college") and Duration; Study
   area and Level), "Fees, intakes and deadline" (Yearly fee and Fee note, Intakes with "Current intakes" chips and a

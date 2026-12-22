@@ -2,6 +2,7 @@ from django import forms
 from django.contrib import admin
 from django.db.models import Count
 from django.utils.html import format_html
+from django.utils.formats import date_format
 
 from .admin_lists import FilterBarMixin
 from .models import AuthenticatorDevice, CostItem, Enquiry, Faq, Institution, Program, ReportDownload
@@ -213,7 +214,7 @@ class ProgramAdmin(FilterBarMixin, admin.ModelAdmin):
     """Cards page (`admin/core/program/change_form.html`): Program, Fees intakes and deadline, Details, side panel."""
     form = ProgramForm
     change_form_template = "admin/core/program/change_form.html"
-    list_display = ("name", "institution", "level", "field", "fee_cell", "apply_by", "details_confirmed", "is_active")
+    list_display = ("name", "institution", "level", "field", "fee_cell", "apply_by_cell", "checked_cell", "is_active")
     list_filter = ("field", "level", "institution", "details_confirmed")
     list_editable = ("is_active",)
     search_fields = ("name", "institution__name", "institution__short_name")
@@ -230,7 +231,17 @@ class ProgramAdmin(FilterBarMixin, admin.ModelAdmin):
 
     @admin.display(description="Yearly fee", ordering="fee_usd")
     def fee_cell(self, obj):
-        return f"US${obj.fee_usd:,}" if obj.fee_usd else "-"
+        return f"US${obj.fee_usd:,}" if obj.fee_usd else format_html('<span class="sd-dash">-</span>')
+
+    @admin.display(description="Apply by", ordering="apply_by")
+    def apply_by_cell(self, obj):
+        return date_format(obj.apply_by, "j M Y") if obj.apply_by else format_html('<span class="sd-dash">-</span>')
+
+    @admin.display(description="Details", ordering="details_confirmed")
+    def checked_cell(self, obj):
+        if obj.details_confirmed:
+            return format_html('<span class="sd-pill sd-pill--ok">Checked</span>')
+        return format_html('<span class="sd-pill sd-pill--warn">To check</span>')
 
     def _back_to_college(self, request, obj, default):
         # Opened from a college page ("+ Add program" or a program in its list): plain Save goes back there.
