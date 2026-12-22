@@ -317,3 +317,28 @@ details p{margin:8px 0 0}
 /* Home: "Choose a study area" a little smaller, and "Where you can study" the same size and style (decided). */
 #programs .hd h2,#programs .fwhere-t{font-size:clamp(28px,3.2vw,36px);font-weight:800;line-height:1.05;letter-spacing:-.02em;text-transform:none;color:var(--maroon);margin:0 0 .4em}
 #programs .fwhere-t{margin-bottom:16px}
+
+/* ---- FAQ (home): heading on the left, questions as cards with a + / - button ---- */
+.faqx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:clamp(24px,4vw,56px);align-items:start}
+.faqx-side{position:sticky;top:96px}
+.faqx-side h2{margin-bottom:.35em}
+.faqx-side p{margin:0;color:var(--soft);font-size:16.5px}
+.faqx-side a{font-weight:700}
+.faqx-list{display:grid;gap:12px}
+.faqx-q{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:0;box-shadow:0 4px 14px rgba(42,18,22,.04);transition:border-color .15s,box-shadow .15s}
+.faqx-q:hover{border-color:color-mix(in srgb,var(--maroon) 30%,#fff)}
+.faqx-q[open]{border-color:color-mix(in srgb,var(--maroon) 35%,#fff);box-shadow:0 10px 26px rgba(42,18,22,.08)}
+.faqx-q summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;font-size:18px;font-weight:700;color:var(--ink);border-radius:16px}
+.faqx-q summary::-webkit-details-marker{display:none}
+.faqx-q[open] summary{color:var(--maroon)}
+.faqx-q summary i{position:relative;flex:none;width:32px;height:32px;border-radius:50%;background:var(--saf2);transition:background-color .15s,transform .2s}
+.faqx-q summary i::before,.faqx-q summary i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:2px;background:var(--maroon);transition:transform .2s,background-color .15s}
+.faqx-q summary i::after{transform:rotate(90deg)}
+.faqx-q[open] summary i{background:var(--maroon)}
+.faqx-q[open] summary i::before,.faqx-q[open] summary i::after{background:#fff}
+.faqx-q[open] summary i::after{transform:rotate(0deg)}
+.faqx-a{padding:0 20px 18px}
+.faqx-a p{margin:0;padding-top:14px;border-top:1px dashed var(--line);color:var(--soft);font-size:16.5px;line-height:1.6;max-width:none}
+@media (prefers-reduced-motion:reduce){.faqx-q,.faqx-q summary i,.faqx-q summary i::before,.faqx-q summary i::after{transition:none}}
+@media(max-width:900px){.faqx{grid-template-columns:minmax(0,1fr)}.faqx-side{position:static}}
+@media(max-width:600px){.faqx-q summary{padding:16px;font-size:17px}.faqx-a{padding:0 16px 16px}}

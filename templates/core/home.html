@@ -68,9 +68,15 @@
   </div>
 </div></section>
 
-{% if faqs %}<section class="band soft" id="faq"><div class="wrap">
-  <h2>Questions students ask</h2>
-  {% for f in faqs %}<details><summary>{{ f.question }}</summary><p>{{ f.answer|linebreaksbr }}</p></details>{% endfor %}
+{% if faqs %}<section class="band soft" id="faq"><div class="wrap faqx">
+  {% comment %}FAQ: heading and a short line on the left (stays in view on wide screens), questions as cards that open with a + / - button.{% endcomment %}
+  <div class="faqx-side">
+    <h2>Questions students ask</h2>
+    <p>Short answers to what international students ask us most. Can't find yours? <a href="{% url 'core:apply' %}">Send us your question</a>.</p>
+  </div>
+  <div class="faqx-list">{% for f in faqs %}
+    <details class="faqx-q"><summary><span>{{ f.question }}</span><i aria-hidden="true"></i></summary><div class="faqx-a"><p>{{ f.answer|linebreaksbr }}</p></div></details>{% endfor %}
+  </div>
 </div></section>{% endif %}
 
 <section class="band cta"><div class="wrap">
