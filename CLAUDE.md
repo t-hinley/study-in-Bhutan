@@ -50,7 +50,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   The sitemap lists study areas, not programs. Top menu and footer say "Study areas".
 - Study area tiles (`_field_tiles.html`, `views._field_tiles`; icons `content.FIELD_ICONS`, colours `.fc0`-`.fc7`):
   icon, name, colleges count (no program count), level chips, Explore; only areas with live programs; then a maroon
-  "Not sure yet?" tile (Ask a counsellor), and `_where.html` "Where you can study" (universities). Used on the home
+  "Not sure yet?" tile (redesigned: saffron icon, "Free" pill, two ticked points, full-width saffron "Ask a counsellor"
+  button; `.ftile-ask`, `.fask-*`), and `_where.html` "Where you can study" (universities). Used on the home
   page ("Choose a study area") and `/programs/` ("What would you like to study?"). 4 a row, 2 on tablets, one compact
   row each on phones. Home hero: "What would you like to study?" + level + Explore (no text search).
 - Study area page `/programs/<area slug>/` (`views.area`, `core/area.html`, `models.field_slug`/`field_from_slug`):
