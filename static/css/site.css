@@ -106,6 +106,11 @@ details p{margin:8px 0 0}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
 .wrap.narrow .form{margin-top:8px}
 .form .full{grid-column:1/-1}
+.telbox{display:flex;align-items:stretch}
+.telcc{display:flex;align-items:center;padding:0 12px;border:1.5px solid var(--line);border-right:0;border-radius:10px 0 0 10px;background:var(--saf2);color:var(--maroon);font-weight:700;white-space:nowrap}
+.telcc[hidden]{display:none}
+.telcc:not([hidden])+input{border-top-left-radius:0;border-bottom-left-radius:0}
+.telbox input{flex:1;min-width:0}
 .err{color:var(--err);font-size:15px;font-weight:700;margin-top:4px}
 .err ul{margin:0;padding-left:18px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}

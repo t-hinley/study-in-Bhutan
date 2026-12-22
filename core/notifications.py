@@ -12,7 +12,7 @@ from .content import CONTACT
 
 logger = logging.getLogger(__name__)
 SITE_NAME = "Study in Bhutan"
-FIELDS = ["full_name", "email", "phone", "citizenship", "education", "english", "message"]
+FIELDS = ["full_name", "email", "residence", "phone", "citizenship", "education", "english", "message"]
 
 
 def send_team_email(enquiry, request=None):
