@@ -653,3 +653,17 @@ class SocialLinksTests(TestCase):
         self.assertContains(r, "Follow us")
         with mock.patch.object(context_processors, "SOCIAL", []):
             self.assertNotContains(self.client.get(reverse("core:home")), "Follow us")
+
+
+class PhdLevelTests(TestCase):
+    """PhD is a study level: once a college has a PhD program on the website it shows like the other levels."""
+
+    def test_phd_program_shows(self):
+        cnr = Institution.objects.create(name="College of Natural Resources", short_name="CNR", town="Lobesa")
+        Program.objects.create(institution=cnr, name="Doctor of Philosophy in Natural Resources", level="PhD",
+                               field="Environment & agriculture")
+        r = self.client.get(cnr.get_absolute_url())
+        self.assertContains(r, "PhD")
+        self.assertNotContains(r, "Doctor of Philosophy")  # program names are never shown
+        self.assertContains(self.client.get(reverse("core:apply")), '<option value="PhD">PhD</option>', html=False)
+        self.assertContains(self.client.get(reverse("core:area", args=["environment-agriculture"])), "PhD")
