@@ -16,6 +16,7 @@ ICONS = {
     "institution": '<path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/>',
     "faq": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/>',
     "costitem": '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v12"/>',
+    "homevideo": '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>',
     "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
     "group": '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 5a3 3 0 0 1 0 6M22 19c0-2.5-1.5-4.5-4-5"/>',
     "authenticatordevice": '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
@@ -39,9 +40,9 @@ class SiteAdmin(admin.AdminSite):
     enable_nav_sidebar = False  # we draw our own sidebar
 
     MAIN = ["enquiry", "program", "institution"]
-    CONTENT = ["faq", "costitem"]
+    CONTENT = ["faq", "costitem", "homevideo"]
     SETTINGS = ["user", "authenticatordevice", "reportdownload"]
-    SHORT = {"institution": "Colleges", "costitem": "Living costs", "authenticatordevice": "Authenticator apps",
+    SHORT = {"institution": "Colleges", "costitem": "Living costs", "homevideo": "Home page video", "authenticatordevice": "Authenticator apps",
              "reportdownload": "Report downloads"}
 
     def get_urls(self):

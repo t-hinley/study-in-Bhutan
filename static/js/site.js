@@ -1,6 +1,22 @@
 // Study in Bhutan: small page helpers (no inline scripts: the Content-Security-Policy blocks them).
 document.documentElement.classList.add("js");
 document.addEventListener("DOMContentLoaded", function () {
+  // Home page video: nothing loads from Facebook until play is pressed; then Facebook's player replaces the cover.
+  document.querySelectorAll("a[data-fbvideo]").forEach(function (link) {
+    link.addEventListener("click", function (e) {
+      var src = link.getAttribute("data-fbvideo");
+      if (!/^https:\/\/www\.facebook\.com\/plugins\/video\.php\?/.test(src)) return;   // follow the link instead
+      e.preventDefault();
+      var f = document.createElement("iframe");
+      f.src = src; f.title = link.getAttribute("data-fbtitle") || "Video";
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+      var box = document.createElement("div");
+      box.className = link.className + " is-playing";
+      box.appendChild(f);
+      link.replaceWith(box);
+      f.focus();
+    });
+  });
   // Programs page: choosing a level, college or sort order updates the list straight away.
   document.querySelectorAll("form[data-autosubmit]").forEach(function (form) {
     form.querySelectorAll("select").forEach(function (sel) {

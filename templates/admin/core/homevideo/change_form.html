@@ -1,0 +1,61 @@
+{% extends "admin/change_form.html" %}{% load static %}
+{% comment %}Home page video in the admin (one row), in cards like the college page: "Video" (Facebook video link, title,
+short line, length), "Cover picture" (16:9 preview with the play button, as on the home page; live preview in
+admin_ui.js data-cover-editor), side panel Show on website, Save, See it on the website. View-only users get the
+standard page.{% endcomment %}
+
+{% block field_sets %}{% if not has_change_permission %}{{ block.super }}{% else %}
+{% with f=adminform.form %}
+{% if f.non_field_errors %}<div class="ia-err ia-err-top">{{ f.non_field_errors|join:" " }}</div>{% endif %}
+<div class="ia-page">
+  <div class="ia-main">
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>Video</h2>
+      <p class="ia-note">Shown beside "Why choose Bhutan" on the home page. It plays from Facebook: the video must be Public and posted by the Page. On the video use Share, then Copy link.</p>
+      <div class="ia-grid">
+        {% include "admin/_ia_field.html" with f=f.facebook_url wide=1 %}
+        {% include "admin/_ia_field.html" with f=f.title %}
+        {% include "admin/_ia_field.html" with f=f.length %}
+        {% include "admin/_ia_field.html" with f=f.line wide=1 %}
+      </div>
+    </section>
+
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span>Cover picture</h2>
+      <p class="ia-note">Shown until someone presses play. A wide picture (16:9) looks best. Without one, the home page photo is used.</p>
+      <div class="hv-cover" data-cover-editor>
+        <div class="hv-prev"><img src="{% if original.cover %}{{ original.cover_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="Cover preview" data-cover-img data-default="{% static 'images/bhutan-campus.jpg' %}"><span class="hv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></div>
+        <div class="ia-field{% if f.cover.errors %} has-error{% endif %}">
+          <label for="{{ f.cover.id_for_label }}">Upload picture</label>
+          <div class="ia-file">
+            <label class="ia-filebtn" for="{{ f.cover.id_for_label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Choose picture</label>
+            <span class="ia-filename" data-cover-name>{% if original.cover %}A picture is uploaded{% else %}No picture chosen{% endif %}</span>
+            <input type="file" name="cover" id="{{ f.cover.id_for_label }}" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-cover-input>
+          </div>
+          <p class="ia-hint">PNG, JPG or WebP, up to 2 MB.</p>
+          {% if original.cover %}<label class="ia-remove"><input type="checkbox" name="cover-clear" id="cover-clear_id" data-cover-clear> Remove the picture (use the home page photo)</label>{% endif %}
+          {% if f.cover.errors %}<div class="ia-err">{{ f.cover.errors|join:" " }}</div>{% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="ia-side">
+    <section class="ia-card ia-save">
+      <label class="ia-switch" for="{{ f.show_on_website.id_for_label }}"><span>Show on website</span>{{ f.show_on_website }}<i aria-hidden="true"></i></label>
+      {% if f.show_on_website.errors %}<div class="ia-err">{{ f.show_on_website.errors|join:" " }}</div>{% endif %}
+      <button type="submit" name="_save" class="ia-btn">Save</button>
+      <div class="ia-links">
+        {% if original.show_on_website and original.facebook_url %}<a href="{% url 'core:home' %}#why" target="_blank" rel="noopener">See it on the website</a>{% endif %}
+        {% if original.facebook_url %}<a href="{{ original.facebook_url }}" target="_blank" rel="noopener noreferrer">Open the video on Facebook</a>{% endif %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endwith %}
+{% endif %}{% endblock %}
+
+{% block inline_field_sets %}{% if not has_change_permission %}{{ block.super }}{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}{% if not has_change_permission %}{{ block.super }}{% endif %}{% endblock %}
+{% block object-tools %}{% endblock %}
+{% block content_subtitle %}{% endblock %}

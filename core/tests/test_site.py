@@ -667,3 +667,63 @@ class PhdLevelTests(TestCase):
         self.assertNotContains(r, "Doctor of Philosophy")  # program names are never shown
         self.assertContains(self.client.get(reverse("core:apply")), '<option value="PhD">PhD</option>', html=False)
         self.assertContains(self.client.get(reverse("core:area", args=["environment-agriculture"])), "PhD")
+
+
+class HomeVideoTests(TestCase):
+    """Home page video from Facebook: our cover and play button only, Facebook's player loaded after play (site.js)."""
+
+    def setUp(self):
+        from core.models import HomeVideo
+        self.v = HomeVideo.objects.get()  # made by migration 0008
+
+    def test_hidden_until_switched_on(self):
+        r = self.client.get("/")
+        self.assertNotContains(r, "data-fbvideo")
+        self.assertEqual(self.client.get(reverse("core:home_video_cover")).status_code, 404)
+
+    def test_shown_with_cover_and_link(self):
+        self.v.facebook_url = "https://www.facebook.com/studyinbhutan/videos/1234567890"
+        self.v.length, self.v.line, self.v.show_on_website = "2:15", "Campus and culture", True
+        self.v.save()
+        r = self.client.get("/")
+        self.assertContains(r, 'href="https://www.facebook.com/studyinbhutan/videos/1234567890"')
+        self.assertContains(r, 'data-fbvideo="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fstudyinbhutan%2Fvideos%2F1234567890')
+        self.assertContains(r, "2:15")
+        self.assertContains(r, "Campus and culture")
+        self.assertNotContains(r, "<iframe")  # nothing from Facebook until play is pressed
+        self.assertIn("frame-src https://www.facebook.com", r["Content-Security-Policy"])
+        self.assertIn("script-src 'self';", r["Content-Security-Policy"])  # no Facebook scripts
+
+    def test_link_checks(self):
+        from django.core.exceptions import ValidationError
+        from core.models import clean_facebook_video_url
+        self.assertEqual(clean_facebook_video_url("https://m.facebook.com/watch/?v=123&ref=sharing"),
+                         "https://www.facebook.com/watch/?v=123")
+        self.assertEqual(clean_facebook_video_url("https://fb.watch/abc123/"), "https://fb.watch/abc123/")
+        for bad in ("http://www.facebook.com/x/videos/1", "https://www.facebook.com/studyinbhutan",
+                    "https://evil.example.com/videos/1", "javascript:alert(1)"):
+            with self.assertRaises(ValueError):
+                clean_facebook_video_url(bad)
+        self.v.show_on_website = True
+        with self.assertRaises(ValidationError):
+            self.v.full_clean()  # no link yet
+
+    def test_admin_page(self):
+        from django.contrib.auth.models import User
+        User.objects.create_superuser("boss", "boss@example.com", "a-long-password-123")
+        self.client.login(username="boss", password="a-long-password-123")
+        r = self.client.get(reverse("admin:core_homevideo_changelist"))
+        self.assertRedirects(r, reverse("admin:core_homevideo_change", args=[self.v.pk]))
+        r = self.client.get(reverse("admin:core_homevideo_change", args=[self.v.pk]))
+        self.assertContains(r, "Facebook video link")
+        self.assertContains(r, "data-cover-editor")
+        r = self.client.post(reverse("admin:core_homevideo_change", args=[self.v.pk]), {
+            "facebook_url": "https://www.facebook.com/studyinbhutan", "title": "T", "line": "", "length": "",
+            "show_on_website": "on"})
+        self.assertContains(r, "This is not a video link")
+        r = self.client.post(reverse("admin:core_homevideo_change", args=[self.v.pk]), {
+            "facebook_url": "https://web.facebook.com/studyinbhutan/videos/987/", "title": "T", "line": "",
+            "length": "1:05", "show_on_website": "on"})
+        self.assertEqual(r.status_code, 302)
+        self.v.refresh_from_db()
+        self.assertEqual(self.v.facebook_url, "https://www.facebook.com/studyinbhutan/videos/987/")

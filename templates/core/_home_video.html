@@ -1,0 +1,14 @@
+{% load static %}{% comment %}Home page video (admin "Home page video"; spans two columns beside the second row of Why choose Bhutan).
+Until play is pressed it is only our cover picture and a play button: nothing loads from Facebook. site.js then swaps
+in Facebook's video player (data-fbvideo). Without JavaScript the link opens the video on Facebook in a new tab.{% endcomment %}
+<figure class="whyvid">
+  <a class="whyvid-frame" href="{{ video.facebook_url }}" target="_blank" rel="noopener noreferrer" data-fbvideo="{{ video.embed_url }}" data-fbtitle="{{ video.title|default:'Video' }}">
+    <img src="{% if video.cover_url %}{{ video.cover_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="" loading="lazy" width="1280" height="720">
+    <span class="whyvid-shade" aria-hidden="true"></span>
+    <span class="whyvid-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+    {% if video.length %}<span class="whyvid-time">{{ video.length }}</span>{% endif %}
+    <span class="sr">Play the video{% if video.title %}: {{ video.title }}{% endif %} (plays from Facebook)</span>
+  </a>
+  {% if video.title or video.line %}<figcaption>{% if video.title %}<b>{{ video.title }}</b>{% endif %}{% if video.line %}<span>{{ video.line }}</span>{% endif %}</figcaption>{% endif %}
+  <p class="whyvid-note">Plays from Facebook, which may set its own cookies.</p>
+</figure>

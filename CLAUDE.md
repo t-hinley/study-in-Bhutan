@@ -187,6 +187,17 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   browser supports it. No buttons or links in this section (decided). One column under 900px.
 - Home "Why choose Bhutan" (`#why`, `.facts`/`.fact`, points from `content.WHY`): 4 a row on wide screens (decided;
   6 points = 4 + 2, leaving room beside the second row, e.g. for a promotional video), 2 under 1000px, 1 under 560px.
+- Home page video (decided: from the Study in Bhutan Facebook page): `HomeVideo` (one row, migration 0008; admin
+  "Home page video" under Settings opens it straight away, `HomeVideoAdmin`, `admin/core/homevideo/change_form.html`:
+  cards "Video" (Facebook video link, Title, Length, Short line) and "Cover picture" (16:9 preview with the play button,
+  `data-cover-editor`; PNG/JPG/WebP up to 2 MB, `validate_logo`, random name in `covers/`, served by `/video-cover/`
+  only while shown; none = the home page photo), side panel Show on website + Save). Links are checked and tidied
+  (`models.clean_facebook_video_url`: https facebook.com / fb.watch video links only, m./web. -> www.). On the home
+  page (`core/_home_video.html`, `.whyvid*`) it spans two columns beside the second row of Why choose Bhutan (full
+  width under 1000px): our cover, a saffron play button, the length, title and line, and a small "Plays from Facebook"
+  note. Nothing loads from Facebook until play is pressed: `site.js` (`data-fbvideo`) then swaps in Facebook's video
+  player iframe (`plugins/video.php`); without JavaScript the link opens the video on Facebook in a new tab. The CSP
+  allows only `frame-src https://www.facebook.com` for it (agreed; no Facebook scripts). The privacy page mentions it.
 - Home "International students" (`#intl`, `.intl-*`, right after the study areas and before How applying works, on
   white (How applying works on cream, so the colours alternate); "International students" in the top menu between Study
   areas and How to apply, and in the footer, the same order as the page, decided). Top menu: Why Bhutan, Study areas,
