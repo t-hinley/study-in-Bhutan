@@ -51,9 +51,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Study area tiles (`_field_tiles.html`, `views._field_tiles`; icons `content.FIELD_ICONS`, colours `.fc0`-`.fc7`):
   icon, name, colleges count (no program count), level chips, Explore; only areas with live programs; then a maroon
   "Not sure yet?" tile (redesigned: saffron icon, "Free" pill, two ticked points, full-width saffron "Ask a counsellor"
-  button; `.ftile-ask`, `.fask-*`), and `_where.html` "Where you can study" (redesigned: a card per university with a 68px round logo, name, "9 colleges ·
-  <town>", its colleges as short-name chips, a filled "View university" button; `.fwhere*`). Used on the home
-  page ("Choose a study area") and `/programs/` ("What would you like to study?"). 4 a row, 2 on tablets, one compact
+  button; `.ftile-ask`, `.fask-*`), and `_where.html` "Where you can study" (redesigned: a card per university with a 68px round logo, name, "9 colleges across
+  Bhutan" (no town, decided: "9 colleges · Thimphu" read as if all were in Thimphu), its colleges as short-name chips, a filled "View university" button; `.fwhere*`). Used on the home
+  page ("Choose a study area"; there "Where you can study" comes first, above the heading, and both headings are the same, a little smaller than other section headings, `#programs .hd h2, #programs .fwhere-t`, decided) and `/programs/` ("What would you like to study?"). 4 a row, 2 on tablets, one compact
   row each on phones. Home hero: "What would you like to study?" + level + Explore (no text search).
 - Study area page `/programs/<area slug>/` (`views.area`, `core/area.html`, `models.field_slug`/`field_from_slug`):
   header panel (area icon in its colour, "Study <area> at N colleges in Bhutan, at <levels> level", fact chips with
@@ -123,9 +123,13 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).
-- Home "How applying works" (`#how`, `.hsteps`/`.hstep`): kicker "Four simple steps", four step cards
+- Home "How applying works" (`#how`, `.hsteps`/`.hstep`): no label above the heading (decided), four step cards
   (`content.STEPS`; icon by position, "Step N" pill, the last icon filled maroon) joined by arrows on wide screens; no buttons
   or text under the steps (decided: "Choose a study area" and "Not sure yet? Ask us" removed). Stacks on phones.
+- Home "Living in Bhutan" (`#living`, `.lv-*`): kicker "Before you arrive", three info cards with icons (Where you
+  live, Student visa, Money) beside a "Rough monthly costs" card (maroon header, each `CostItem` with its amount as a
+  "US$ ..." pill, the guide note at the bottom). The Department of Immigration guideline link opens in a new tab
+  (`target="_blank" rel="noopener"`, an external-link icon and screen-reader text "(opens in a new tab)").
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
   offset underline; breadcrumbs muted, no underline, current page bold.

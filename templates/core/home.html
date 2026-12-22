@@ -20,14 +20,13 @@
 </div></section>
 
 <section class="band progs" id="programs"><div class="wrap">
+  {% include "core/_where.html" %}
   <div class="hd"><h2>Choose a study area</h2><a class="btn alt" href="{% url 'core:programs' %}">All study areas<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   <p class="note">Choose a study area to see its levels and the colleges that teach it. Explore their programs on each college's website, then come back and enquire. A counsellor helps you choose a course and apply, free of charge.</p>
   {% include "core/_field_tiles.html" %}
-  {% include "core/_where.html" %}
 </div></section>
 
 <section class="band how" id="how"><div class="wrap">
-  <p class="how-kicker">Four simple steps</p>
   <h2>How applying works</h2>
   {% comment %}Step cards with an icon each (by position), joined by arrows on wide screens (no buttons under them, decided).{% endcomment %}
   <ol class="hsteps">{% for title, text, bg, fg in steps %}
@@ -39,23 +38,33 @@
   </ol>
 </div></section>
 
-<section class="band" id="living"><div class="wrap two">
-  <div>
-    <h2>Living in Bhutan</h2>
-    <p>Most colleges offer hostel places, and towns are small and walkable. Winters are cold in the north and in high valleys, and summers bring the monsoon to the south.</p>
-    <h3>Student visa</h3>
-    <p>International students need a student visa or entry permit, usually arranged with help from the admitting college. Rules, fees and any Sustainable Development Fee exemptions change, so always check the current <a href="{{ visa_url }}" rel="noopener">Department of Immigration guideline for international students</a>.</p>
-    <h3>Money</h3>
-    <p>The currency is the ngultrum (Nu.), pegged one to one with the Indian rupee. Cards work in larger towns, but carry cash elsewhere.</p>
-  </div>
-  <div>
-    <h3>Rough monthly costs</h3>
-    {% if costs %}<div class="tablewrap"><table>
-      <thead><tr><th>Item</th><th class="n">Per month (US$)</th></tr></thead>
-      <tbody>{% for c in costs %}<tr><td>{{ c.item }}</td><td class="n">{{ c.per_month }}</td></tr>{% endfor %}</tbody>
-    </table></div>
-    <p class="note gap">A guide only. Prices differ between towns and colleges; ask your counsellor for current figures.</p>
-    {% else %}<p class="note">Ask your counsellor for current living costs.</p>{% endif %}
+<section class="band living" id="living"><div class="wrap">
+  {% comment %}Living in Bhutan: three info cards with icons (Where you live, Student visa, Money) beside a monthly costs card. The visa guideline opens in a new tab.{% endcomment %}
+  <p class="how-kicker">Before you arrive</p>
+  <h2>Living in Bhutan</h2>
+  <div class="lv-grid">
+    <div class="lv-info">
+      <div class="lv-card">
+        <span class="lv-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v10h14V10M10 20v-5h4v5"/></svg></span>
+        <div><h3>Where you live</h3><p>Most colleges offer hostel places, and towns are small and walkable. Winters are cold in the north and in high valleys, and summers bring the monsoon to the south.</p></div>
+      </div>
+      <div class="lv-card">
+        <span class="lv-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c.8-1.8 2.2-2.7 4-2.7s3.2.9 4 2.7"/></svg></span>
+        <div><h3>Student visa</h3><p>International students need a student visa or entry permit, usually arranged with help from the admitting college. Rules, fees and any Sustainable Development Fee exemptions change, so always check the current guideline.</p>
+          <a class="lv-link" href="{{ visa_url }}" target="_blank" rel="noopener">Department of Immigration guideline for international students<svg class="lv-ext" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="sr-only"> (opens in a new tab)</span></a></div>
+      </div>
+      <div class="lv-card">
+        <span class="lv-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></span>
+        <div><h3>Money</h3><p>The currency is the ngultrum (Nu.), pegged one to one with the Indian rupee. Cards work in larger towns, but carry cash elsewhere.</p></div>
+      </div>
+    </div>
+    <div class="lv-costs">
+      <div class="lv-costs-h"><span class="lv-ico lv-ico-w" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v12"/></svg></span>
+        <div><h3>Rough monthly costs</h3><p>In US dollars, per month</p></div></div>
+      {% if costs %}<ul class="lv-rows">{% for c in costs %}<li><span>{{ c.item }}</span><b>US$ {{ c.per_month }}</b></li>{% endfor %}</ul>
+      <p class="lv-note">A guide only. Prices differ between towns and colleges; ask your counsellor for current figures.</p>
+      {% else %}<p class="lv-note">Ask your counsellor for current living costs.</p>{% endif %}
+    </div>
   </div>
 </div></section>
 

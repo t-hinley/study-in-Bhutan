@@ -1,9 +1,9 @@
-{% comment %}"Where you can study": a card per university under the study area tiles (home and /programs/): round logo, name, its colleges as short-name chips, "View university".{% endcomment %}{% if universities %}<section class="fwhere" aria-labelledby="fwhere-h"><h3 class="fwhere-t" id="fwhere-h">Where you can study</h3>{% for u in universities %}
+{% comment %}"Where you can study": a card per university under the study area tiles (home and /programs/): round logo, name, "N colleges across Bhutan" (no town: it read as if every college were there), its colleges as short-name chips, "View university".{% endcomment %}{% if universities %}<section class="fwhere" aria-labelledby="fwhere-h"><h3 class="fwhere-t" id="fwhere-h">Where you can study</h3>{% for u in universities %}
 <div class="fwhere-u" style="--ic:{{ u.colour }}">
   {% include "core/_logo.html" with i=u cls="fwhere-logo" %}
   <div class="fwhere-body">
     <b><a href="{{ u.get_absolute_url }}">{{ u.name }}</a></b>
-    <small>{% if u.college_list %}{{ u.college_list|length }} colleges{% endif %}{% if u.town %}{% if u.college_list %} · {% endif %}{{ u.town }}{% endif %}</small>
+    <small>{% if u.college_list %}{{ u.college_list|length }} colleges across Bhutan{% elif u.town %}{{ u.town }}{% endif %}</small>
     {% if u.college_list %}<p class="fwhere-cols">{% for c in u.college_list %}<span>{{ c.label }}</span>{% endfor %}</p>{% endif %}
   </div>
   <span class="fwhere-go">View university<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
