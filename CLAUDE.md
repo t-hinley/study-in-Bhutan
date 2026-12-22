@@ -123,6 +123,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).
+- Home "How applying works" (`#how`, `.hsteps`/`.hstep`): kicker "Four simple steps", four step cards
+  (`content.STEPS`; icon by position, "Step N" pill, the last icon filled maroon) joined by arrows on wide screens; no buttons
+  or text under the steps (decided: "Choose a study area" and "Not sure yet? Ask us" removed). Stacks on phones.
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
   offset underline; breadcrumbs muted, no underline, current page bold.
