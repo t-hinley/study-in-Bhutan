@@ -42,6 +42,7 @@
     <div class="foot2-brand">
       <a class="foot2-logo" href="{% url 'core:home' %}">Study in Bhutan</a>
       <p>Help for international students who want to study at a college in Bhutan.{% if contact.operator %} Run by {{ contact.operator }}.{% endif %}</p>
+      {% include "core/_social.html" %}
     </div>
     <nav class="foot2-nav" aria-label="Footer">
       <h2>Explore</h2>

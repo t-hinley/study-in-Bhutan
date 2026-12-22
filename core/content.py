@@ -28,6 +28,21 @@ CONTACT = {
     "operator": _env("SITE_OPERATOR"),  # who runs the site, e.g. "SD Education Pty Ltd" (shown in the footer)
 }
 
+def _social():
+    """Social media links for the footer, from .env (only https addresses; WhatsApp is a phone number). Empty = hidden."""
+    out = []
+    for key, name in (("facebook", "Facebook"), ("instagram", "Instagram"), ("tiktok", "TikTok"), ("youtube", "YouTube")):
+        url = _env(f"SOCIAL_{key.upper()}")
+        if url.startswith("https://"):
+            out.append({"key": key, "name": name, "url": url})
+    wa = re.sub(r"\D", "", _env("SOCIAL_WHATSAPP"))
+    if len(wa) >= 8:
+        out.append({"key": "whatsapp", "name": "WhatsApp", "url": f"https://wa.me/{wa}"})
+    return out
+
+
+SOCIAL = _social()
+
 WHY = [
     ("Taught in English", "English is the language of instruction in Bhutan's universities and colleges, so you can "
      "start your degree without learning a new language first. You'll pick up some Dzongkha along the way."),

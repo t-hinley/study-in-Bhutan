@@ -195,7 +195,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   "Explore" (Study areas, How to apply, Living here, Questions) and "Contact" (email, phone and address from
   `content.CONTACT`: `.env` BUSINESS_EMAIL / BUSINESS_PHONE / BUSINESS_ADDRESS, empty = the office's details from the
   Study in Bhutan Facebook page: +975 77106892, info@sdpteltd.com, Cowin Apartment, Samdrupling Demkhong, GMC, 31101,
-  Bhutan (`content.DEFAULT_*`); then Send us a question) with saffron headings and icons; links without underline until hovered; a
+  Bhutan (`content.DEFAULT_*`); then Send us a question); under the brand line "Follow us" with social media icons in their brand colours (`core/_social.html`,
+  `content.SOCIAL` from `.env` SOCIAL_FACEBOOK / SOCIAL_INSTAGRAM / SOCIAL_TIKTOK / SOCIAL_YOUTUBE (https addresses only)
+  and SOCIAL_WHATSAPP (a number, linked as wa.me); new tab; only those set are shown, none set = no "Follow us") with saffron headings and icons; links without underline until hovered; a
   bottom bar with the copyright ("© <year> Study in Bhutan"; no "Not an official ..." line, removed, decided), Privacy and Back to top.
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an

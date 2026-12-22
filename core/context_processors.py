@@ -1,6 +1,6 @@
 from django.conf import settings
 
-from .content import CONTACT
+from .content import CONTACT, SOCIAL
 
 
 def _asset_version():
@@ -19,6 +19,7 @@ ASSET_V = _asset_version()
 def site(request):
     return {
         "contact": CONTACT,
+        "social": SOCIAL,
         "site_url": settings.SITE_URL.rstrip("/") or request.build_absolute_uri("/").rstrip("/"),
         "asset_v": ASSET_V,
         "staff_idle_seconds": settings.STAFF_IDLE_SECONDS,

@@ -630,3 +630,25 @@ class ContactDetailsTests(TestCase):
         self.assertContains(r, f'href="tel:{content.CONTACT["phone_tel"]}"')
         self.assertContains(r, content.CONTACT["address"])
         self.assertEqual(content._tel(content.DEFAULT_PHONE), "+97577106892")
+
+
+class SocialLinksTests(TestCase):
+    """Footer social media icons: only those set in .env, https addresses only, WhatsApp from a number."""
+
+    def test_links_from_env_and_footer(self):
+        import os
+        from unittest import mock
+
+        from core import content, context_processors
+        env = {"SOCIAL_FACEBOOK": "https://www.facebook.com/example", "SOCIAL_INSTAGRAM": "http://not-https.example",
+               "SOCIAL_TIKTOK": "", "SOCIAL_YOUTUBE": "javascript:alert(1)", "SOCIAL_WHATSAPP": "+975 77106892"}
+        with mock.patch.dict(os.environ, env):
+            links = content._social()
+        self.assertEqual([s["key"] for s in links], ["facebook", "whatsapp"])
+        self.assertEqual(links[1]["url"], "https://wa.me/97577106892")
+        with mock.patch.object(context_processors, "SOCIAL", links):
+            r = self.client.get(reverse("core:home"))
+        self.assertContains(r, 'href="https://www.facebook.com/example" target="_blank" rel="noopener noreferrer"')
+        self.assertContains(r, "Follow us")
+        with mock.patch.object(context_processors, "SOCIAL", []):
+            self.assertNotContains(self.client.get(reverse("core:home")), "Follow us")

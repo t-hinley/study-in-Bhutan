@@ -433,3 +433,10 @@ details p{margin:8px 0 0}
 .thx-bar span{display:block;height:100%;background:var(--maroon);border-radius:inherit;transform-origin:left;animation:thx-bar var(--secs,6s) linear forwards}
 @keyframes thx-bar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.thx,.thx-bar span{transition:none;animation:none}}
+/* Footer social media icons (`core/_social.html`, only those set in .env) */
+.foot2-soc{margin-top:20px}
+.foot2-soc p{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--saf)}
+.foot2 ul.soclist,.soclist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.soclist a{display:block;width:36px;height:36px;border-radius:9px;transition:transform .15s,box-shadow .15s}
+.soclist a:hover,.soclist a:focus-visible{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.soclist svg{display:block;width:36px;height:36px}
