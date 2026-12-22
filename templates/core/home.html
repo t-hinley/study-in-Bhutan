@@ -69,13 +69,13 @@
 </div></section>
 
 {% if faqs %}<section class="band soft" id="faq"><div class="wrap faqx">
-  {% comment %}FAQ (a common layout on education sites): heading and a short line on the left (sticky on wide screens; no buttons in this section, decided); on the right one panel of numbered questions that open one at a time with a chevron.{% endcomment %}
+  {% comment %}FAQ (a common layout on education sites): heading and a short line on the left (sticky on wide screens; no buttons in this section, decided); on the right one panel of questions that open one at a time with a chevron.{% endcomment %}
   <div class="faqx-side">
     <h2>Questions students ask</h2>
     <p>Quick answers to what international students ask us most.</p>
   </div>
   <div class="faqx-list">{% for f in faqs %}
-    <details class="faqx-q" name="faq"{% if forloop.first %} open{% endif %}><summary><span class="faqx-n" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span><span class="faqx-t">{{ f.question }}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></summary><div class="faqx-a"><p>{{ f.answer|linebreaksbr }}</p></div></details>{% endfor %}
+    <details class="faqx-q" name="faq"{% if forloop.first %} open{% endif %}><summary><span class="faqx-t">{{ f.question }}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></summary><div class="faqx-a"><p>{{ f.answer|linebreaksbr }}</p></div></details>{% endfor %}
   </div>
 </div></section>{% endif %}
 

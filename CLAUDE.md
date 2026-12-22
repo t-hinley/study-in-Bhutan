@@ -131,7 +131,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   "US$ ..." pill, the guide note at the bottom). The Department of Immigration guideline link opens in a new tab
   (`target="_blank" rel="noopener"`, an external-link icon and screen-reader text "(opens in a new tab)").
 - Home FAQ "Questions students ask" (`#faq`, `.faqx*`; a layout common on education sites, decided): heading and a
-  short line on the left (sticky on wide screens); on the right one white panel of numbered questions ("01" in orange),
+  short line on the left (sticky on wide screens); on the right one white panel of questions (no numbers, decided),
   each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
   maroon left edge. The first is open; opening one closes the others (`<details name="faq">`); it slides open where the
   browser supports it. No buttons or links in this section (decided). One column under 900px.
