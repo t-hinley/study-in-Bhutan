@@ -67,6 +67,20 @@ class SiteTests(TestCase):
         r = self.client.get(self.uni.get_absolute_url())
         self.assertContains(r, "College of Science and Technology")
         self.assertContains(r, "1 program")
+        # SD Education-style layout: header panel with facts and buttons, college cards with level chips.
+        self.assertContains(r, 'class="ihero"')
+        self.assertContains(r, "<b>1</b> college")
+        self.assertContains(r, "<span>Bachelor&#x27;s</span>", html=False)
+        self.assertContains(r, "View college")
+        self.assertContains(r, "See all programs")
+        self.assertContains(r, "Interested in RUB?")
+
+    def test_college_page_lists_its_programs(self):
+        r = self.client.get(self.cst.get_absolute_url())
+        self.assertContains(r, "Part of")
+        self.assertContains(r, self.civil.name)
+        self.assertContains(r, 'href="#programs"')  # "View programs" jumps down; programs are on this page
+        self.assertNotContains(r, '<div class="inst">')  # cards don't repeat the college's own name
 
     def test_apply_saves_and_emails(self):
         r = self.client.post(self.civil.get_absolute_url(), {**PERSON, "intake": "Jul 2099"})

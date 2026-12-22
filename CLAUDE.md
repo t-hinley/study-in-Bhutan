@@ -33,4 +33,13 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   (`site.css`). Phones keep their own picker; `data-native` on a select opts out.
 - Checkboxes use SD Education's design (decided): a rounded box with a maroon tick (`static/core/checkbox.css`, zero
   specificity `:where()`; loaded by `base.html`, `admin/base_site.html` and `auth_base.html`; class `sd-native` opts out).
+- University and college pages (`core/institution.html`, `.ihero*`, `.icard`, `.icta` in `site.css`) follow SD
+  Education's institution pages (decided): breadcrumbs, a header panel (badge panel in the institution's colour, "Part
+  of" for a college, place with a pin, fact chips: colleges, programs, levels; "See all programs" (a university) or "View
+  programs" (a college, jumps to its list) plus "<label> website" (new tab)); college cards 4 a row with level chips and
+  a "View college" footer; program cards there leave out the college line (`here`); then a maroon "Interested in
+  <label>?" band with "Ask about studying here" (the general enquiry form).
+- Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
+  icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
+  offset underline; breadcrumbs muted, no underline, current page bold.
 - Plain, short wording; Australian English. Don't invent fees, deadlines or contact details: leave them empty.

@@ -125,11 +125,22 @@ def thanks(request):
 
 def institution(request, slug):
     inst = get_object_or_404(Institution.objects.filter(show_on_website=True).select_related("parent"), slug=slug)
-    colleges = inst.colleges.filter(show_on_website=True).annotate(
-        n=Count("programs", filter=Q(programs__is_active=True)))
+    colleges = list(inst.colleges.filter(show_on_website=True).annotate(
+        n=Count("programs", filter=Q(programs__is_active=True))))
+    programs = list(Program.objects.live().filter(institution=inst).order_by("level", "name"))
+    # Study levels per college (chips on the cards) and for the page header, in the LEVELS order.
+    order = [v for v, _ in LEVELS]
+    names = dict(LEVELS)
+    found = {}
+    for c_id, lv in Program.objects.live().filter(institution__in=colleges).values_list("institution_id", "level"):
+        found.setdefault(c_id, set()).add(lv)
+    for c in colleges:
+        c.levels = [names[v] for v in order if v in found.get(c.pk, ())]
+    all_levels = set().union(*found.values(), {p.level for p in programs})
     return render(request, "core/institution.html", {
-        **_common(), "inst": inst, "colleges": colleges,
-        "programs": Program.objects.live().filter(institution=inst).order_by("level", "name"),
+        **_common(), "inst": inst, "colleges": colleges, "programs": programs,
+        "levels_here": [names[v] for v in order if v in all_levels],
+        "program_count": len(programs) + sum(c.n for c in colleges),
     })
 
 
