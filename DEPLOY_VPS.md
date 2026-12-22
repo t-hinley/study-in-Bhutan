@@ -173,6 +173,11 @@ costs (safe to run again). Then check every program's fee, intakes and deadline 
 
 `check --deploy` should show no warnings: HTTPS, HSTS, secure cookies and the other security headers are on.
 
+College logos uploaded in the admin are saved in `/srv/studyinbhutan/private_media/logos/` (made automatically;
+another folder can be set with `DJANGO_MEDIA_ROOT` in `.env`). Django shows them itself, so Nginx needs no extra
+setting for them, only `client_max_body_size 3m` (in `deploy/nginx-studyinbhutan.conf`) so a 2 MB logo can be sent.
+Back this folder up together with the database.
+
 ## Step 7 – Run the app as a service (starts automatically after reboots)
 
 ```bash
@@ -269,6 +274,7 @@ app. Take a snapshot first for bigger updates.
 | Nginx errors for this site | `sudo tail -n 50 /var/log/nginx/studyinbhutan.error.log` |
 | Test Nginx config | `sudo nginx -t` |
 | Back up the database | `sudo -u postgres pg_dump -Fc studyinbhutan > ~/studyinbhutan-db-$(date +%F).dump` |
+| Back up the college logos | `tar czf ~/studyinbhutan-logos-$(date +%F).tgz -C /srv/studyinbhutan private_media` |
 | Open the database | `sudo -u postgres psql studyinbhutan` |
 
 ## Troubleshooting

@@ -1,8 +1,11 @@
+import os
 import re
+import uuid
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.dispatch import receiver
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
@@ -78,6 +81,36 @@ def parse_intakes(text, today=None):
 
 
 # ---- Institutions and programs ------------------------------------------------------------------------------
+LOGO_TYPES = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG", ".webp": "WEBP"}  # extension -> what Pillow finds
+LOGO_MAX_BYTES = 2 * 1024 * 1024
+
+
+def validate_logo(f):
+    """Logos: real PNG, JPG or WebP pictures up to 2 MB (no SVG: it can carry scripts)."""
+    ext = os.path.splitext(f.name)[1].lower()
+    if ext not in LOGO_TYPES:
+        raise ValidationError("The logo must be a PNG, JPG or WebP picture.")
+    if f.size > LOGO_MAX_BYTES:
+        raise ValidationError("The logo is larger than 2 MB. Please use a smaller picture.")
+    from PIL import Image  # the extension is only a label, so check what the file really is
+    try:
+        f.seek(0)
+        with Image.open(f) as im:
+            kind = im.format
+            im.verify()
+    except Exception:
+        raise ValidationError("This file is damaged or not a picture.")
+    finally:
+        f.seek(0)
+    if kind != LOGO_TYPES[ext]:
+        raise ValidationError("This file does not look like a real PNG, JPG or WebP picture.")
+
+
+def logo_path(instance, filename):
+    # A random name, so uploaded files can't be guessed or overwrite each other.
+    return f"logos/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
 class Institution(models.Model):
     name = models.CharField(max_length=160, unique=True)
     short_name = models.CharField(max_length=20, blank=True, help_text="For example CST. Shown on cards.")
@@ -89,6 +122,8 @@ class Institution(models.Model):
     description = models.TextField(max_length=1200, blank=True)
     website_url = models.URLField(blank=True, verbose_name="Website")
     colour = models.CharField(max_length=7, default="#7A1E2C", help_text="Badge colour on the cards, e.g. #7A1E2C.")
+    logo = models.ImageField(upload_to=logo_path, blank=True, validators=[validate_logo],
+                             help_text="PNG, JPG or WebP, up to 2 MB. Square pictures look best (shown in a circle).")
     show_on_website = models.BooleanField(default=True)
     sort_order = models.PositiveIntegerField(default=100)
     slug = models.SlugField(max_length=80, unique=True, blank=True, help_text="Web address. Filled in automatically.")
@@ -102,6 +137,14 @@ class Institution(models.Model):
     @property
     def label(self):
         return self.short_name or self.name
+
+    @property
+    def logo_url(self):
+        """The logo through our own address (hidden colleges' logos aren't shown), with a version for caching."""
+        if not self.logo:
+            return ""
+        version = os.path.splitext(os.path.basename(self.logo.name))[0][:8]
+        return reverse("core:institution_logo", args=[self.slug]) + "?v=" + version
 
     @property
     def place(self):
@@ -288,3 +331,39 @@ class BackupCode(models.Model):
 
     class Meta:
         verbose_name = "backup code"
+
+
+# ---- Remove logo files that are no longer used --------------------------------------------------------------------
+def _delete_file(field_file):
+    if field_file and field_file.name:
+        try:
+            field_file.storage.delete(field_file.name)
+        except OSError:
+            pass
+
+
+@receiver(models.signals.pre_save, sender="core.Institution")
+def _replace_logo(sender, instance, **kwargs):
+    if sender is not Institution or not instance.pk:
+        return
+    old = Institution.objects.filter(pk=instance.pk).values_list("logo", flat=True).first()
+    if old and old != (instance.logo.name if instance.logo else ""):
+        instance._old_logo = old
+
+
+@receiver(models.signals.post_save, sender="core.Institution")
+def _remove_replaced_logo(sender, instance, **kwargs):
+    old = getattr(instance, "_old_logo", None) if sender is Institution else None
+    if old:
+        from django.core.files.storage import default_storage
+        try:
+            default_storage.delete(old)
+        except OSError:
+            pass
+        del instance._old_logo
+
+
+@receiver(models.signals.post_delete, sender="core.Institution")
+def _remove_logo_of_deleted(sender, instance, **kwargs):
+    if sender is Institution:
+        _delete_file(instance.logo)

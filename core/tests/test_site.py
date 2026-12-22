@@ -277,3 +277,93 @@ class SeedTests(TestCase):
         self.assertContains(self.client.get("/"), "Royal University of Bhutan")
         call_command("seed_bhutan", "--remove", stdout=StringIO())
         self.assertFalse(Institution.objects.exists())
+
+
+class LogoTests(TestCase):
+    """College logos: uploaded on the admin college page, checked, shown in the round logo, served by our own address."""
+
+    def setUp(self):
+        import shutil
+        import tempfile
+        from django.contrib.auth.models import User
+        self.media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.media, True)
+        over = override_settings(MEDIA_ROOT=self.media, STORAGES=STATIC)
+        over.enable(); self.addCleanup(over.disable)
+        self.cst = Institution.objects.create(name="College of Science and Technology", short_name="CST", colour="#7A3FA0")
+        Program.objects.create(institution=self.cst, name="Bachelor of Civil Engineering", level="Bachelor",
+                               field="Engineering & IT")
+        self.client.force_login(User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1"))
+
+    def png(self, name="logo.png", fmt="PNG", size=(64, 64)):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        buf = __import__("io").BytesIO()
+        Image.new("RGB", size, (122, 30, 44)).save(buf, fmt)
+        return SimpleUploadedFile(name, buf.getvalue(), content_type="image/png")
+
+    def noisy_png(self):
+        import os
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        buf = __import__("io").BytesIO()
+        Image.frombytes("RGB", (1000, 1000), os.urandom(3_000_000)).save(buf, "PNG")
+        return SimpleUploadedFile("big.png", buf.getvalue(), content_type="image/png")
+
+    def post(self, **extra):
+        data = {"name": self.cst.name, "short_name": "CST", "website_url": "", "description": "", "parent": "",
+                "town": "", "district": "", "colour": "#7a3fa0", "show_on_website": "on", "sort_order": "100",
+                "slug": "cst", "_save": "Save", **extra}
+        return self.client.post(reverse("admin:core_institution_change", args=[self.cst.pk]), data)
+
+    def test_card_page(self):
+        r = self.client.get(reverse("admin:core_institution_change", args=[self.cst.pk]))
+        for text in ("Institution", "Where it is", "Upload logo", "Choose picture", "Programs", "+ Add program",
+                     "Bachelor of Civil Engineering", "Show on website", "Order in lists", "/colleges/"):
+            self.assertContains(r, text)
+        self.assertContains(r, 'enctype="multipart/form-data"')
+        self.assertNotContains(r, "related-widget-wrapper-link")  # no edit/add icons beside "Part of"
+        self.assertEqual(self.client.get(reverse("admin:core_institution_add")).status_code, 200)
+
+    def test_upload_show_replace_remove(self):
+        import os
+        r = self.post(logo=self.png())
+        self.assertEqual(r.status_code, 302, getattr(r, "context", None) and r.context["adminform"].form.errors)
+        self.cst.refresh_from_db()
+        self.assertTrue(self.cst.logo.name.startswith("logos/") and self.cst.logo.name.endswith(".png"))
+        self.assertNotIn("logo", os.path.basename(self.cst.logo.name))  # saved under a random name
+        self.assertEqual(self.cst.colour, "#7A3FA0")
+        # On the website: the picture in the round logo, through our own address.
+        page = self.client.get(self.cst.get_absolute_url())
+        self.assertContains(page, '<span class="has-logo"><img src="%s"' % self.cst.logo_url, html=False)
+        self.client.logout()
+        r = self.client.get(self.cst.logo_url)
+        self.assertEqual((r.status_code, r["X-Content-Type-Options"]), (200, "nosniff"))
+        # A hidden college's logo isn't shown to visitors.
+        Institution.objects.filter(pk=self.cst.pk).update(show_on_website=False)
+        self.assertEqual(self.client.get(self.cst.logo_url).status_code, 404)
+        Institution.objects.filter(pk=self.cst.pk).update(show_on_website=True)
+        self.client.force_login(__import__("django.contrib.auth.models", fromlist=["User"]).User.objects.get(username="boss"))
+        # Replacing removes the old file; removing clears it.
+        first = os.path.join(self.media, self.cst.logo.name)
+        self.assertEqual(self.post(logo=self.png("new.jpg", "JPEG")).status_code, 302)
+        self.cst.refresh_from_db()
+        self.assertTrue(self.cst.logo.name.endswith(".jpg"))
+        self.assertFalse(os.path.exists(first))
+        second = os.path.join(self.media, self.cst.logo.name)
+        self.post(**{"logo-clear": "on"})
+        self.cst.refresh_from_db()
+        self.assertFalse(self.cst.logo)
+        self.assertFalse(os.path.exists(second))
+        self.assertContains(self.client.get(self.cst.get_absolute_url()), "<span>CST</span>", html=False)
+
+    def test_bad_files_are_refused(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        for f, message in ((SimpleUploadedFile("logo.png", b"not a picture"), "damaged or not a picture"),
+                           (SimpleUploadedFile("logo.svg", b"<svg onload='x()'/>"), "PNG, JPG or WebP"),
+                           (self.png("logo.png", "JPEG"), "does not look like a real"),
+                           (self.noisy_png(), "larger than 2 MB"),
+                           (self.png("logo.webp", "PNG"), "does not look like a real")):
+            self.assertContains(self.post(logo=f), message, msg_prefix=f.name)
+        self.cst.refresh_from_db()
+        self.assertFalse(self.cst.logo)
