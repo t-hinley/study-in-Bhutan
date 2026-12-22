@@ -1,0 +1,23 @@
+/* Checkboxes on the website, admin and sign-in pages: a rounded box with a tick, the same design as SD Education
+   (decided; keep the two the same), in this site's maroon. :where() keeps this at zero specificity, so page rules
+   still win. Add class "sd-native" to keep the browser's own checkbox. */
+:where(input[type=checkbox]:not(.sd-native)) {
+  -webkit-appearance: none; appearance: none; flex: none; display: inline-grid; place-content: center; box-sizing: border-box;
+  width: 18px; height: 18px; margin: 0 6px 0 0; padding: 0; vertical-align: -4px; cursor: pointer;
+  border: 1.5px solid var(--sd-cb-line, #C9B4AA); border-radius: 5px; background: #fff;
+  transition: background-color .12s, border-color .12s, box-shadow .12s; }
+:where(input[type=checkbox]:not(.sd-native))::before {
+  content: ""; width: 12px; height: 12px; transform: scale(0); transition: transform .12s ease-out; background: #fff;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+:where(input[type=checkbox]:not(.sd-native)):hover { border-color: var(--sd-cb-on, #7a1e2c); }
+:where(input[type=checkbox]:not(.sd-native)):checked,
+:where(input[type=checkbox]:not(.sd-native)):indeterminate {
+  background: var(--sd-cb-on, #7a1e2c); border-color: var(--sd-cb-on, #7a1e2c); }
+:where(input[type=checkbox]:not(.sd-native)):checked::before { transform: scale(1); }
+:where(input[type=checkbox]:not(.sd-native)):indeterminate::before {
+  transform: scale(1); -webkit-mask: none; mask: none; width: 9px; height: 2px; border-radius: 1px; }
+:where(input[type=checkbox]:not(.sd-native)):focus-visible {
+  outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-cb-on, #7a1e2c) 30%, transparent); }
+:where(input[type=checkbox]:not(.sd-native)):disabled { opacity: .45; cursor: default; }
+:where(.has-error, .errors) :where(input[type=checkbox]:not(:checked)) { border-color: #D14343; }

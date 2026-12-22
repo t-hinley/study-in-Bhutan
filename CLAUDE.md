@@ -31,4 +31,6 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   same) opens our own list instead of the browser's on the website and admin; `static/core/dropdown.css` in this site's
   colours (maroon chosen option, light saffron under the pointer); the closed box has one chevron 14px in from the right
   (`site.css`). Phones keep their own picker; `data-native` on a select opts out.
+- Checkboxes use SD Education's design (decided): a rounded box with a maroon tick (`static/core/checkbox.css`, zero
+  specificity `:where()`; loaded by `base.html`, `admin/base_site.html` and `auth_base.html`; class `sd-native` opts out).
 - Plain, short wording; Australian English. Don't invent fees, deadlines or contact details: leave them empty.

@@ -44,7 +44,7 @@ a.authbtn{display:grid;place-items:center;text-decoration:none}
 .authbtn2{flex:1;height:40px;border:1.5px solid #C9D0E4;border-radius:8px;background:#fff;color:#7A1E2C;font:600 15px 'Source Sans 3',Arial,sans-serif;cursor:pointer}
 .authbtn2:hover{border-color:#7A1E2C}
 .authcheck{display:flex;gap:10px;align-items:center;font-weight:400;cursor:pointer}
-.authcheck input{width:18px;height:18px;margin:0;accent-color:#7A1E2C}
+.authcheck input{margin:0}
 a.authbtn{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;box-sizing:border-box}
 a.authbtn.is-disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
 @media print{.authback,.authlogo,.authcodebtns,.authcheck,a.authbtn,.authnote{display:none!important}.authpage{background:#fff!important}.authcard{box-shadow:none!important}}
