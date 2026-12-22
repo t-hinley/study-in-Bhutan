@@ -126,6 +126,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Home "How applying works" (`#how`, `.hsteps`/`.hstep`): kicker "Four simple steps", four step cards
   (`content.STEPS`; icon by position, "Step N" pill, the last icon filled maroon) joined by arrows on wide screens; no buttons
   or text under the steps (decided: "Choose a study area" and "Not sure yet? Ask us" removed). Stacks on phones.
+- Home "Living in Bhutan" (`#living`, `.lv-*`): kicker "Before you arrive", three info cards with icons (Where you
+  live, Student visa, Money) beside a "Rough monthly costs" card (maroon header, each `CostItem` with its amount as a
+  "US$ ..." pill, the guide note at the bottom). The Department of Immigration guideline link opens in a new tab
+  (`target="_blank" rel="noopener"`, an external-link icon and screen-reader text "(opens in a new tab)").
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
   offset underline; breadcrumbs muted, no underline, current page bold.
