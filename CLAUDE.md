@@ -63,6 +63,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   server adds the code and checks the number with that country's rule (`phones.clean_mobile`, rules copied from SD
   Education's `validators.py`, keep them the same). A number typed with + is taken as given (another country's mobile);
   "Other country" needs the + code. Saved as +61412345678.
+  Country of citizenship is a dropdown with the same country list (saved as the country's name, "Other" for Other country).
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).

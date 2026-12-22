@@ -11,7 +11,7 @@ from core.models import Enquiry, Institution, Program, parse_intakes
 STATIC = {"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
           "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}
 PERSON = {"full_name": "Ana Ruiz", "email": "ana@example.com", "residence": "ES", "phone": "+34 612 345 678",
-          "citizenship": "Spain"}
+          "citizenship": "ES"}
 
 
 @override_settings(STORAGES=STATIC, ENQUIRY_NOTIFICATION_EMAILS=["team@example.com"])
@@ -176,6 +176,17 @@ class SiteTests(TestCase):
         self.assertContains(r, "This field is required", status_code=400)
         r = self.client.post("/apply/", {**PERSON, "email": "d@example.com", "residence": "AU", "phone": "0312 345 678"})
         self.assertContains(r, "mobile number in Australia", status_code=400)
+
+    def test_citizenship_is_a_dropdown(self):
+        r = self.client.get("/apply/")
+        self.assertContains(r, '<select name="citizenship"')
+        self.assertContains(r, '<option value="IN">India</option>', html=False)
+        self.client.post("/apply/", PERSON)
+        self.assertEqual(Enquiry.objects.get().citizenship, "Spain")
+        self.client.post("/apply/", {**PERSON, "email": "b@example.com", "citizenship": "OTHER"})
+        self.assertEqual(Enquiry.objects.get(email="b@example.com").citizenship, "Other")
+        r = self.client.post("/apply/", {**PERSON, "email": "c@example.com", "citizenship": "Narnia"})
+        self.assertContains(r, "Select a valid choice", status_code=400)
 
     def test_general_enquiry(self):
         self.client.post("/apply/", {**PERSON, "message": "Which college is best for IT?"})
