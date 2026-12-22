@@ -30,8 +30,6 @@
     <a href="{% url 'core:programs' %}"{% if request.resolver_match.url_name == 'programs' or request.resolver_match.url_name == 'area' %} aria-current="page"{% endif %}>Study areas</a>
     <a href="{% url 'core:home' %}#intl">International students</a>
     <a href="{% url 'core:home' %}#how">How to apply</a>
-    <a href="{% url 'core:home' %}#living">Living here</a>
-    <a href="{% url 'core:home' %}#faq">FAQ</a>
   </div>
   <a class="btn sm" href="{% url 'core:apply' %}">Apply now</a>
 </div></nav>
