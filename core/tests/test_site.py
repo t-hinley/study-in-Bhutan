@@ -37,7 +37,11 @@ class SiteTests(TestCase):
         for url in ("/", "/programs/", self.civil.get_absolute_url(), self.uni.get_absolute_url(), "/apply/",
                     "/privacy/", "/sitemap.xml", "/robots.txt"):
             self.assertEqual(self.client.get(url).status_code, 200, url)
-        self.assertEqual(self.client.get(self.hidden.get_absolute_url()).status_code, 404)
+        self.assertEqual(self.civil.get_absolute_url(), "/programs/engineering-it/")  # its study area
+        self.assertEqual(self.client.get("/programs/business/").status_code, 404)  # only a hidden program there
+        sitemap = self.client.get("/sitemap.xml").content.decode()
+        self.assertIn("/programs/engineering-it/", sitemap)
+        self.assertNotIn(self.civil.slug, sitemap)
 
     def test_dropdowns_use_our_list(self):
         # Same dropdown design as SD Education: dropdown.js replaces the browser's list on the website.
@@ -49,92 +53,103 @@ class SiteTests(TestCase):
         self.assertEqual(self.civil.slug, "cst-bachelor-of-engineering-in-civil-engineering")
         self.assertEqual(self.uni.slug, "rub")
 
-    def test_search_filter_and_sort(self):
-        def names(**params):
-            return [p.name for p in self.client.get("/programs/", params).context["programs"]]
-        self.assertEqual(names(), [self.ba.name, self.civil.name])
-        self.assertEqual(names(q="civil engineering"), [self.civil.name])
-        self.assertEqual(names(q="Thimphu"), [self.ba.name])
-        self.assertEqual(names(q="RUB"), [self.civil.name])  # by the university's short name
-        self.assertEqual(names(field="Engineering & IT"), [self.civil.name])
-        self.assertEqual(names(college="rub"), [self.civil.name])  # a university includes its colleges
-        self.assertEqual(names(sort="fee"), [self.ba.name, self.civil.name])
-        self.assertEqual(names(sort="deadline"), [self.ba.name, self.civil.name])
-        self.assertEqual(names(level="Master"), [])
-        self.assertNotIn(self.hidden.name, names())
-
-    def test_home_shows_field_tiles_not_programs(self):
+    # ---- Study areas instead of program lists (decided: no program names on the website) ----
+    def test_home_shows_study_area_tiles_not_programs(self):
         r = self.client.get("/")
-        self.assertContains(r, 'class="ftile fc0"')  # Engineering & IT, the first field
-        self.assertContains(r, "/programs/?field=Engineering%20%26%20IT")
-        self.assertContains(r, "/programs/?field=Humanities%20%26%20culture")
-        self.assertNotContains(r, "/programs/?field=Health")  # no programs in that field
+        self.assertContains(r, 'class="ftile fc0"')  # Engineering & IT, the first area
+        self.assertContains(r, 'href="/programs/engineering-it/"')
+        self.assertContains(r, 'href="/programs/humanities-culture/"')
+        self.assertNotContains(r, "/programs/health/")  # no programs in that area
+        self.assertNotContains(r, "/programs/business/")  # only a hidden program there
         self.assertContains(r, "Not sure yet?")
-        self.assertNotContains(r, self.civil.name)  # programs are no longer listed on the home page
+        self.assertContains(r, '<select name="field"')  # hero: choose an area, not a text search
+        self.assertNotContains(r, 'name="q"')
+        self.assertNotContains(r, self.civil.name)
+        self.assertNotContains(r, self.ba.name)
 
-    def test_programs_page_layout(self):
+    def test_study_areas_page(self):
         r = self.client.get("/programs/")
-        self.assertContains(r, 'class="fcard"')  # filter card in the header band
-        self.assertContains(r, "All <b>2</b> programs")
-        self.assertNotContains(r, "Clear filters")
-        self.assertContains(r, "Not sure which program suits you?")
-        self.assertContains(r, "Details of " + self.ba.name)
-        r = self.client.get("/programs/", {"level": "Master"})
-        self.assertContains(r, "<b>0</b> of 2 programs match")
-        self.assertContains(r, "Clear filters")
+        self.assertContains(r, "What would you like to study?")
+        self.assertContains(r, 'href="/programs/engineering-it/"')
+        self.assertNotContains(r, self.civil.name)
+        self.assertContains(r, "Study areas</a>")  # top menu
 
-    def test_university_page_lists_colleges(self):
-        r = self.client.get(self.uni.get_absolute_url())
-        self.assertContains(r, "College of Science and Technology")
-        self.assertContains(r, "1 program")
-        # SD Education-style layout: header panel with facts and buttons, college cards with level chips.
-        self.assertContains(r, 'class="ihero"')
-        self.assertContains(r, "<b>1</b> college")
-        self.assertContains(r, "<span>Bachelor&#x27;s</span>", html=False)
-        self.assertContains(r, "View college")
-        self.assertContains(r, "See all programs")
-        self.assertContains(r, "Interested in RUB?")
+    def test_search_and_old_links_go_to_the_area(self):
+        self.assertRedirects(self.client.get("/programs/", {"field": "Engineering & IT"}), "/programs/engineering-it/",
+                             status_code=301, fetch_redirect_response=False)
+        self.assertRedirects(self.client.get("/programs/", {"field": "Engineering & IT", "level": "Bachelor"}),
+                             "/programs/engineering-it/?level=Bachelor", fetch_redirect_response=False)
+        # An old program address moves permanently to its study area.
+        self.assertRedirects(self.client.get("/programs/" + self.civil.slug + "/"), "/programs/engineering-it/",
+                             status_code=301, fetch_redirect_response=False)
+        self.assertEqual(self.client.get("/programs/no-such-thing/").status_code, 404)
 
-    def test_college_page_lists_its_programs(self):
-        r = self.client.get(self.cst.get_absolute_url())
-        self.assertContains(r, "Part of")
-        self.assertContains(r, self.civil.name)
-        self.assertContains(r, 'href="#programs"')  # "View programs" jumps down; programs are on this page
-        self.assertNotContains(r, '<div class="inst">')  # cards don't repeat the college's own name
+    def test_area_page(self):
+        r = self.client.get("/programs/engineering-it/")
+        self.assertContains(r, "<h1 class=\"pageh\">Engineering &amp; IT</h1>", html=False)
+        self.assertContains(r, "College of Science and Technology")  # where you can study it
+        self.assertContains(r, "Intake: Jul 2099")
+        self.assertContains(r, "at Bachelor&#x27;s level")
+        self.assertNotContains(r, self.civil.name)  # no program names
+        self.assertNotContains(r, 'name="field"')  # the area is fixed on this form
+        self.assertContains(r, "Humanities &amp; culture")  # other study areas
+        r = self.client.get("/programs/engineering-it/", {"level": "Bachelor"})
+        self.assertContains(r, '<option value="Bachelor" selected>')
 
-    def test_apply_saves_and_emails(self):
-        r = self.client.post(self.civil.get_absolute_url(), {**PERSON, "intake": "Jul 2099"})
+    def test_area_enquiry_saves_area_and_level(self):
+        r = self.client.post("/programs/engineering-it/", {**PERSON, "level": "Bachelor"})
         self.assertRedirects(r, reverse("core:thanks"), fetch_redirect_response=False)
         e = Enquiry.objects.get()
-        self.assertEqual(e.program, self.civil)
-        self.assertEqual(e.program_name, "Bachelor of Engineering in Civil Engineering, College of Science and Technology")
-        self.assertEqual(e.phone, "+34612345678")
-        self.assertEqual(e.intake, "Jul 2099")
+        self.assertEqual((e.field, e.level, e.phone), ("Engineering & IT", "Bachelor", "+34612345678"))
+        self.assertIsNone(e.program)
         self.assertEqual([m.to for m in mail.outbox], [["team@example.com"], ["ana@example.com"]])
-        self.assertIn("Jul 2099", mail.outbox[0].body)
-        self.assertContains(self.client.get(reverse("core:thanks")), "Thank you, we have your enquiry")
-        # The thank-you page is shown once.
-        self.assertRedirects(self.client.get(reverse("core:thanks")), reverse("core:home"))
+        self.assertIn("Engineering & IT (Bachelor's)", mail.outbox[0].subject)
+        self.assertIn("Study area: Engineering & IT", mail.outbox[0].body)
+        self.assertIn("about Engineering & IT (Bachelor's)", mail.outbox[1].body)
+        r = self.client.get(reverse("core:thanks"))
+        self.assertContains(r, "You asked about <b>Engineering &amp; IT (Bachelor&#x27;s)</b>", html=False)
+        self.assertRedirects(self.client.get(reverse("core:thanks")), reverse("core:home"))  # shown once
 
-    def test_apply_needs_intake_and_good_phone(self):
-        r = self.client.post(self.civil.get_absolute_url(), {**PERSON, "phone": "0412 345 678"})
+    def test_area_enquiry_checks_phone_and_level(self):
+        r = self.client.post("/programs/engineering-it/", {**PERSON, "phone": "0412 345 678", "level": "Master"})
         self.assertEqual(r.status_code, 400)
-        self.assertContains(r, "Choose an intake, or Not sure yet.", status_code=400)
         self.assertContains(r, "Start with + and your country code", status_code=400)
+        self.assertContains(r, "Select a valid choice", status_code=400)  # no Master's in this area
         self.assertFalse(Enquiry.objects.exists())
-        self.client.post(self.civil.get_absolute_url(), {**PERSON, "intake": "Not sure yet"})
-        self.assertEqual(Enquiry.objects.get().intake, "Not sure yet")
+        self.assertRedirects(self.client.post("/programs/engineering-it/", PERSON), reverse("core:thanks"),
+                             fetch_redirect_response=False)
+        self.assertEqual(Enquiry.objects.get().level, "")  # Not sure yet
 
-    def test_program_without_intakes_has_no_intake_question(self):
-        r = self.client.get(self.ba.get_absolute_url())
-        self.assertNotContains(r, "Which intake?")
-        self.assertRedirects(self.client.post(self.ba.get_absolute_url(), PERSON), reverse("core:thanks"))
+    def test_university_page_shows_study_areas(self):
+        r = self.client.get(self.uni.get_absolute_url())
+        self.assertContains(r, "College of Science and Technology")
+        self.assertContains(r, 'class="ihero"')
+        self.assertContains(r, "<b>1</b> college")
+        self.assertContains(r, "View college")
+        self.assertContains(r, "What you can study at RUB")
+        self.assertContains(r, 'href="/programs/engineering-it/"')
+        self.assertContains(r, 'class="smx-yes"')
+        self.assertNotContains(r, self.civil.name)
+        self.assertContains(r, "Interested in RUB?")
+
+    def test_college_page_shows_study_areas(self):
+        r = self.client.get(self.rtc.get_absolute_url())
+        self.assertContains(r, "What you can study here")
+        self.assertContains(r, 'href="#study"')
+        self.assertContains(r, "Humanities &amp; culture")
+        self.assertNotContains(r, self.ba.name)
+        self.assertNotContains(r, "Business")  # its only Business program is hidden
 
     def test_general_enquiry(self):
         self.client.post("/apply/", {**PERSON, "message": "Which college is best for IT?"})
         e = Enquiry.objects.get()
         self.assertIsNone(e.program)
         self.assertIn("General enquiry", mail.outbox[0].subject)
+        # Study area and level are optional choices on the general form, and can be filled in from the address.
+        self.assertContains(self.client.get("/apply/", {"field": "Engineering & IT"}),
+                            '<option value="Engineering &amp; IT" selected>')
+        self.client.post("/apply/", {**PERSON, "email": "b@example.com", "field": "Humanities & culture"})
+        self.assertEqual(Enquiry.objects.get(email="b@example.com").subject, "Humanities & culture")
 
     def test_honeypot_saves_nothing(self):
         r = self.client.post("/apply/", {**PERSON, "website": "spam"})
@@ -151,10 +166,6 @@ class SiteTests(TestCase):
         r = self.client.post("/apply/", PERSON)
         self.assertEqual(r.status_code, 429)
         self.assertEqual(Enquiry.objects.count(), 2)
-
-    def test_past_deadline_is_marked(self):
-        Program.objects.filter(pk=self.ba.pk).update(apply_by=date.today() - timedelta(days=1))
-        self.assertContains(self.client.get(self.ba.get_absolute_url()), "deadline has passed")
 
     def test_dashboard_and_enquiry_admin(self):
         from django.contrib.auth.models import User

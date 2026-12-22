@@ -13,9 +13,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - `config/settings.py` (reads `.env`), `config/urls.py`.
 - `core/models.py`: `Institution` (`parent` = "Part of", one level), `Program` (`objects.live()`, `intake_list` from
   `parse_intakes`: months repeat yearly), `Enquiry`, `Faq`, `CostItem`, `AuthenticatorDevice`, `BackupCode`.
-- `core/views.py`: home, programs (`search_programs`: q / level / field / college / sort), program (apply form),
-  institution, apply (general enquiry), thanks, privacy. `core/forms.py` `EnquiryForm` (honeypot `website`,
-  phone with country code, intake required when the program lists any). `core/notifications.py` team + student emails.
+- `core/views.py`: home, programs (study areas), area (one study area + enquiry form), institution, apply
+  (general enquiry), thanks, privacy. `core/forms.py` `EnquiryForm` (honeypot `website`,
+  phone with country code; `area` fixed on an area page, else optional study area and level). `core/notifications.py` team + student emails.
 - Admin: `core/admin_site.py` (sidebar, dashboard, profile, two-step pages), `core/admin.py`, `core/two_step.py`,
   `totp.py`, `backup_codes.py`, `auth_backends.py` (username or email), `security.py` (login pause, form limit).
 - Templates in `templates/` (`base.html`, `core/*`, `admin/*`); CSS `static/css/site.css` (prototype colours),
@@ -33,22 +33,27 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   (`site.css`). Phones keep their own picker; `data-native` on a select opts out.
 - Checkboxes use SD Education's design (decided): a rounded box with a maroon tick (`static/core/checkbox.css`, zero
   specificity `:where()`; loaded by `base.html`, `admin/base_site.html` and `auth_base.html`; class `sd-native` opts out).
-- University and college pages (`core/institution.html`, `.ihero*`, `.icard`, `.icta` in `site.css`) follow SD
-  Education's institution pages (decided): breadcrumbs, a header panel (badge panel in the institution's colour, "Part
-  of" for a college, place with a pin, fact chips: colleges, programs, levels; "See all programs" (a university) or "View
-  programs" (a college, jumps to its list) plus "<label> website" (new tab)); college cards 4 a row with level chips and
-  a "View college" footer; program cards there leave out the college line (`here`); then a maroon "Interested in
-  <label>?" band with "Ask about studying here" (the general enquiry form).
-- Programs page (`core/programs.html`, `.phero`, `.fcard`, `.rbar` in `site.css`), same style (decided): breadcrumbs,
-  heading and a line with the program and college counts, a white filter card (search with icon, Level, College, Sort
-  by, Search; Field of study chips under a line; two boxes a row on phones, chips scroll sideways), a results bar
-  ("All N programs" / "N of M programs match" + Clear filters), then the maroon "Not sure which program suits you?" band.
-  Program cards (`_program_card.html`, everywhere): a top edge in the college's colour, lift on hover, intake or
-  deadline with a calendar icon, Details link + Apply button.
-- Home "Find your program" (decided): no program list. A tile per field of study with programs (`views._field_tiles`,
-  `models.FIELDS` order; line icons in `content.FIELD_ICONS`, colours `.fc0`-`.fc7`): icon, name, programs and colleges
-  count, level chips, "View programs" (opens `/programs/?field=...`); then a maroon "Not sure yet?" tile (Ask a counsellor);
-  then a "Where you can study" strip linking each university. 4 a row, 2 on tablets, one compact row each on phones.
+- No program names on the website (decided): the site shows study areas (`models.FIELDS`) and levels only, and
+  students enquire. Staff still keep programs in the admin; they feed the counts, levels, colleges and intakes.
+  `Program.get_absolute_url` is its area page; old program addresses `/programs/<program slug>/` 301 there;
+  `/programs/?field=` (old links, home search) goes to the area page (with `?level=` it preselects the level).
+  The sitemap lists study areas, not programs. Top menu and footer say "Study areas".
+- Study area tiles (`_field_tiles.html`, `views._field_tiles`; icons `content.FIELD_ICONS`, colours `.fc0`-`.fc7`):
+  icon, name, programs and colleges count, level chips, Explore; only areas with live programs; then a maroon
+  "Not sure yet?" tile (Ask a counsellor), and `_where.html` "Where you can study" (universities). Used on the home
+  page ("Choose a study area") and `/programs/` ("What would you like to study?"). 4 a row, 2 on tablets, one compact
+  row each on phones. Home hero: "What would you like to study?" + level + Explore (no text search).
+- Study area page `/programs/<area slug>/` (`views.area`, `core/area.html`, `models.field_slug`/`field_from_slug`):
+  header panel (area icon in its colour, "Study <area> at N colleges in Bhutan, at <levels> level", fact chips with
+  intakes), "Where you can study it" college cards (levels in this area), "Enquire about <area>" (form with the area
+  fixed, level choices = levels offered there, "Not sure yet" allowed), then "Other study areas".
+- University and college pages (`core/institution.html`, `.ihero*`, `.icard`, `.smx*`, `.icta`): header panel (badge
+  panel in the institution's colour, "Part of" for a college, place, fact chips, "What you can study" + "<label>
+  website" (new tab)), college cards with level chips, "What you can study at <label>/here": study areas x levels with
+  ticks (each area links to its page; cards on phones), then a maroon "Interested in <label>?" band.
+- Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
+  the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
+  older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
   offset underline; breadcrumbs muted, no underline, current page bold.

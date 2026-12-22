@@ -19,6 +19,15 @@ FIELDS = [(f, f) for f in (
     "Environment & agriculture", "Humanities & culture")]
 
 
+def field_slug(field):
+    """Web address of a study area (a FIELDS value), e.g. "Engineering & IT" -> "engineering-it"."""
+    return slugify(field)
+
+
+def field_from_slug(slug):
+    return next((f for f, _ in FIELDS if field_slug(f) == slug), None)
+
+
 def unique_slug(instance, text, field="slug"):
     """A web address part from the name, made unique with -2, -3 ... when needed."""
     base = slugify(text)[:70] or "item"
@@ -161,7 +170,8 @@ class Program(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
-        return reverse("core:program", args=[self.slug])
+        # Programs have no page of their own (decided): the site shows study areas only.
+        return reverse("core:area", args=[field_slug(self.field)])
 
     @property
     def intake_list(self):
@@ -188,6 +198,8 @@ class Enquiry(models.Model):
     email = models.EmailField()
     phone = models.CharField(max_length=30)
     citizenship = models.CharField(max_length=80, verbose_name="Country of citizenship")
+    field = models.CharField(max_length=40, choices=FIELDS, blank=True, verbose_name="Study area")
+    level = models.CharField(max_length=10, choices=LEVELS, blank=True, verbose_name="Study level")
     intake = models.CharField(max_length=40, blank=True, verbose_name="Preferred intake")
     education = models.CharField(max_length=160, blank=True, verbose_name="Highest qualification")
     english = models.CharField(max_length=80, blank=True, verbose_name="English test or score")
@@ -204,7 +216,16 @@ class Enquiry(models.Model):
         verbose_name_plural = "enquiries"
 
     def __str__(self):
-        return f"{self.full_name} – {self.program_name or 'General enquiry'}"
+        return f"{self.full_name} – {self.subject}"
+
+    @property
+    def subject(self):
+        """What they asked about: the study area and level (older enquiries: the program)."""
+        if self.field:
+            return self.field + (f" ({self.get_level_display()})" if self.level else "")
+        if self.level:
+            return self.get_level_display()
+        return self.program_name or "General enquiry"
 
 
 # ---- Page content -----------------------------------------------------------------------------------------------

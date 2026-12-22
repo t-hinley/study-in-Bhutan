@@ -22,24 +22,31 @@ class AssignedFilter(admin.SimpleListFilter):
 
 @admin.register(Enquiry)
 class EnquiryAdmin(admin.ModelAdmin):
-    list_display = ("full_name", "program_cell", "citizenship", "intake", "status", "assigned_to", "created_at")
-    list_filter = ("status", AssignedFilter, "created_at")
+    list_display = ("full_name", "subject_cell", "citizenship", "status", "assigned_to", "created_at")
+    list_filter = ("status", AssignedFilter, "field", "level", "created_at")
     list_editable = ("status",)
     search_fields = ("full_name", "email", "phone", "program_name", "citizenship")
     date_hierarchy = "created_at"
     list_per_page = 50
-    readonly_fields = ("program", "program_name", "full_name", "email", "phone", "citizenship", "intake",
+    readonly_fields = ("field", "level", "program", "program_name", "full_name", "email", "phone", "citizenship", "intake",
                        "education", "english", "message", "created_at", "updated_at")
     fieldsets = (
         ("Progress", {"fields": ("status", "assigned_to", "staff_notes")}),
-        ("Program", {"fields": ("program", "program_name", "intake")}),
+        ("What they want to study", {"fields": ("field", "level")}),
+        ("From the old program pages", {"fields": ("program", "program_name", "intake"), "classes": ("collapse",)}),
         ("Student", {"fields": ("full_name", "email", "phone", "citizenship", "education", "english", "message")}),
         ("Dates", {"fields": ("created_at", "updated_at")}),
     )
 
-    @admin.display(description="Program", ordering="program_name")
-    def program_cell(self, obj):
-        return obj.program_name or "General enquiry"
+    @admin.display(description="Wants to study", ordering="field")
+    def subject_cell(self, obj):
+        return obj.subject
+
+    def get_fieldsets(self, request, obj=None):
+        sets = super().get_fieldsets(request, obj)
+        if obj and not (obj.program_id or obj.program_name or obj.intake):
+            sets = [s for s in sets if s[0] != "From the old program pages"]  # only older enquiries have these
+        return sets
 
     def has_add_permission(self, request):
         return False  # enquiries come from the website form

@@ -1,8 +1,8 @@
 # Study in Bhutan
 
-Website for international students who want to study at a college in Bhutan: why Bhutan, a searchable list of
-programs (Royal University of Bhutan's colleges to start with), program pages with an apply form, living costs,
-visa notes and FAQs. Enquiries are saved in the admin and emailed to the team. Separate from the SD Education site
+Website for international students who want to study at a college in Bhutan: why Bhutan, study areas (Royal
+University of Bhutan's colleges to start with; programs are kept in the admin but not listed), a page per study area
+with an enquiry form, living costs, visa notes and FAQs. Enquiries are saved in the admin and emailed to the team. Separate from the SD Education site
 (own database, own admin).
 
 ## Run it locally

@@ -1,7 +1,7 @@
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
-from .models import Institution, Program
+from .models import FIELDS, Institution, Program, field_slug
 
 
 class StaticViewSitemap(Sitemap):
@@ -17,15 +17,17 @@ class StaticViewSitemap(Sitemap):
         return reverse(item)
 
 
-class ProgramSitemap(Sitemap):
+class AreaSitemap(Sitemap):
+    """Study area pages (programs have no pages of their own)."""
     changefreq = "weekly"
     priority = 0.7
 
     def items(self):
-        return Program.objects.live().order_by("pk")
+        used = set(Program.objects.live().values_list("field", flat=True))
+        return [f for f, _ in FIELDS if f in used]
 
-    def lastmod(self, obj):
-        return obj.updated_at
+    def location(self, item):
+        return reverse("core:area", args=[field_slug(item)])
 
 
 class InstitutionSitemap(Sitemap):
@@ -36,4 +38,4 @@ class InstitutionSitemap(Sitemap):
         return Institution.objects.filter(show_on_website=True).order_by("pk")
 
 
-SITEMAPS = {"pages": StaticViewSitemap, "programs": ProgramSitemap, "colleges": InstitutionSitemap}
+SITEMAPS = {"pages": StaticViewSitemap, "areas": AreaSitemap, "colleges": InstitutionSitemap}
