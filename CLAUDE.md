@@ -141,8 +141,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
   maroon left edge. All start closed (decided); opening one closes the others (`<details name="faq">`); it slides open where the
   browser supports it. No buttons or links in this section (decided). One column under 900px.
-- Home "International students" (`#intl`, `.intl-*`, between How applying works and Living in Bhutan; footer link
-  "International students"): a short summary of RUB's international students page (read December 2026, FY 2026-27:
+- Home "International students" (`#intl`, `.intl-*`, right after the study areas and before How applying works, on
+  white (How applying works on cream, so the colours alternate); "International students" in the top menu between Study
+  areas and How to apply, and in the footer, the same order as the page, decided): a short summary of RUB's international students page (read December 2026, FY 2026-27:
   ways to study, entry requirements (IELTS 5.5), how to apply (March to May, US$100 fee, documents, insurance),
   tuition fees as rules only (SAARC 1.5 times, others three times the government scholarship rate; no amounts, decided:
   amounts change yearly)), then a maroon link card to that page (`_intl_link.html`, the university's round logo, new
