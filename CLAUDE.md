@@ -72,6 +72,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   + "Explore programs on the <label> website" (new tab); a college (no colleges of its own): only that website button, filled (decided: no
   "What you can study" button on college pages)), college cards with level chips, "What you can study at <label>/here" (no line under the heading,
   decided): study areas x levels with ticks (each area links to its page; cards on phones), then a maroon "Interested in <label>?" band.
+  College cards (`.icard`, also on study area pages): the whole card is the link; on hover every card lifts 6px with a
+  shadow, its border takes its colour, the round logo grows a little and the arrow fills maroon. Keyboard focus does the
+  same (`:has(:focus-visible)`, not `:focus-within`: a clicked card used to stay raised, so only it seemed to move).
 - Enquiry form: Country of residence (`Enquiry.residence`, migration 0003; a dropdown from `core/phones.py`, India,
   Bangladesh, Nepal, Australia first, then A to Z, then "Other country") comes before Mobile number. Choosing a country
   shows its code in front of the mobile box (`.telbox`/`.telcc`, `site.js`, `data-dial`/`data-example` on each option)
