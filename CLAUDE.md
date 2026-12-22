@@ -8,6 +8,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Tests: `DJANGO_DEBUG=True python manage.py test` (SQLite, a few seconds). Run them before finishing a change.
 - Sample data: `python manage.py seed_bhutan` (`--remove`): RUB, its nine colleges and their programs (copied from
   SD Education's `add_rub`; fees and deadlines empty, `details_confirmed` off), FAQs, living costs.
+  CLCS's website is now https://www.tchs.edu.bt/academics (migration 0005 moved colleges still on the old address).
 
 ## Layout
 - `config/settings.py` (reads `.env`), `config/urls.py`.

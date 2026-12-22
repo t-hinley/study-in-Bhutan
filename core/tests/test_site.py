@@ -509,3 +509,17 @@ class InternationalStudentsTests(TestCase):
     def test_hidden_university_hides_the_section(self):
         Institution.objects.filter(pk=self.rub.pk).update(show_on_website=False)
         self.assertNotContains(self.client.get("/"), 'id="intl"')
+
+
+class ClcsWebsiteMigrationTests(TestCase):
+    def test_old_address_moves_and_others_stay(self):
+        from importlib import import_module
+        from django.apps import apps
+        mig = import_module("core.migrations.0005_clcs_website")
+        old = Institution.objects.create(name="College of Language and Culture Studies", short_name="CLCS", slug="clcs",
+                                         website_url="https://www.clcs.edu.bt")
+        other = Institution.objects.create(name="Other", short_name="OC", slug="oc", website_url="https://example.bt")
+        mig.forwards(apps, None)
+        old.refresh_from_db(); other.refresh_from_db()
+        self.assertEqual(old.website_url, "https://www.tchs.edu.bt/academics")
+        self.assertEqual(other.website_url, "https://example.bt")

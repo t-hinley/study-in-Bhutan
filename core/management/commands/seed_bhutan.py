@@ -100,7 +100,7 @@ SHORT = {
     "Samtse College of Education": ("SCE", "https://www.sce.edu.bt"),
     "Sherubtse College": ("Sherubtse", "https://www.sherubtse.edu.bt"),
     "Gyalpozhing College of Information Technology": ("GCIT", "https://www.gcit.edu.bt"),
-    "College of Language and Culture Studies": ("CLCS", "https://www.clcs.edu.bt"),
+    "College of Language and Culture Studies": ("CLCS", "https://www.tchs.edu.bt/academics"),
 }
 
 FAQS = [
