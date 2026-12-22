@@ -135,6 +135,13 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
   maroon left edge. The first is open; opening one closes the others (`<details name="faq">`); it slides open where the
   browser supports it. No buttons or links in this section (decided). One column under 900px.
+- Home closing call to action (`.cta2*`): a maroon card on white with faint mountains along the bottom, "Ready to
+  start your application?", a line, three ticked points (Free of charge, Documents checked, We apply with you) and one
+  saffron "Explore study areas" button (full width on phones).
+- Footer (`base.html`, `.foot2*`, every public page): dark band with a saffron top edge; "Study in Bhutan" as text (no logo, decided) and a short line;
+  "Explore" (Study areas, How to apply, Living here, Questions) and "Contact" (email, phone and address only when set
+  in `contact`, then Send us a question) with saffron headings and icons; links without underline until hovered; a
+  bottom bar with the copyright, "Not an official government or university service.", Privacy and Back to top.
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
   offset underline; breadcrumbs muted, no underline, current page bold.
