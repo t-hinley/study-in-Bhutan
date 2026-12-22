@@ -414,3 +414,7 @@ details p{margin:8px 0 0}
 @media(max-width:600px){.intl-card{padding:18px}.intl-link{padding:16px;gap:14px}.intl-link .intl-logo{width:48px;height:48px}.intl-link-t b{font-size:17px}}
 .intl-logo{display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--ic);font-size:15px;font-weight:800;overflow:hidden;box-shadow:0 0 0 4px rgba(255,255,255,.18)}
 .intl-logo img{width:100%;height:100%;object-fit:contain}
+/* Closing call to action as a full-width strip, not a card (decided): the band carries the colour and the mountains. */
+.cta2{position:relative;overflow:hidden;color:#fff;background:radial-gradient(circle at 88% 0,rgba(242,168,29,.26),transparent 40%),linear-gradient(120deg,#8a2433,#4a1019 70%,#5a1a12)}
+.cta2-card{position:static;overflow:visible;padding:0 0 clamp(18px,2.5vw,30px);border-radius:0;background:none;box-shadow:none}
+.cta2-mtn{height:80px}
