@@ -20,6 +20,24 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     sel.addEventListener("change", show); show();
   });
+  // Enquiry form: the email box is checked with the same pattern as the server when you leave it (and on submit).
+  document.querySelectorAll("input[data-email]").forEach(function (box) {
+    var rx = new RegExp(box.getAttribute("data-email")), msg = box.getAttribute("data-email-error"), wrap = box.parentNode;
+    function err() { return wrap.querySelector(".err"); }
+    function check() {
+      var v = box.value.trim(), bad = v !== "" && (v.length > 254 || !rx.test(v)), e = err();
+      if (bad && !e) { e = document.createElement("div"); e.className = "err"; e.id = box.id + "-err"; wrap.appendChild(e); }
+      if (e) { e.textContent = bad ? msg : ""; e.hidden = !bad; }
+      box.setAttribute("aria-invalid", bad ? "true" : "false");
+      if (bad) box.setAttribute("aria-describedby", box.id + "-err"); else box.removeAttribute("aria-describedby");
+      return !bad;
+    }
+    box.addEventListener("blur", check);
+    box.addEventListener("input", function () { if (box.getAttribute("aria-invalid") === "true") check(); });
+    box.form.addEventListener("submit", function (e) {
+      if (!check()) { e.preventDefault(); e.stopImmediatePropagation(); box.focus(); }
+    });
+  });
   // Apply form: stop double submits.
   document.querySelectorAll("form.form").forEach(function (form) {
     form.addEventListener("submit", function () {

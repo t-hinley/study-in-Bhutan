@@ -8,6 +8,15 @@ from .models import Enquiry
 
 
 
+# Practical email check, the same as SD Education's (core/validators.py): a normal local part, a domain with at least
+# one dot, a letters-only ending. The browser runs the same pattern (data-email on the box, site.js).
+EMAIL_RE = re.compile(
+    r"^(?!.*\.\.)[A-Za-z0-9](?:[A-Za-z0-9._%+-]{0,62}[A-Za-z0-9])?"
+    r"@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$"
+)
+EMAIL_ERROR = "Enter a valid email address, for example name@gmail.com."
+
+
 class ResidenceSelect(forms.Select):
     """Each country carries its code and an example number, so the mobile box can show them (site.js)."""
 
@@ -36,7 +45,8 @@ class EnquiryForm(forms.ModelForm):
                   "message": "Anything else? (optional)"}
         widgets = {
             "full_name": forms.TextInput(attrs={"autocomplete": "name"}),
-            "email": forms.EmailInput(attrs={"autocomplete": "email"}),
+            "email": forms.EmailInput(attrs={"autocomplete": "email", "data-email": EMAIL_RE.pattern,
+                                             "data-email-error": EMAIL_ERROR, "maxlength": 254}),
             "phone": forms.TextInput(attrs={"autocomplete": "tel-national", "inputmode": "tel", "data-phone": ""}),
             "education": forms.TextInput(attrs={"placeholder": "For example Class XII, 2025"}),
             "english": forms.TextInput(attrs={"placeholder": "IELTS 6.5, or taught in English"}),
@@ -77,6 +87,12 @@ class EnquiryForm(forms.ModelForm):
         elif "phone" in data:
             data.pop("phone")  # choose the country first; its own error is shown
         return data
+
+    def clean_email(self):
+        value = (self.cleaned_data.get("email") or "").strip().lower()
+        if len(value) > 254 or not EMAIL_RE.match(value):
+            raise ValidationError(EMAIL_ERROR)
+        return value
 
     def clean_citizenship(self):
         """Saved as the country's name ("Other" for Other country)."""

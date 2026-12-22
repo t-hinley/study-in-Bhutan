@@ -188,6 +188,16 @@ class SiteTests(TestCase):
         r = self.client.post("/apply/", {**PERSON, "email": "c@example.com", "citizenship": "Narnia"})
         self.assertContains(r, "Select a valid choice", status_code=400)
 
+    def test_email_is_checked(self):
+        for bad in ("ana@example", "ana@@example.com", "ana..ruiz@example.com", "ana@example.c0m", ".ana@example.com",
+                    "ana @example.com"):
+            r = self.client.post("/apply/", {**PERSON, "email": bad})
+            self.assertContains(r, "Enter a valid email address", status_code=400, msg_prefix=bad)
+        self.assertFalse(Enquiry.objects.exists())
+        self.client.post("/apply/", {**PERSON, "email": " Ana.Ruiz+uni@Mail.Example.com "})
+        self.assertEqual(Enquiry.objects.get().email, "ana.ruiz+uni@mail.example.com")
+        self.assertContains(self.client.get("/apply/"), 'data-email="')  # the browser checks the same pattern
+
     def test_general_enquiry(self):
         self.client.post("/apply/", {**PERSON, "message": "Which college is best for IT?"})
         e = Enquiry.objects.get()
