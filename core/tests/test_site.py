@@ -475,3 +475,16 @@ class CollegeListTests(TestCase):
         self.assertEqual(self.client.get(self.url + "?part_of=none").context["cl"].result_count, 1)
         self.assertRedirects(self.client.get(self.url + "?per=20"), self.url)
         self.assertEqual(self.client.session["sd_per_page:core.institution"], 20)
+
+    def test_every_list_has_the_bar(self):
+        for name in ("core_enquiry", "core_program", "core_institution", "core_faq", "core_costitem",
+                     "core_authenticatordevice", "auth_user"):
+            r = self.client.get(reverse(f"admin:{name}_changelist"))
+            self.assertContains(r, 'class="fb-bar"', msg_prefix=name)
+            self.assertNotContains(r, 'id="changelist-filter"', msg_prefix=name)
+        # The dashboard's links still pick the right tab.
+        base = reverse("admin:core_enquiry_changelist")
+        self.assertContains(self.client.get(base + "?status__exact=new"), 'class="fb-tab is-on fb-tab--warn"')
+        self.assertContains(self.client.get(base + "?assigned=me"), "Assigned to me <b>")
+        r = self.client.get(reverse("admin:core_program_changelist") + "?details_confirmed__exact=0")
+        self.assertEqual(r.status_code, 200)
