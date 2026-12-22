@@ -52,7 +52,7 @@ No program names (decided). views.area; old program addresses redirect here.{% e
   <div class="applybox">{% include "core/_apply_form.html" %}</div>
 </div></section>
 
-{% if others %}<section class="band"><div class="wrap">
+{% if others %}<section class="band aothers-band"><div class="wrap">
   <h2>Other study areas</h2>
   <ul class="aothers">{% for t in others %}<li><a class="aother {{ t.colour }}" href="{% url 'core:area' t.slug %}"><span class="ftile-ico" aria-hidden="true"><svg viewBox="0 0 24 24">{{ t.icon|safe }}</svg></span><span><b>{{ t.name }}</b><small>{{ t.colleges }} college{{ t.colleges|pluralize }}</small></span></a></li>{% endfor %}</ul>
 </div></section>{% endif %}

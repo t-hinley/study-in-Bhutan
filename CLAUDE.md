@@ -58,7 +58,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Study area page `/programs/<area slug>/` (`views.area`, `core/area.html`, `models.field_slug`/`field_from_slug`):
   header panel (area icon in its colour, "Study <area> at N colleges in Bhutan, at <levels> level", fact chips with
   intakes), "Where you can study it" college cards (levels in this area, link to the college's website), "Enquire about <area>" (form with the area
-  fixed, level choices = levels offered there, "Not sure yet" allowed), then "Other study areas".
+  fixed, level choices = levels offered there, "Not sure yet" allowed), then "Other study areas" (centred: heading and cards, 4 a row, a part-filled row in the middle, `.aothers-band`, decided).
 - University and college pages (`core/institution.html`, `.ihero*`, `.icard`, `.smx*`, `.icta`): header panel (round
   logo: a filled circle in the institution's colour inside a tinted ring; no "Part of" line (decided, the breadcrumb
   still links the university); college cards use the same round logo, decided, and so does the university in the "Where you can study" strip (`.fwhere-logo`), place, fact chips; a university: "What you can study"
