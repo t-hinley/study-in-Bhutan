@@ -54,7 +54,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   fixed, level choices = levels offered there, "Not sure yet" allowed), then "Other study areas".
 - University and college pages (`core/institution.html`, `.ihero*`, `.icard`, `.smx*`, `.icta`): header panel (round
   logo: a filled circle in the institution's colour inside a tinted ring; no "Part of" line (decided, the breadcrumb
-  still links the university); college cards use the same round logo, decided, place, fact chips; a university: "What you can study"
+  still links the university); college cards use the same round logo, decided, and so does the university in the "Where you can study" strip (`.fwhere-logo`), place, fact chips; a university: "What you can study"
   + "Explore programs on the <label> website" (new tab); a college (no colleges of its own): only that website button, filled (decided: no
   "What you can study" button on college pages)), college cards with level chips, "What you can study at <label>/here" (no line under the heading,
   decided): study areas x levels with ticks (each area links to its page; cards on phones), then a maroon "Interested in <label>?" band.

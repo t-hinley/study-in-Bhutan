@@ -205,6 +205,8 @@ details p{margin:8px 0 0}
 .fwhere-u{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:10px}
 .fwhere-u:hover{background:var(--saf2);color:var(--maroon)}
 .fwhere-u small{color:var(--soft);font-size:14px}
+.fwhere-logo{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--ic);color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em;box-shadow:0 0 0 4px color-mix(in srgb,var(--ic) 16%,#fff);margin-right:4px}
+@media(max-width:600px){.fwhere-u{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:6px 4px}.fwhere-logo{grid-row:1/span 2}.fwhere-u b{align-self:end}.fwhere-u small{grid-column:2;align-self:start}.fwhere-u .bico{grid-column:3;grid-row:1/span 2}}
 .fwhere-u:hover .bico{transform:translateX(3px)}
 @media (prefers-reduced-motion:reduce){.ftile{transition:none}.ftile:hover{transform:none}}
 @media(max-width:1000px){.ftiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
