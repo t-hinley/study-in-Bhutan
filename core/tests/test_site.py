@@ -39,6 +39,11 @@ class SiteTests(TestCase):
             self.assertEqual(self.client.get(url).status_code, 200, url)
         self.assertEqual(self.client.get(self.hidden.get_absolute_url()).status_code, 404)
 
+    def test_dropdowns_use_our_list(self):
+        # Same dropdown design as SD Education: dropdown.js replaces the browser's list on the website.
+        r = self.client.get(reverse("core:home"))
+        self.assertContains(r, "core/dropdown.js"); self.assertContains(r, "core/dropdown.css")
+
     def test_slugs_use_short_name(self):
         self.assertEqual(self.civil.slug, "cst-bachelor-of-engineering-in-civil-engineering")
         self.assertEqual(self.uni.slug, "rub")
