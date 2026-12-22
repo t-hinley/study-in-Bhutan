@@ -10,6 +10,22 @@
       btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
     });
   });
+
+  // Messages: every one gets a close button; success and info messages fade away after 6 seconds (not while hovered),
+  // warnings and errors stay until closed (same as SD Education).
+  document.querySelectorAll('.authmsgs li').forEach(function (li) {
+    var x = document.createElement('button');
+    x.type = 'button'; x.className = 'authmsg-x'; x.setAttribute('aria-label', 'Close message'); x.textContent = '\u00d7';
+    li.appendChild(x);
+    function gone() { li.classList.add('is-gone'); setTimeout(function () { li.remove(); }, 400); }
+    x.addEventListener('click', gone);
+    if (/\b(error|warning)\b/.test(li.className)) return;
+    var timer, left = 6000, start;
+    function run() { start = Date.now(); timer = setTimeout(gone, left); }
+    li.addEventListener('mouseenter', function () { clearTimeout(timer); left = Math.max(1500, left - (Date.now() - start)); });
+    li.addEventListener('mouseleave', run);
+    run();
+  });
 })();
 
 /* Backup codes page: download, copy and print the codes; "Continue" only after ticking that they're saved. */

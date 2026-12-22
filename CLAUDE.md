@@ -23,6 +23,12 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   JS `static/js/site.js`. Fonts self-hosted in `static/core/fonts/` (Alegreya Sans, OFL).
 
 ## Rules to keep
+- Sign-in pages in SD Education's design (decided; `auth_base.html`, `static/core/auth.css` (a copy of SD Education's in
+  this site's maroon and saffron, plus faint mountains along the bottom), `auth.js`): admin login heading "Login", no line
+  under it; boxes "Username or email" and "Password" (show/hide eye); a filled "Sign in" button with its arrow on the
+  right; soft pill links ("Forgot your password?" with a key icon, "Back to log in" with a back arrow); an outlined
+  "Back to Website" pill; messages with a close button (success fades after 6 seconds). The two-step and password reset
+  pages use the same buttons.
 - Content-Security-Policy (`core/headers.py`): only the site's own scripts, no inline `<script>` or `on...=`
   attributes, no external fonts or scripts. Don't add any without discussing it.
 - Two-step admin sign-in is compulsory on the live site (DEBUG off); tests force it off and turn it on with
