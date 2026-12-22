@@ -53,8 +53,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   "Not sure yet?" tile (redesigned: saffron icon, "Free" pill, two ticked points, full-width saffron "Ask a counsellor"
   button; `.ftile-ask`, `.fask-*`), and `_where.html` "Where you can study" (redesigned: a card per university with a 68px round logo, name, "9 colleges across
   Bhutan" (no town, decided: "9 colleges · Thimphu" read as if all were in Thimphu), its colleges as short-name chips, a filled "View university" button; `.fwhere*`). Used on the home
-  page ("Choose a study area"; there "Where you can study" comes first, above the heading, and both headings are the same, a little smaller than other section headings, `#programs .hd h2, #programs .fwhere-t`, decided) and `/programs/` ("What would you like to study?"). 4 a row, 2 on tablets, one compact
-  row each on phones. Home hero: "What would you like to study?" + level + Explore (no text search); its heading, line and search sit higher on the photo (decided: less space above, more below, same photo height; the left side of the photo darker for reading).
+  page ("Choose a study area"; there "Where you can study" comes first, above the heading, and both headings are the same, a little smaller than other section headings, `#programs .hd h2, #programs .fwhere-t`, decided) and `/programs/` ("What would you like to study?", no line under the heading, decided; "Where you can study" comes first there too, above the tiles, with no heading: `no_heading` on the include, decided). 4 a row, 2 on tablets, one compact
+  row each on phones. Home hero: "What would you like to study?" + level + Explore (no text search); its heading and line sit higher on the photo while the search box stays at the bottom where it was (decided; `.hero .in>.search` margin makes up the difference, same photo height; the left side of the photo darker for reading).
 - Study area page `/programs/<area slug>/` (`views.area`, `core/area.html`, `models.field_slug`/`field_from_slug`):
   header panel (area icon in its colour, "Study <area> at N colleges in Bhutan, at <levels> level", fact chips with
   intakes), "Where you can study it" college cards (levels in this area, link to the college's website), "Enquire about <area>" (form with the area
@@ -133,7 +133,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Home FAQ "Questions students ask" (`#faq`, `.faqx*`; a layout common on education sites, decided): heading and a
   short line on the left (sticky on wide screens); on the right one white panel of questions (no numbers, decided),
   each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
-  maroon left edge. The first is open; opening one closes the others (`<details name="faq">`); it slides open where the
+  maroon left edge. All start closed (decided); opening one closes the others (`<details name="faq">`); it slides open where the
   browser supports it. No buttons or links in this section (decided). One column under 900px.
 - Home closing call to action (`.cta2*`): a maroon card on white with faint mountains along the bottom, "Ready to
   start your application?", a line, three ticked points (Free of charge, Documents checked, We apply with you) and one

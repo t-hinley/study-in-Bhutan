@@ -52,7 +52,9 @@ nav.top .links a[aria-current]{box-shadow:inset 0 -2px var(--saf)}
 .hero{position:relative;background:#3a1418;overflow:hidden}
 .hero .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;filter:saturate(1.15) contrast(1.05)}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,8,10,0) 40%,rgba(42,12,18,.72) 100%),linear-gradient(90deg,rgba(42,12,18,.55),rgba(42,12,18,.2) 45%,rgba(42,12,18,0) 65%)}
-.hero .in{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:clamp(110px,16vw,220px) max(5vw,16px) clamp(114px,13vw,228px);display:grid;gap:18px}
+.hero .in{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:clamp(76px,11vw,150px) max(5vw,16px) 44px;display:grid;gap:18px}
+/* The search box stays where it was (decided): only the heading and line moved up, so the gap above the search makes up the difference. */
+.hero .in>.search{margin-top:calc(clamp(180px,26vw,360px) - clamp(76px,11vw,150px))}
 .hero h1{max-width:13ch;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.45);margin:0}
 .hero p{color:#fff;font-size:19px;max-width:46ch;text-shadow:0 1px 8px rgba(0,0,0,.5);margin:0}
 .search{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;background:#fff;padding:10px;border-radius:14px;box-shadow:0 8px 0 rgba(92,20,32,.35);max-width:900px}
@@ -368,3 +370,6 @@ details p{margin:8px 0 0}
 .foot2-bar a{color:#d9c3b9}
 @media(max-width:800px){.foot2-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.foot2-brand{grid-column:1/-1}}
 @media(max-width:480px){.foot2-cols{grid-template-columns:minmax(0,1fr)}}
+
+/* Study areas page: the university card first, above the tiles, with no heading (decided). */
+.fwhere.fwhere-top{margin:0 0 28px}
