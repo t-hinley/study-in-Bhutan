@@ -64,6 +64,15 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   Education's `validators.py`, keep them the same). A number typed with + is taken as given (another country's mobile);
   "Other country" needs the + code. Saved as +61412345678.
   Country of citizenship is a dropdown with the same country list (saved as the country's name, "Other" for Other country).
+  Email is checked with a regular expression (`forms.EMAIL_RE`, the same as SD Education's `validators.py`; keep them
+  the same) on the server, saved in lower case; the browser runs the same pattern when you leave the box and on submit
+  (`data-email` on the box, `site.js`), with the message "Enter a valid email address, for example name@gmail.com."
+  Full name: a regular expression (`forms.NAME_RE`; the browser's `NAME_BROWSER_RE` with \p{L}\p{M}, `data-name`):
+  letters in any language (accents, Dzongkha and Indic vowel signs), words joined by a space, hyphen, apostrophe or full
+  stop; no digits or symbols ("Use letters only, as in your passport, ..."). Capitals made uniform (`forms.tidy_name`,
+  on the server and in the browser when you leave the box): a word typed all in small letters or all in capitals gets a
+  capital first letter, also after a hyphen or apostrophe ("mary-jane o'brien" -> "Mary-Jane O'Brien"); mixed case
+  (McDonald) stays as typed.
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).

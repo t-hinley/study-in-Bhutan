@@ -188,6 +188,32 @@ class SiteTests(TestCase):
         r = self.client.post("/apply/", {**PERSON, "email": "c@example.com", "citizenship": "Narnia"})
         self.assertContains(r, "Select a valid choice", status_code=400)
 
+    def test_email_is_checked(self):
+        for bad in ("ana@example", "ana@@example.com", "ana..ruiz@example.com", "ana@example.c0m", ".ana@example.com",
+                    "ana @example.com"):
+            r = self.client.post("/apply/", {**PERSON, "email": bad})
+            self.assertContains(r, "Enter a valid email address", status_code=400, msg_prefix=bad)
+        self.assertFalse(Enquiry.objects.exists())
+        self.client.post("/apply/", {**PERSON, "email": " Ana.Ruiz+uni@Mail.Example.com "})
+        self.assertEqual(Enquiry.objects.get().email, "ana.ruiz+uni@mail.example.com")
+        self.assertContains(self.client.get("/apply/"), 'data-email="')  # the browser checks the same pattern
+
+    def test_name_is_checked_and_tidied(self):
+        from core.forms import tidy_name
+        self.assertEqual(tidy_name("karma dorji wangmo"), "Karma Dorji Wangmo")
+        self.assertEqual(tidy_name("KARMA DORJI"), "Karma Dorji")
+        self.assertEqual(tidy_name("mary-jane o'brien"), "Mary-Jane O'Brien")
+        self.assertEqual(tidy_name("ronald McDonald"), "Ronald McDonald")  # mixed case stays as typed
+        for bad in ("Ana 2", "Ana_Ruiz", "Ana@Ruiz", "www.spam.com", "Ana--Ruiz", "-Ana"):
+            r = self.client.post("/apply/", {**PERSON, "full_name": bad})
+            self.assertContains(r, "Use letters only", status_code=400, msg_prefix=bad)
+        self.assertFalse(Enquiry.objects.exists())
+        self.client.post("/apply/", {**PERSON, "full_name": "  josé   maría d. souza "})
+        self.assertEqual(Enquiry.objects.get().full_name, "José María D. Souza")
+        for ok, email in (("कर्मा दोर्जी", "b@example.com"), ("ཀརྨ་", "c@example.com")):
+            r = self.client.post("/apply/", {**PERSON, "full_name": ok, "email": email})
+            self.assertEqual(r.status_code, 302, ok)
+
     def test_general_enquiry(self):
         self.client.post("/apply/", {**PERSON, "message": "Which college is best for IT?"})
         e = Enquiry.objects.get()
