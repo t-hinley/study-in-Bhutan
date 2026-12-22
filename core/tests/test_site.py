@@ -450,3 +450,28 @@ class UserAdminTests(TestCase):
         self.client.post(reverse("admin:auth_user_send_reset", args=[pema.pk]))
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("/account/reset/", mail.outbox[0].body)
+
+
+class CollegeListTests(TestCase):
+    """Colleges list: SD Education's tabs, filter bar, Add button top right, rows per page."""
+
+    def setUp(self):
+        from django.contrib.auth.models import User
+        self.rub = Institution.objects.create(name="Royal University of Bhutan", short_name="RUB")
+        Institution.objects.create(name="College of Science and Technology", short_name="CST", parent=self.rub)
+        Institution.objects.create(name="Hidden College", short_name="HC", parent=self.rub, show_on_website=False)
+        self.client.force_login(User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1"))
+        self.url = reverse("admin:core_institution_changelist")
+
+    def test_bar(self):
+        r = self.client.get(self.url)
+        for text in ("Universities and colleges on the website", "Add college", "Part of:", "Not part of a university",
+                     "Showing 3 of 3", "per page"):
+            self.assertContains(r, text)
+        self.assertContains(r, 'class="fb-tab fb-tab--warn"')
+        self.assertNotContains(r, 'id="changelist-filter"')
+        self.assertEqual(self.client.get(self.url + "?show_on_website__exact=0").context["cl"].result_count, 1)
+        self.assertEqual(self.client.get(self.url + "?part_of=%d" % self.rub.pk).context["cl"].result_count, 2)
+        self.assertEqual(self.client.get(self.url + "?part_of=none").context["cl"].result_count, 1)
+        self.assertRedirects(self.client.get(self.url + "?per=20"), self.url)
+        self.assertEqual(self.client.session["sd_per_page:core.institution"], 20)

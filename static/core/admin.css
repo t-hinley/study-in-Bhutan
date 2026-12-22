@@ -625,3 +625,14 @@ a .sd-person b { text-decoration: none; }
 .ua-badge.is-off{background:#FDECEC;color:#A12A2A}
 .ua-badge.is-admin{background:#FBEFE6;color:var(--primary)}
 @media(max-width:700px){.ua-sgrid{grid-template-columns:minmax(0,1fr)}.ua-acg-row{flex-wrap:wrap}}
+
+/* Filter bar (SD Education): the whole pill rings on focus; list links beside the Add button. */
+.fb-dd select:focus, .fb-dd select:focus-visible { outline: 0 !important; box-shadow: none !important; }
+.fb-dd:focus-within { border-color: #7A1E2C; box-shadow: 0 0 0 3px rgba(122,30,44,.14); }
+.fb-dd:hover { border-color: #C9A99C; } .fb-dd.is-set:hover, .fb-dd:focus-within:hover { border-color: #7A1E2C; }
+.fb-dd__t { user-select: none; cursor: pointer; }
+.fb-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fb-link { display: inline-flex; align-items: center; padding: 9px 15px; border-radius: 9px; border: 1px solid #E4D6CC;
+  background: #fff; color: #7A1E2C !important; font-weight: 700; font-size: 14px; text-decoration: none !important; }
+.fb-link:hover { background: #FBF1EE; border-color: #7A1E2C; }
+@media (max-width: 767px) { .fb-search { flex: 1 1 100%; width: 100%; box-sizing: border-box; } .fb-search input { width: 100%; } }

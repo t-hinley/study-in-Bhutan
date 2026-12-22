@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.db.models import Count
 from django.utils.html import format_html
 
+from .admin_lists import FilterBarMixin
 from .models import AuthenticatorDevice, CostItem, Enquiry, Faq, Institution, Program
 
 
@@ -59,6 +60,21 @@ class EnquiryAdmin(admin.ModelAdmin):
         return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
 
+class PartOfFilter(admin.SimpleListFilter):
+    """"Part of": a university (its colleges), or "Not part of a university"."""
+    title, parameter_name = "Part of", "part_of"
+
+    def lookups(self, request, model_admin):
+        unis = Institution.objects.filter(parent__isnull=True, colleges__isnull=False).distinct().order_by("name")
+        return [(str(u.pk), u.label) for u in unis] + [("none", "Not part of a university")]
+
+    def queryset(self, request, qs):
+        v = self.value()
+        if v == "none":
+            return qs.filter(parent__isnull=True)
+        return qs.filter(parent_id=v) if v and v.isdigit() else qs
+
+
 class InstitutionForm(forms.ModelForm):
     """The college page in the admin: plain boxes (no "Currently/Change" or add/edit icons), examples as placeholders."""
 
@@ -101,12 +117,20 @@ class InstitutionForm(forms.ModelForm):
 
 
 @admin.register(Institution)
-class InstitutionAdmin(admin.ModelAdmin):
-    """Cards page (`admin/core/institution/change_form.html`): Institution, Where it is, Logo, Programs, side panel."""
+class InstitutionAdmin(FilterBarMixin, admin.ModelAdmin):
+    """Cards page (`admin/core/institution/change_form.html`): Institution, Where it is, Logo, Programs, side panel.
+    The list has SD Education's tabs + filter bar and the Add button top right (`admin_lists.FilterBarMixin`)."""
     form = InstitutionForm
     change_form_template = "admin/core/institution/change_form.html"
     list_display = ("name", "short_name", "parent", "town", "program_count", "show_on_website", "sort_order")
-    list_filter = ("show_on_website", "parent")
+    list_filter = (PartOfFilter,)
+    list_tabs = (("All", {}, ""), ("Shown", {"show_on_website__exact": "1"}, ""),
+                 ("Hidden", {"show_on_website__exact": "0"}, "warn"))
+    primary_filters = ("part_of",)
+    list_title = "Colleges"
+    list_subtitle = "Universities and colleges on the website"
+    search_placeholder = "Search name, short name or town…"
+    add_label = "Add college"
     list_editable = ("show_on_website", "sort_order")
     search_fields = ("name", "short_name", "town", "district")
 

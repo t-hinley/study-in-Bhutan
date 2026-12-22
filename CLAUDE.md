@@ -95,6 +95,12 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   "+ Add program" with `?institution=`), side panel: Show on website switch, Order in lists, Page address after
   "/colleges/", Save, See it on the website, Delete. No help lines, examples as placeholders. View-only users get the
   standard page.
+- Admin list in SD Education's design (decided; so far the Colleges list): quick tabs with counts (All / Shown /
+  Hidden), a filter bar instead of Django's filter column (search box, one pill per filter "Part of: Any", "More filters"
+  for the rest, removable chips, "Showing N of M"), the orange Add button top right ("Add college"), "Show [10/20/40/50]
+  per page" remembered per list in the session (`core/admin_lists.py` `FilterBarMixin`, `core/list_filters.py`,
+  `templates/admin/filterbar_change_list.html`, `.fb-*` in `admin.css`, `data-nav`/`data-live-search` in `admin_ui.js`).
+  Colleges: `PartOfFilter` (each university, or "Not part of a university").
 - Admin program page (`ProgramAdmin`, `ProgramForm`, `admin/core/program/change_form.html`, same `.ia-*` cards and
   `admin/_ia_field.html`): "Program" (Program name; College (no add/edit icons, "Select college") and Duration; Study
   area and Level), "Fees, intakes and deadline" (Yearly fee and Fee note, Intakes with "Current intakes" chips and a
