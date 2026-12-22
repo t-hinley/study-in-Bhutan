@@ -27,4 +27,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Two-step admin sign-in is compulsory on the live site (DEBUG off); tests force it off and turn it on with
   `override_settings`. No "remember this device".
 - Passwords: minimum length 12. Mail failures must never crash a page.
+- Dropdowns use SD Education's design (decided): `static/core/dropdown.js` (a copy of SD Education's, keep them the
+  same) opens our own list instead of the browser's on the website and admin; `static/core/dropdown.css` in this site's
+  colours (maroon chosen option, light saffron under the pointer); the closed box has one chevron 14px in from the right
+  (`site.css`). Phones keep their own picker; `data-native` on a select opts out.
 - Plain, short wording; Australian English. Don't invent fees, deadlines or contact details: leave them empty.

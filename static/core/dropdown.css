@@ -1,0 +1,28 @@
+/* Dropdown lists, the same design as SD Education (dropdown.js replaces the browser's pop-up list; the closed box stays
+   the real select). Study in Bhutan colours: maroon for the chosen option, light saffron behind the one under the pointer.
+   Loaded on the website and the admin. */
+.sd-dd { position: fixed; z-index: 10000; max-width: min(460px, calc(100vw - 16px)); box-sizing: border-box; padding: 6px;
+  background: var(--dd-bg, #fff); color: var(--dd-ink, #2a1216); border: 1px solid var(--dd-line, #ead9cf); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(42, 18, 22, .16), 0 2px 6px rgba(42, 18, 22, .08); font-family: inherit; text-align: left;
+  animation: sd-dd-in .12s ease-out; }
+@keyframes sd-dd-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.sd-dd-search { display: block; width: 100%; box-sizing: border-box; margin: 0 0 6px; padding: 8px 10px 8px 32px !important; height: auto !important;
+  border: 1px solid var(--dd-line, #ead9cf) !important; border-radius: 8px !important; font: inherit; font-size: 14px; color: var(--dd-ink, #2a1216);
+  background: var(--dd-field, #fffaf4) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b5257' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center / 15px 15px !important; }
+.sd-dd-search:focus { outline: 2px solid var(--dd-pri, #7a1e2c); outline-offset: 0; border-color: var(--dd-pri, #7a1e2c) !important; }
+.sd-dd-list { max-height: 300px; overflow-y: auto; outline: none; overscroll-behavior: contain; }
+.sd-dd-opt { position: relative; padding: 8px 32px 8px 10px; border-radius: 8px; font-size: 16px; line-height: 1.35; color: var(--dd-ink, #2a1216);
+  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-dd-opt.is-empty { color: var(--dd-mut, #6b5257); }
+.sd-dd-opt.is-active { background: var(--dd-hover, #fff3dc); }
+.sd-dd-opt.is-selected { font-weight: 600; color: var(--dd-pri, #7a1e2c); }
+.sd-dd-opt.is-selected::after { content: ""; position: absolute; right: 10px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
+  background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 14px 14px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 14px 14px; }
+.sd-dd-opt.is-empty.is-selected { font-weight: 400; color: var(--dd-mut, #6b5257); }
+.sd-dd-opt.is-empty.is-selected::after { display: none; }
+.sd-dd-opt.is-disabled { opacity: .5; cursor: default; }
+.sd-dd-opt[hidden], .sd-dd-group[hidden], .sd-dd-none[hidden] { display: none; }
+.sd-dd-group { padding: 10px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--dd-mut, #6b5257); }
+.sd-dd-none { padding: 10px; font-size: 13px; color: var(--dd-mut, #6b5257); }
+select[aria-expanded="true"] { border-color: var(--dd-pri, #7a1e2c) !important; outline: 2px solid color-mix(in srgb, var(--dd-pri, #7a1e2c) 25%, transparent); outline-offset: 0; }
