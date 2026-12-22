@@ -308,7 +308,11 @@ class StaffUserAdmin(FilterBarMixin, UserAdmin):
 
     @admin.display(description="Name", ordering="first_name")
     def name_cell(self, obj):
-        return obj.get_full_name() or obj.username
+        """Initials in a round badge, the name, and the username under it (like SD Education's users list)."""
+        name = obj.get_full_name() or obj.username
+        initials = "".join(w[0] for w in name.split()[:2]).upper() or "?"
+        return format_html('<span class="sd-person"><i>{}</i><span><b>{}</b><small>{}</small></span></span>',
+                           initials, name, obj.username)
 
     @admin.display(description="Access", ordering="is_superuser")
     def role_badge(self, obj):

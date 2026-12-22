@@ -593,7 +593,6 @@ class ReportsTests(TestCase):
     def test_staff_cannot_open_reports(self):
         self.client.force_login(self.staff)
         self.assertEqual(self.client.get(reverse("admin:reports")).status_code, 403)
-        self.assertNotContains(self.client.get(reverse("admin:index")), "Download reports")
 
     def test_page_and_downloads(self):
         from core.models import ReportDownload
@@ -601,7 +600,7 @@ class ReportsTests(TestCase):
         r = self.client.get(reverse("admin:reports"))
         for text in ("Choose a report", "Study areas", "Counsellor progress", "Download report"):
             self.assertContains(r, text)
-        self.assertContains(self.client.get(reverse("admin:index")), "Download reports")
+        self.assertNotContains(self.client.get(reverse("admin:index")), "Download reports")  # removed from the dashboard
         r = self.client.get(reverse("admin:reports"), {"report": "enquiries", "fmt": "csv"})
         body = r.content.decode("utf-8-sig")
         self.assertIn("attachment;", r["Content-Disposition"])

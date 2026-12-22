@@ -127,7 +127,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   failures show a message), Two-step sign-in, Last signed in, Joined); side panel "Can sign in" switch + Save. Add
   user: details, Staff/Administrator, a password you choose; then their page opens to set access. No deleting users
   (switch "Can sign in" off: enquiries keep who handled them); you can't change your own access or switch yourself off;
-  the last active administrator stays one. List: Name, Email, Access, Account, Two-step, Last signed in; filters
+  the last active administrator stays one. List: Name (initials badge, name, username under it; `sd-person`), Email, Access, Account, Two-step, Last signed in; filters
   Account and Access. Groups are not in the admin (access is set per person).
 - Enquiry form layout (`_apply_form.html` + `_apply_field.html`, `.eform`/`.fset`/`.fgrid`/`.fsend`; Ask a counsellor
   and each study area page): three groups, each a white card with an icon: "Your details" (Full name across, then
@@ -148,7 +148,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `admin_ui.js`), side panel Order in lists, Save, All living costs, Delete.
 - Reports (`/admin/reports/`, `SiteAdmin.reports_view`, `core/reports.py`, `admin/reports.html`, `static/core/reports.js`,
   `.rp-*` in `admin.css`; copied from SD Education, decided): administrators only (403 for other staff; "Reports" in the
-  sidebar and a "Download reports" button on the dashboard only for them). Report cards with icon and name only (the
+  sidebar only for them; no "Download reports" button on the dashboard, removed, decided). Report cards with icon and name only (the
   explanation is a hover title): Enquiries (every enquiry received in the period), Study areas (enquiries per study area
   and level: new, in progress, enrolled, closed), Counsellor progress; dates with quick ranges; CSV, PDF or Word
   (reportlab, python-docx). Every download is recorded in `ReportDownload` (migration 0006; admin "Report downloads",
