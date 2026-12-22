@@ -34,18 +34,21 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Checkboxes use SD Education's design (decided): a rounded box with a maroon tick (`static/core/checkbox.css`, zero
   specificity `:where()`; loaded by `base.html`, `admin/base_site.html` and `auth_base.html`; class `sd-native` opts out).
 - No program names on the website (decided): the site shows study areas (`models.FIELDS`) and levels only, and
-  students enquire. Staff still keep programs in the admin; they feed the counts, levels, colleges and intakes.
+  students enquire. No program counts either (decided): students explore programs on each college's own website
+  (`Institution.website_url`, new tab: "Programs on the <label> website" on college cards `.iweb`, "Explore programs on
+  the <label> website" on its page) and come back to send the enquiry form. Staff still keep programs in the admin;
+  they feed the levels, colleges and intakes.
   `Program.get_absolute_url` is its area page; old program addresses `/programs/<program slug>/` 301 there;
   `/programs/?field=` (old links, home search) goes to the area page (with `?level=` it preselects the level).
   The sitemap lists study areas, not programs. Top menu and footer say "Study areas".
 - Study area tiles (`_field_tiles.html`, `views._field_tiles`; icons `content.FIELD_ICONS`, colours `.fc0`-`.fc7`):
-  icon, name, programs and colleges count, level chips, Explore; only areas with live programs; then a maroon
+  icon, name, colleges count (no program count), level chips, Explore; only areas with live programs; then a maroon
   "Not sure yet?" tile (Ask a counsellor), and `_where.html` "Where you can study" (universities). Used on the home
   page ("Choose a study area") and `/programs/` ("What would you like to study?"). 4 a row, 2 on tablets, one compact
   row each on phones. Home hero: "What would you like to study?" + level + Explore (no text search).
 - Study area page `/programs/<area slug>/` (`views.area`, `core/area.html`, `models.field_slug`/`field_from_slug`):
   header panel (area icon in its colour, "Study <area> at N colleges in Bhutan, at <levels> level", fact chips with
-  intakes), "Where you can study it" college cards (levels in this area), "Enquire about <area>" (form with the area
+  intakes), "Where you can study it" college cards (levels in this area, link to the college's website), "Enquire about <area>" (form with the area
   fixed, level choices = levels offered there, "Not sure yet" allowed), then "Other study areas".
 - University and college pages (`core/institution.html`, `.ihero*`, `.icard`, `.smx*`, `.icta`): header panel (badge
   panel in the institution's colour, "Part of" for a college, place, fact chips, "What you can study" + "<label>

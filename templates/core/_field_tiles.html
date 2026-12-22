@@ -3,7 +3,7 @@
   <li class="ftile {{ t.colour }}">
     <span class="ftile-ico" aria-hidden="true"><svg viewBox="0 0 24 24">{{ t.icon|safe }}</svg></span>
     <h3><a href="{% url 'core:area' t.slug %}">{{ t.name }}</a></h3>
-    <p class="ftile-n"><b>{{ t.n }}</b> program{{ t.n|pluralize }} · {{ t.colleges }} college{{ t.colleges|pluralize }}</p>
+    <p class="ftile-n">{{ t.colleges }} college{{ t.colleges|pluralize }}</p>
     {% if t.levels %}<p class="ftile-lv">{% for l in t.levels %}<span>{{ l }}</span>{% endfor %}</p>{% endif %}
     <span class="igo"><span>Explore</span><span class="igo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
   </li>{% endfor %}

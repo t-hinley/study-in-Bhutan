@@ -120,6 +120,20 @@ class SiteTests(TestCase):
                              fetch_redirect_response=False)
         self.assertEqual(Enquiry.objects.get().level, "")  # Not sure yet
 
+    def test_no_program_counts_and_college_website_links(self):
+        # Decided: no program counts; students explore programs on each college's own website, then enquire here.
+        import re
+        for url in ("/", "/programs/", "/programs/engineering-it/", self.uni.get_absolute_url(), self.cst.get_absolute_url()):
+            html = self.client.get(url).content.decode()
+            self.assertIsNone(re.search(r"\d+</b>? programs?\b", html), url)
+        self.cst.website_url = "https://www.cst.example"; self.cst.save()
+        r = self.client.get("/programs/engineering-it/")
+        self.assertContains(r, 'class="iweb" href="https://www.cst.example" target="_blank" rel="noopener"')
+        self.assertContains(r, "Programs on the CST website")
+        r = self.client.get(self.cst.get_absolute_url())
+        self.assertContains(r, "Explore programs on the CST website")
+        self.assertContains(r, "then come back and send us an enquiry")
+
     def test_university_page_shows_study_areas(self):
         r = self.client.get(self.uni.get_absolute_url())
         self.assertContains(r, "College of Science and Technology")
