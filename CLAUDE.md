@@ -134,6 +134,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   side panel "Progress": Stage, Counsellor (staff only, no add/edit icons, "Nobody yet"), Staff notes, Save, Email them /
   Call. Only the progress boxes can be changed (the student's details come from the form). On phones the student's
   details come first. View-only users get the standard page.
+- Admin living cost page (`CostItemAdmin`, `CostItemForm`, `admin/core/costitem/change_form.html`, `.cost-prev*` in
+  `admin.css`): card "Living cost" (Item, Per month after a "US$" prefix; examples as placeholders, no help lines), card
+  "How it looks on the website" (its row in "Rough monthly costs", updated as you type: `data-cost-preview` in
+  `admin_ui.js`), side panel Order in lists, Save, All living costs, Delete.
 - Thank-you page (`/thank-you/`, shown once after an enquiry): tick, "Thank you, we have your enquiry", a bar that
   empties and "Taking you back to the form in N seconds. Go back now"; after `views.THANKS_SECONDS` (6) it fades and
   goes back to the form page it came from (`session["enquiry_back"]`: `/apply/`, or the study area page `#enquire`),

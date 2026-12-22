@@ -1,0 +1,53 @@
+{% extends "admin/change_form.html" %}
+{% comment %}Living cost page in the admin, in cards like the college and program pages: "Living cost" (Item, Per month
+after "US$") with a live preview of its row in the home page's "Rough monthly costs" card (admin_ui.js
+data-cost-preview); side panel Order in lists, Save, All living costs, Delete. View-only users get the standard page.{% endcomment %}
+
+{% block field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% else %}
+{% with f=adminform.form %}
+{% if f.non_field_errors %}<div class="ia-err ia-err-top">{{ f.non_field_errors|join:" " }}</div>{% endif %}
+<div class="ia-page">
+  <div class="ia-main">
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v12"/></svg></span>Living cost</h2>
+      <div class="ia-grid">
+        {% include "admin/_ia_field.html" with f=f.item %}
+        <div class="ia-field{% if f.per_month.errors %} has-error{% endif %}">
+          <label for="{{ f.per_month.id_for_label }}">{{ f.per_month.label }} <span class="ia-req" aria-hidden="true">*</span></label>
+          <div class="ia-slug"><span>US$</span>{{ f.per_month }}</div>
+          {% if f.per_month.errors %}<div class="ia-err">{{ f.per_month.errors|join:" " }}</div>{% endif %}
+        </div>
+      </div>
+    </section>
+
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>How it looks on the website</h2>
+      <p class="ia-note">One row in "Rough monthly costs" on the home page.</p>
+      <div class="cost-prev" data-cost-preview>
+        <div class="cost-prev-h">Rough monthly costs <small>In US dollars, per month</small></div>
+        <div class="cost-prev-row"><span data-cost-item-out>{{ f.item.value|default:"Item" }}</span><b>US$ <span data-cost-amount-out>{{ f.per_month.value|default:"0 to 0" }}</span></b></div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="ia-side">
+    <section class="ia-card ia-save">
+      <div class="ia-field ia-order{% if f.sort_order.errors %} has-error{% endif %}" title="Smaller numbers come first in the list on the website.">
+        <label for="{{ f.sort_order.id_for_label }}">Order in lists</label>{{ f.sort_order }}
+        {% if f.sort_order.errors %}<div class="ia-err">{{ f.sort_order.errors|join:" " }}</div>{% endif %}
+      </div>
+      <button type="submit" name="_save" class="ia-btn">Save</button>
+      <div class="ia-links">
+        <a href="{% url 'admin:core_costitem_changelist' %}">All living costs</a>
+        {% if original and has_delete_permission %}<a class="ia-del" href="{% url 'admin:core_costitem_delete' original.pk %}">Delete</a>{% endif %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endwith %}
+{% endif %}{% endblock %}
+
+{% block inline_field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}{% if not has_change_permission and not add %}{{ block.super }}{% endif %}{% endblock %}
+{% block object-tools %}{% endblock %}
+{% block content_subtitle %}{% endblock %}

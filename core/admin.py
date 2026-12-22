@@ -258,8 +258,31 @@ class FaqAdmin(FilterBarMixin, admin.ModelAdmin):
     add_label = "Add FAQ"
 
 
+class CostItemForm(forms.ModelForm):
+    """Living cost page: plain boxes, examples as placeholders, no help lines."""
+
+    class Meta:
+        model = CostItem
+        fields = ("item", "per_month", "sort_order")
+        widgets = {
+            "item": forms.TextInput(attrs={"placeholder": "For example Hostel room on campus", "data-cost-item": ""}),
+            "per_month": forms.TextInput(attrs={"placeholder": "For example 60 to 120", "data-cost-amount": ""}),
+            "sort_order": forms.NumberInput(attrs={"min": 0}),
+        }
+        labels = {"per_month": "Per month"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for f in self.fields.values():
+            f.help_text = ""
+
+
 @admin.register(CostItem)
 class CostItemAdmin(FilterBarMixin, admin.ModelAdmin):
+    """Cards page (`admin/core/costitem/change_form.html`): Living cost (Item, Per month after "US$") with a preview of
+    its row in "Rough monthly costs" on the home page; side panel Order in lists, Save, All living costs, Delete."""
+    form = CostItemForm
+    change_form_template = "admin/core/costitem/change_form.html"
     list_display = ("item", "per_month", "sort_order")
     list_editable = ("per_month", "sort_order")
     search_fields = ("item",)

@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from core.models import Enquiry, Institution, Program, parse_intakes
+from core.models import CostItem, Enquiry, Institution, Program, parse_intakes
 
 STATIC = {"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
           "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}
@@ -556,3 +556,23 @@ class EnquiryAdminTests(TestCase):
         self.e.refresh_from_db()
         self.assertEqual((self.e.status, self.e.assigned_to, self.e.staff_notes, self.e.full_name),
                          ("contacted", self.boss, "Called.", "Karma Wangmo"))  # the student's details can't be changed
+
+
+class CostItemAdminTests(TestCase):
+    """Living cost page in cards with a preview of its row on the home page."""
+
+    def setUp(self):
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1"))
+        self.c = CostItem.objects.create(item="Food", per_month="120 to 200", sort_order=10)
+
+    def test_page_and_save(self):
+        url = reverse("admin:core_costitem_change", args=[self.c.pk])
+        r = self.client.get(url)
+        for text in ("How it looks on the website", "Rough monthly costs", "data-cost-preview", "<span>US$</span>"):
+            self.assertContains(r, text)
+        r = self.client.post(url, {"item": "Food and groceries", "per_month": "130 to 210", "sort_order": 5, "_save": "Save"})
+        self.assertEqual(r.status_code, 302)
+        self.c.refresh_from_db()
+        self.assertEqual((self.c.item, self.c.per_month, self.c.sort_order), ("Food and groceries", "130 to 210", 5))
+        self.assertEqual(self.client.get(reverse("admin:core_costitem_add")).status_code, 200)
