@@ -15,6 +15,7 @@ LEVELS = [
     ("Bachelor", "Bachelor's"),
     ("Graduate", "Postgraduate diploma"),
     ("Master", "Master's"),
+    ("PhD", "PhD"),
     ("Short", "Short course"),
 ]
 FIELDS = [(f, f) for f in (
