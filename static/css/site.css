@@ -390,3 +390,27 @@ details p{margin:8px 0 0}
 .fsend .btn{height:50px;padding:0 26px;font-size:16.5px}
 .wrap.two .fgrid{grid-template-columns:minmax(0,1fr)}
 @media(max-width:700px){.fgrid{grid-template-columns:minmax(0,1fr)}.fset{padding:16px}.fsend .btn{width:100%;justify-content:center}}
+
+/* ---- International students (home) and the link card to the university's own page ---- */
+.intl-lead{margin:0 0 22px;color:var(--soft);font-size:17px}
+.intl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.intl-card{padding:22px 24px;background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 14px rgba(42,18,22,.04)}
+.intl-card h3{margin:12px 0 8px;font-size:20px}
+.intl-card ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.intl-card li{position:relative;padding-left:18px;color:var(--soft);font-size:16px;line-height:1.5}
+.intl-card li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--saf)}
+.intl-ico{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--saf2);color:var(--maroon)}
+.intl-ico svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.intl-link{display:flex;align-items:center;gap:18px;margin-top:18px;padding:18px 22px;border-radius:18px;text-decoration:none;color:#fff;background:radial-gradient(circle at 100% 0,rgba(242,168,29,.25),transparent 45%),linear-gradient(125deg,#8a2433,#4a1019);box-shadow:0 12px 28px rgba(74,16,25,.18);transition:transform .15s,box-shadow .15s}
+.intl-link:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(74,16,25,.26)}
+.intl-link .intl-logo{flex:none;width:60px;height:60px}
+.intl-link-t{flex:1;min-width:0;display:grid;gap:3px}
+.intl-link-t b{font-size:19px;color:#fff}
+.intl-link-t span{color:#f6e3da;font-size:15px}
+.intl-ext{flex:none;width:34px;height:34px;padding:8px;border-radius:50%;background:var(--saf);fill:none;stroke:#4a1019;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.intl-band h2{margin-bottom:.2em}
+@media (prefers-reduced-motion:reduce){.intl-link{transition:none}.intl-link:hover{transform:none}}
+@media(max-width:800px){.intl-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.intl-card{padding:18px}.intl-link{padding:16px;gap:14px}.intl-link .intl-logo{width:48px;height:48px}.intl-link-t b{font-size:17px}}
+.intl-logo{display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--ic);font-size:15px;font-weight:800;overflow:hidden;box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+.intl-logo img{width:100%;height:100%;object-fit:contain}

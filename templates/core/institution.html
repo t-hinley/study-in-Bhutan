@@ -40,6 +40,11 @@ names), then a maroon band.{% endcomment %}
   </ul>
 </div></section>{% endif %}
 
+{% if intl %}<section class="band intl-band"><div class="wrap">
+  <h2>International students</h2>
+  {% include "core/_intl_link.html" %}
+</div></section>{% endif %}
+
 {% if study %}<section class="band progs" id="study"><div class="wrap">
   <h2>What you can study {% if colleges %}at {{ inst.label }}{% else %}here{% endif %}</h2>
   {% comment %}Study areas x levels, no course names (decided). Phones get one card per area (.smx-cards).{% endcomment %}
