@@ -58,10 +58,10 @@ names), then a maroon band.{% endcomment %}
   <ul class="smx-cards">{% for r in study %}<li><a class="smx-area {{ r.colour }}" href="{% url 'core:area' r.slug %}"><span class="smx-ico" aria-hidden="true"><svg viewBox="0 0 24 24">{{ r.icon|safe }}</svg></span>{{ r.name }}</a><p class="ichips">{% for l in r.levels %}<span>{{ l }}</span>{% endfor %}</p></li>{% endfor %}</ul>
 </div></section>{% endif %}
 
-<section class="band"><div class="wrap">
+{% if not colleges %}{# "Interested in <college>?" band: college pages only, not on a university page (decided) #}<section class="band"><div class="wrap">
   <div class="icta">
     <div><h2>Interested in {{ inst.label }}?</h2><p>Found a program you like? Send us an enquiry and a counsellor helps you apply, free of charge.</p></div>
     <div class="icta-btns"><a class="btn saf" href="{% url 'core:apply' %}">Enquire about studying here<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </div>
-</div></section>
+</div></section>{% endif %}
 {% endblock %}
