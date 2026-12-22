@@ -61,9 +61,9 @@ class EnquiryForm(forms.ModelForm):
         model = Enquiry
         fields = ["full_name", "email", "residence", "phone", "citizenship", "field", "level", "education", "english", "message"]
         labels = {"full_name": "Full name (as in your passport)", "phone": "Mobile number",
-                  "field": "What would you like to study? (optional)", "level": "Study level (optional)",
-                  "education": "Highest qualification (optional)", "english": "English test and score (optional)",
-                  "message": "Anything else? (optional)"}
+                  "field": "Study area", "level": "Study level",
+                  "education": "Highest qualification", "english": "English test and score",
+                  "message": "Your question or anything else"}
         widgets = {
             "full_name": forms.TextInput(attrs={"autocomplete": "name", "autocapitalize": "words", "maxlength": 120,
                                                 "data-name": NAME_BROWSER_RE, "data-name-error": NAME_ERROR}),
