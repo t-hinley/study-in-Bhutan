@@ -124,7 +124,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).
 - Home "How applying works" (`#how`, `.hsteps`/`.hstep`): no label above the heading (decided), four step cards
-  (`content.STEPS`; icon by position, "Step N" pill, the last icon filled maroon) joined by arrows on wide screens; no buttons
+  (`content.STEPS`; icon by position, no "Step N" pill (removed, decided; the `<ol>` keeps the order), the last icon filled maroon) joined by arrows on wide screens; no buttons
   or text under the steps (decided: "Choose a study area" and "Not sure yet? Ask us" removed). Stacks on phones.
 - Home "Living in Bhutan" (`#living`, `.lv-*`): kicker "Before you arrive", three info cards with icons (Where you
   live, Student visa, Money) beside a "Rough monthly costs" card (maroon header, each `CostItem` with its amount as a

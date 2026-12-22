@@ -31,7 +31,7 @@
   {% comment %}Step cards with an icon each (by position), joined by arrows on wide screens (no buttons under them, decided).{% endcomment %}
   <ol class="hsteps">{% for title, text, bg, fg in steps %}
     <li class="hstep">
-      <div class="hstep-top"><span class="hstep-ico" aria-hidden="true"><svg viewBox="0 0 24 24">{% if forloop.counter == 1 %}<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>{% elif forloop.counter == 2 %}<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>{% elif forloop.counter == 3 %}<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>{% else %}<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>{% endif %}</svg></span><span class="hstep-n">Step {{ forloop.counter }}</span></div>
+      <div class="hstep-top"><span class="hstep-ico" aria-hidden="true"><svg viewBox="0 0 24 24">{% if forloop.counter == 1 %}<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>{% elif forloop.counter == 2 %}<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>{% elif forloop.counter == 3 %}<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>{% else %}<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>{% endif %}</svg></span></div>
       <h3>{{ title }}</h3>
       <p>{{ text }}</p>
     </li>{% endfor %}
