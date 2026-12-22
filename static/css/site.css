@@ -315,3 +315,6 @@ details p{margin:8px 0 0}
 
 /* Home: "Where you can study" sits above "Choose a study area" (decided). */
 .progs .wrap>.fwhere:first-child{margin:0 0 40px}
+/* Home: "Choose a study area" a little smaller, and "Where you can study" the same size and style (decided). */
+#programs .hd h2,#programs .fwhere-t{font-size:clamp(28px,3.2vw,36px);font-weight:800;line-height:1.05;letter-spacing:-.02em;text-transform:none;color:var(--maroon);margin:0 0 .4em}
+#programs .fwhere-t{margin-bottom:16px}
