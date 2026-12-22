@@ -42,7 +42,6 @@ names), then a maroon band.{% endcomment %}
 
 {% if study %}<section class="band progs" id="study"><div class="wrap">
   <h2>What you can study {% if colleges %}at {{ inst.label }}{% else %}here{% endif %}</h2>
-  <p class="note">Study areas and levels{% if colleges %} across its colleges{% endif %}.{% if inst.website_url %} Explore the programs on the <a href="{{ inst.website_url }}" target="_blank" rel="noopener">{{ inst.label }} website<span class="sr"> (opens in a new tab)</span></a>, then come back and send us an enquiry.{% else %} A counsellor tells you the courses, fees and entry requirements.{% endif %}</p>
   {% comment %}Study areas x levels, no course names (decided). Phones get one card per area (.smx-cards).{% endcomment %}
   <div class="smx-wrap"><table class="smx">
     <thead><tr><th scope="col">Study area</th>{% for v, l in level_cols %}<th scope="col">{{ l }}</th>{% endfor %}</tr></thead>

@@ -133,7 +133,7 @@ class SiteTests(TestCase):
         self.assertContains(r, "Programs on the CST website")
         r = self.client.get(self.cst.get_absolute_url())
         self.assertContains(r, "Explore programs on the CST website")
-        self.assertContains(r, "then come back and send us an enquiry")
+        self.assertNotContains(r, "Study areas and levels")  # no line under "What you can study here"
 
     def test_university_page_shows_study_areas(self):
         r = self.client.get(self.uni.get_absolute_url())
