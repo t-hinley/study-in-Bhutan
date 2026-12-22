@@ -127,6 +127,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   Study level, Highest qualification, English test and score), "Your question". Required boxes have a red star, the
   rest an "Optional" tag (no "(optional)" in the labels); the privacy note beside a "Send enquiry" button. Two a row,
   one on phones and in the study area page's narrower column.
+- Thank-you page (`/thank-you/`, shown once after an enquiry): tick, "Thank you, we have your enquiry", a bar that
+  empties and "Taking you back to the form in N seconds. Go back now"; after `views.THANKS_SECONDS` (6) it fades and
+  goes back to the form page it came from (`session["enquiry_back"]`: `/apply/`, or the study area page `#enquire`),
+  by a meta refresh (works without JavaScript) with the countdown in `site.js` (decided).
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).

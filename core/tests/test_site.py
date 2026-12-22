@@ -109,6 +109,8 @@ class SiteTests(TestCase):
         self.assertIn("about Engineering & IT (Bachelor's)", mail.outbox[1].body)
         r = self.client.get(reverse("core:thanks"))
         self.assertContains(r, "You asked about <b>Engineering &amp; IT (Bachelor&#x27;s)</b>", html=False)
+        # It goes back to the form it came from after a few seconds (meta refresh; site.js counts down).
+        self.assertContains(r, '<meta http-equiv="refresh" content="6;url=/programs/engineering-it/#enquire">', html=False)
         self.assertRedirects(self.client.get(reverse("core:thanks")), reverse("core:home"))  # shown once
 
     def test_area_enquiry_checks_phone_and_level(self):
@@ -523,3 +525,9 @@ class ClcsWebsiteMigrationTests(TestCase):
         old.refresh_from_db(); other.refresh_from_db()
         self.assertEqual(old.website_url, "https://www.tchs.edu.bt/academics")
         self.assertEqual(other.website_url, "https://example.bt")
+
+
+class ThanksGoesBackTests(TestCase):
+    def test_general_form_goes_back_to_apply(self):
+        self.client.post("/apply/", {**PERSON, "residence": "AU", "phone": "0412 345 678"})
+        self.assertContains(self.client.get(reverse("core:thanks")), 'content="6;url=/apply/"', html=False)

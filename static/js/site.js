@@ -71,3 +71,16 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 });
+
+// Thank-you page: count down the seconds; the page fades, then goes back to the form (the meta refresh is the fallback).
+document.addEventListener("DOMContentLoaded", function () {
+  var box = document.querySelector("[data-countdown]");
+  if (!box) return;
+  var left = parseInt(box.getAttribute("data-countdown"), 10) || 6, out = box.querySelector("[data-count]");
+  var t = setInterval(function () {
+    left -= 1;
+    if (out && left >= 0) out.textContent = left;
+    if (left === 1) box.classList.add("is-leaving");
+    if (left <= 0) { clearInterval(t); window.location.replace(box.getAttribute("data-back")); }
+  }, 1000);
+});
