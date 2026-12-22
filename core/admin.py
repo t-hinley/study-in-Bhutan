@@ -4,7 +4,7 @@ from django.db.models import Count
 from django.utils.html import format_html
 
 from .admin_lists import FilterBarMixin
-from .models import AuthenticatorDevice, CostItem, Enquiry, Faq, Institution, Program
+from .models import AuthenticatorDevice, CostItem, Enquiry, Faq, Institution, Program, ReportDownload
 
 
 class AssignedFilter(admin.SimpleListFilter):
@@ -326,3 +326,37 @@ class AuthenticatorDeviceAdmin(FilterBarMixin, admin.ModelAdmin):
 
 
 from . import user_admin  # noqa: E402,F401  (the users page, SD Education design)
+
+
+@admin.register(ReportDownload)
+class ReportDownloadAdmin(FilterBarMixin, admin.ModelAdmin):
+    """Audit log of report downloads: administrators only, read only."""
+    list_display = ("created_at", "username", "report_name", "file_type", "period", "rows", "ip")
+    list_filter = ("report", "file_type", "created_at")
+    primary_filters = ("report", "file_type")
+    filter_titles = {"report": "Report", "file_type": "File type", "created_at": "Downloaded"}
+    search_fields = ("username", "ip")
+    list_title = "Report downloads"
+    list_subtitle = "Every report downloaded from the Reports page"
+    search_placeholder = "Search username or address…"
+    list_display_links = None
+
+    @admin.display(description="Report", ordering="report")
+    def report_name(self, obj):
+        from .reports import REPORT_CARDS
+        return REPORT_CARDS.get(obj.report, (obj.report,))[0]
+
+    def has_module_permission(self, request):
+        return request.user.is_active and request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_active and request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

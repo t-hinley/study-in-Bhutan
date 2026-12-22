@@ -19,6 +19,8 @@ ICONS = {
     "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
     "group": '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 5a3 3 0 0 1 0 6M22 19c0-2.5-1.5-4.5-4-5"/>',
     "authenticatordevice": '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+    "report": '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-4"/>',
+    "reportdownload": '<path d="M12 3v12M7 11l5 5 5-5M4 21h16"/>',
     "site": '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     "default": '<rect x="4" y="4" width="16" height="16" rx="3"/>',
 }
@@ -38,11 +40,13 @@ class SiteAdmin(admin.AdminSite):
 
     MAIN = ["enquiry", "program", "institution"]
     CONTENT = ["faq", "costitem"]
-    SETTINGS = ["user", "authenticatordevice"]
-    SHORT = {"institution": "Colleges", "costitem": "Living costs", "authenticatordevice": "Authenticator apps"}
+    SETTINGS = ["user", "authenticatordevice", "reportdownload"]
+    SHORT = {"institution": "Colleges", "costitem": "Living costs", "authenticatordevice": "Authenticator apps",
+             "reportdownload": "Report downloads"}
 
     def get_urls(self):
         return [path("profile/", self.admin_view(self.profile_view), name="profile"),
+                path("reports/", self.admin_view(self.reports_view), name="reports"),
                 path("two-step/", self._page("verify", signed_in=False), name="two_step"),
                 path("two-step/setup/", self._page("setup", signed_in=False), name="two_step_setup"),
                 path("two-step/backup-codes/", self._page("codes"), name="two_step_codes"),
@@ -99,6 +103,31 @@ class SiteAdmin(admin.AdminSite):
             return redirect("admin:login")
         return super().logout(request, extra_context)
 
+    def reports_view(self, request):
+        """Reports page (administrators only, like SD Education): choose a report, dates and file type, download.
+        Every download is recorded (`reports.record`)."""
+        from django.core.exceptions import PermissionDenied
+        from django.template.response import TemplateResponse
+
+        from . import reports
+        if not request.user.is_superuser:
+            raise PermissionDenied
+        form = reports.ReportForm(request.GET or None)
+        if request.GET and form.is_valid():
+            d = form.cleaned_data
+            rep = reports.build(d["report"], d["date_from"], d["date_to"])
+            reports.record(request, d["report"], d["fmt"], d["date_from"], d["date_to"], len(rep["rows"]))
+            return reports.response(rep, d["fmt"])
+        chosen_report = form["report"].value() or reports.ENQUIRIES
+        chosen_fmt = form["fmt"].value() or "csv"
+        cards = [{"value": v, "title": reports.REPORT_CARDS[v][0], "help": reports.REPORT_CARDS[v][1],
+                  "icon": reports.REPORT_CARDS[v][2], "checked": v == chosen_report} for v, _ in reports.REPORTS]
+        formats = [{"value": v, "title": reports.FORMAT_CARDS[v][0], "help": reports.FORMAT_CARDS[v][1],
+                    "checked": v == chosen_fmt} for v, _ in reports.FORMATS]
+        return TemplateResponse(request, "admin/reports.html", {
+            **self.each_context(request), "title": "Reports", "form": form,
+            "report_cards": cards, "format_cards": formats})
+
     def profile_view(self, request):
         from django.template.response import TemplateResponse
 
@@ -138,9 +167,13 @@ class SiteAdmin(admin.AdminSite):
 
         dash = {"label": "Dashboard", "url": reverse("admin:index"), "icon": icon("dashboard"),
                 "active": request.path == reverse("admin:index")}
+        main = [dash] + items(self.MAIN)
+        if request.user.is_superuser:  # reports are for administrators only
+            main.append({"label": "Reports", "url": reverse("admin:reports"), "icon": icon("report"),
+                         "active": request.path.startswith(reverse("admin:reports"))})
         known = set(self.MAIN + self.CONTENT + self.SETTINGS)
         rest = items(self.CONTENT) + items(self.SETTINGS) + items([k for k in found if k not in known])
-        return {"main": [dash] + items(self.MAIN), "rest": rest}
+        return {"main": main, "rest": rest}
 
     def index(self, request, extra_context=None):
         from .models import Enquiry, Institution, Program
@@ -160,5 +193,7 @@ class SiteAdmin(admin.AdminSite):
         ]
         extra_context = {**(extra_context or {}),
                          "cards": [{"label": a, "n": n, "url": u, "icon": icon(i, 22)} for a, n, u, i in cards],
-                         "recent": enquiries.select_related("program")[:8]}
+                         "recent": enquiries.select_related("program")[:8],
+                         "reports_url": reverse("admin:reports") if request.user.is_superuser else "",
+                         "report_icon": icon("report", 22)}
         return super().index(request, extra_context)

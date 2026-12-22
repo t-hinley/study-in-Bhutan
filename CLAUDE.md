@@ -138,6 +138,14 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `admin.css`): card "Living cost" (Item, Per month after a "US$" prefix; examples as placeholders, no help lines), card
   "How it looks on the website" (its row in "Rough monthly costs", updated as you type: `data-cost-preview` in
   `admin_ui.js`), side panel Order in lists, Save, All living costs, Delete.
+- Reports (`/admin/reports/`, `SiteAdmin.reports_view`, `core/reports.py`, `admin/reports.html`, `static/core/reports.js`,
+  `.rp-*` in `admin.css`; copied from SD Education, decided): administrators only (403 for other staff; "Reports" in the
+  sidebar and a "Download reports" button on the dashboard only for them). Report cards with icon and name only (the
+  explanation is a hover title): Enquiries (every enquiry received in the period), Study areas (enquiries per study area
+  and level: new, in progress, enrolled, closed), Counsellor progress; dates with quick ranges; CSV, PDF or Word
+  (reportlab, python-docx). Every download is recorded in `ReportDownload` (migration 0006; admin "Report downloads",
+  administrators only, read only) and the `core.audit` log. CSV cells that start like a formula get a leading ' (phone
+  numbers like +61412345678 stay as they are).
 - Thank-you page (`/thank-you/`, shown once after an enquiry): tick, "Thank you, we have your enquiry", a bar that
   empties and "Taking you back to the form in N seconds. Go back now"; after `views.THANKS_SECONDS` (6) it fades and
   goes back to the form page it came from (`session["enquiry_back"]`: `/apply/`, or the study area page `#enquire`),

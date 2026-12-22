@@ -4,3 +4,5 @@ gunicorn>=23,<24
 psycopg[binary]>=3.2,<4   # PostgreSQL driver (used when DB_NAME is set in .env)
 segno>=1.6,<2             # QR code for setting up two-step sign-in
 Pillow>=11,<14            # checks uploaded college logos
+python-docx>=1.2,<2       # Word (.docx) reports in the admin
+reportlab>=4.2,<6         # PDF reports in the admin
