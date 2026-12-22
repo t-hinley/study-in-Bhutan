@@ -1,4 +1,4 @@
-/* Dropdowns on the website and admin (copied from SD Education, keep the two the same): our own option list instead of the browser's. The real <select> stays (it is still the box you
+/* Dropdowns on the website and admin (copied from SD Education; one difference: here the search box can be clicked and typed in): our own option list instead of the browser's. The real <select> stays (it is still the box you
    see, keeps its value and is sent with the form); only its pop-up list is replaced. Phones and tablets keep
    their own picker. Choosing fires "change" as before, so every other dropdown behaviour keeps working.
    Styles: dropdown.css. Inside an open <dialog> the list goes in the dialog (the top layer). */
@@ -48,10 +48,10 @@
     pop = document.createElement("div"); pop.className = "sd-dd";
     var opts = Array.prototype.slice.call(sel.options);
     if (opts.length > 10) {
-      // Typing filters the list. The cursor stays in the real box (so forms don't check it early on "blur"),
-      // and this box only shows what was typed.
-      search = document.createElement("input"); search.type = "text"; search.className = "sd-dd-search"; search.readOnly = true;
-      search.tabIndex = -1; search.placeholder = "Type to search"; search.setAttribute("aria-hidden", "true");
+      // Typing filters the list: straight away in the dropdown box, or click this search box and type there.
+      search = document.createElement("input"); search.type = "text"; search.className = "sd-dd-search";
+      search.tabIndex = -1; search.placeholder = "Type to search"; search.autocomplete = "off";
+      search.setAttribute("aria-label", "Search the list");
       pop.appendChild(search);
     } else search = null;
     list = document.createElement("div"); list.className = "sd-dd-list"; list.setAttribute("role", "listbox"); list.id = "sd-dd-list-" + n;
@@ -88,13 +88,19 @@
         list.querySelectorAll(".sd-dd-group").forEach(function (g) { g.hidden = !!q; });
         none.hidden = any; setActive(0);
       };
+      search.addEventListener("input", filter);
+      search.setAttribute("aria-controls", list.id);
     }
-    pop.addEventListener("mousedown", function (e) { e.preventDefault(); });   // keep the cursor in the box
+    // Keep the cursor in the box, except when the search box is clicked (then it goes there).
+    pop.addEventListener("mousedown", function (e) { if (e.target !== search) e.preventDefault(); });
     sel.setAttribute("aria-controls", list.id);
   }
   var typed = "", typedAt = 0;
   function keys(e) {
-    var vis = visible();
+    var vis = visible(), inSearch = search && e.target === search;
+    if (inSearch && e.key === "Tab") { cur.focus(); close(false); return; }   // Tab moves on from the dropdown box
+    if (inSearch && (e.key === "Backspace" || e.key === " " || e.key === "Home" || e.key === "End" ||
+        (e.key.length === 1 && !e.altKey))) return;   // normal typing in the search box
     if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
     else if (search && e.key === "Backspace") { e.preventDefault(); search.value = search.value.slice(0, -1); filter(); }
@@ -136,7 +142,7 @@
   });
   document.addEventListener("keydown", function (e) {
     var sel = e.target;
-    if (pop && sel === cur) { keys(e); return; }
+    if (pop && (sel === cur || (search && sel === search))) { keys(e); return; }
     if (!usable(sel) || pop) return;
     if (e.key === " " || e.key === "Enter" || (e.altKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) || e.key === "F4") {
       e.preventDefault(); open(sel);

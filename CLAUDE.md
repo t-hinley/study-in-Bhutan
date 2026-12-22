@@ -30,7 +30,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Dropdowns use SD Education's design (decided): `static/core/dropdown.js` (a copy of SD Education's, keep them the
   same) opens our own list instead of the browser's on the website and admin; `static/core/dropdown.css` in this site's
   colours (maroon chosen option, light saffron under the pointer); the closed box has one chevron 14px in from the right
-  (`site.css`). Phones keep their own picker; `data-native` on a select opts out.
+  (`site.css`). Phones keep their own picker; `data-native` on a select opts out. One difference (decided here):
+  the "Type to search" box in lists of more than 10 can be clicked and typed in (typing straight into the dropdown
+  still filters too); SD Education's copy keeps it read-only.
 - Checkboxes use SD Education's design (decided): a rounded box with a maroon tick (`static/core/checkbox.css`, zero
   specificity `:where()`; loaded by `base.html`, `admin/base_site.html` and `auth_base.html`; class `sd-native` opts out).
 - No program names on the website (decided): the site shows study areas (`models.FIELDS`) and levels only, and
