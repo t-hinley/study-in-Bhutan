@@ -25,8 +25,18 @@ def home(request):
         "why": content.WHY, "steps": content.STEPS, "visa_url": content.VISA_GUIDE_URL,
         "faqs": Faq.objects.filter(is_active=True), "costs": CostItem.objects.all(),
         "field_tiles": tiles, "universities": _top_institutions(),
-        "levels_offered": _levels_offered(programs),
+        "levels_offered": _levels_offered(programs), "intl": _intl(),
     })
+
+
+def _intl(inst=None):
+    """The university whose international students page we link to: {"uni", "url"}, or None.
+    With inst: only that institution (its own page). Hidden universities are left out."""
+    if inst is not None:
+        url = content.INTL_URLS.get(inst.slug)
+        return {"uni": inst, "url": url} if url else None
+    uni = Institution.objects.filter(slug__in=content.INTL_URLS, show_on_website=True).order_by("sort_order", "name").first()
+    return {"uni": uni, "url": content.INTL_URLS[uni.slug]} if uni else None
 
 
 def _level_labels(values):
@@ -193,6 +203,7 @@ def institution(request, slug):
     return render(request, "core/institution.html", {
         **_common(), "inst": inst, "colleges": colleges, "study": study, "level_cols": level_cols,
         "levels_here": [label for _, label in level_cols],
+        "intl": _intl(inst),
     })
 
 

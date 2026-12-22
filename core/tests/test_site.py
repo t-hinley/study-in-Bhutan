@@ -488,3 +488,24 @@ class CollegeListTests(TestCase):
         self.assertContains(self.client.get(base + "?assigned=me"), "Assigned to me <b>")
         r = self.client.get(reverse("admin:core_program_changelist") + "?details_confirmed__exact=0")
         self.assertEqual(r.status_code, 200)
+
+
+class InternationalStudentsTests(TestCase):
+    def setUp(self):
+        self.rub = Institution.objects.create(name="Royal University of Bhutan", short_name="RUB", slug="rub")
+        self.college = Institution.objects.create(name="Gedu College of Business Studies", short_name="GCBS",
+                                                  slug="gcbs", parent=self.rub)
+
+    def test_home_summary_links_to_rub_in_a_new_tab(self):
+        html = self.client.get("/").content.decode()
+        self.assertIn('id="intl"', html)
+        self.assertIn('href="https://www.rub.edu.bt/international-students/" target="_blank" rel="noopener"', html)
+        self.assertIn("IELTS 5.5", html)
+
+    def test_rub_page_has_the_link_and_colleges_do_not(self):
+        self.assertContains(self.client.get("/colleges/rub/"), "www.rub.edu.bt/international-students/")
+        self.assertNotContains(self.client.get("/colleges/gcbs/"), "www.rub.edu.bt/international-students/")
+
+    def test_hidden_university_hides_the_section(self):
+        Institution.objects.filter(pk=self.rub.pk).update(show_on_website=False)
+        self.assertNotContains(self.client.get("/"), 'id="intl"')

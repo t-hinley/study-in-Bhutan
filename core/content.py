@@ -45,6 +45,10 @@ STEPS = [
     ("Offer and entry permit", "Accept your offer, and the college helps with the student visa paperwork.", "#17803d", "#fff"),
 ]
 
+# Each university's own page for international students (by Institution slug). The home page section
+# "International students" summarises RUB's page (read December 2026, fees for FY 2026-27) and links to it.
+INTL_URLS = {"rub": "https://www.rub.edu.bt/international-students/"}
+
 VISA_GUIDE_URL = ("https://www.doi.gov.bt/wp-content/uploads/2026/05/"
                   "VisaEntry-Permit-Guideline-for-International-Students-2026.pdf")
 
