@@ -274,7 +274,7 @@ details p{margin:8px 0 0}
 @media(max-width:760px){.ahero-ico{width:72px;height:72px;border-radius:18px}.ahero-ico svg{width:38px;height:38px}.smx-wrap{display:none}.smx-cards{display:grid}}
 @media(max-width:600px){.ftile-ask .ftile-n{margin:0 0 8px}.fask-list{grid-column:2;margin:0 0 12px}.fask-btn{grid-column:1/-1}.fask-free{top:14px;right:14px}}
 
-/* ---- How applying works (home): step cards joined by arrows, then a maroon panel with the buttons ---- */
+/* ---- How applying works (home): step cards joined by arrows ---- */
 .how-kicker{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#b8650f}
 .hsteps{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
 .hstep{position:relative;display:flex;flex-direction:column;padding:22px 22px 20px;background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 14px rgba(42,18,22,.04)}
@@ -286,14 +286,5 @@ details p{margin:8px 0 0}
 .hstep-n{padding:3px 11px;border-radius:99px;background:#f7efe9;color:var(--maroon);font-size:13px;font-weight:700}
 .hstep h3{margin:0 0 6px;font-size:20px;line-height:1.2}
 .hstep p{margin:0;font-size:15.5px;color:var(--soft);line-height:1.5}
-.how-cta{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;margin-top:28px;padding:24px 28px;border-radius:20px;background:radial-gradient(circle at 100% 0,rgba(242,168,29,.22),transparent 40%),linear-gradient(120deg,#8a2433,#4a1019);color:#fff}
-.how-cta h3{margin:0 0 4px;font-size:23px;color:#fff}
-.how-cta p{margin:0;color:#f6e3da}
-.how-btns{display:flex;flex-wrap:wrap;gap:12px}
-.how-btns .btn{min-height:50px;padding:0 24px;font-size:16.5px;margin:0}
-.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.55);box-shadow:none}
-.btn.ghost:hover{background:#fff;color:var(--maroon);border-color:#fff}
-.bico-l{margin-left:-2px}
-.btn:hover .bico-l{transform:none}
 @media(max-width:1000px){.hsteps{grid-template-columns:repeat(2,minmax(0,1fr))}.hstep:nth-child(2)::after{display:none}}
-@media(max-width:600px){.hsteps{grid-template-columns:minmax(0,1fr);gap:14px}.hstep::after{display:none}.how-cta{padding:20px}.how-btns,.how-btns .btn{width:100%}}
+@media(max-width:600px){.hsteps{grid-template-columns:minmax(0,1fr);gap:14px}.hstep::after{display:none}}
