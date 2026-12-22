@@ -1,12 +1,33 @@
-<form class="form" method="post" novalidate>
+{% comment %}Enquiry form (Ask a counsellor and each study area page), in three groups: Your details, What you'd like to study, Your question. Required boxes have a red star; the rest say "Optional".{% endcomment %}
+<form class="form eform" method="post" novalidate>
   {% csrf_token %}
   {% if form.non_field_errors %}<div class="err full" role="alert">{{ form.non_field_errors }}</div>{% endif %}
-  {% for f in form %}{% if f.name != "website" %}
-  <div class="{% if f.name == 'message' %}full{% endif %}">
-    <label for="{{ f.id_for_label }}">{{ f.label }}</label>{% if f.name == "phone" %}<div class="telbox"><span class="telcc" data-phone-cc{% if not form.phone_country %} hidden{% endif %}>+{{ form.phone_country.dial }}</span>{{ f }}</div>{% else %}{{ f }}{% endif %}
-    {% if f.errors %}<div class="err">{{ f.errors|join:" " }}</div>{% endif %}
-  </div>{% endif %}{% endfor %}
+  <fieldset class="fset">
+    <legend><span class="fset-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.3-3.6 4.3-5.5 8-5.5s6.7 1.9 8 5.5"/></svg></span>Your details</legend>
+    <div class="fgrid">
+      {% include "core/_apply_field.html" with f=form.full_name wide=True %}
+      {% include "core/_apply_field.html" with f=form.email %}
+      {% include "core/_apply_field.html" with f=form.citizenship %}
+      {% include "core/_apply_field.html" with f=form.residence %}
+      {% include "core/_apply_field.html" with f=form.phone %}
+    </div>
+  </fieldset>
+  <fieldset class="fset">
+    <legend><span class="fset-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/></svg></span>What you'd like to study</legend>
+    <div class="fgrid">
+      {% if form.field %}{% include "core/_apply_field.html" with f=form.field %}{% endif %}
+      {% include "core/_apply_field.html" with f=form.level %}
+      {% include "core/_apply_field.html" with f=form.education %}
+      {% include "core/_apply_field.html" with f=form.english %}
+    </div>
+  </fieldset>
+  <fieldset class="fset">
+    <legend><span class="fset-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/></svg></span>Your question</legend>
+    <div class="fgrid">{% include "core/_apply_field.html" with f=form.message wide=True %}</div>
+  </fieldset>
   <div class="hp" aria-hidden="true"><label for="{{ form.website.id_for_label }}">Leave this empty</label><input type="text" name="website" id="{{ form.website.id_for_label }}" tabindex="-1" autocomplete="off"></div>
-  <div class="full"><button class="btn" type="submit">Submit</button>
-  <p class="note gap">Free, and no commitment. We use your details only to help with your application (<a href="{% url 'core:privacy' %}">privacy</a>).</p></div>
+  <div class="fsend">
+    <p class="note">Free, and no commitment. We use your details only to help with your application (<a href="{% url 'core:privacy' %}">privacy</a>).</p>
+    <button class="btn" type="submit">Send enquiry<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
 </form>

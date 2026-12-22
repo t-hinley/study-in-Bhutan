@@ -373,3 +373,20 @@ details p{margin:8px 0 0}
 
 /* Study areas page: the university card first, above the tiles, with no heading (decided). */
 .fwhere.fwhere-top{margin:0 0 28px}
+
+/* ---- Enquiry form in three groups (Ask a counsellor, study area pages) ---- */
+.eform{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.fset{margin:0;padding:20px 22px 22px;border:1px solid var(--line);border-radius:16px;background:var(--bg);min-width:0}
+.fset legend{float:left;width:100%;display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:0 0 14px;border-bottom:1px dashed var(--line);font-size:18px;font-weight:800;color:var(--ink)}
+.fset legend+*{clear:both}
+.fset-ico{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--saf2);color:var(--maroon)}
+.fset-ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.fgrid .full{grid-column:1/-1}
+.eform label .req{color:#c0392b}
+.eform label .opt{margin-left:4px;padding:1px 8px;border-radius:99px;background:#f4ece6;color:var(--soft);font-size:12px;font-weight:700;vertical-align:1px}
+.fsend{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.fsend .note{margin:0;flex:1 1 300px;font-size:14.5px}
+.fsend .btn{height:50px;padding:0 26px;font-size:16.5px}
+.wrap.two .fgrid{grid-template-columns:minmax(0,1fr)}
+@media(max-width:700px){.fgrid{grid-template-columns:minmax(0,1fr)}.fset{padding:16px}.fsend .btn{width:100%;justify-content:center}}

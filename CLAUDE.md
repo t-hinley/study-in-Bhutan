@@ -120,6 +120,12 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   (switch "Can sign in" off: enquiries keep who handled them); you can't change your own access or switch yourself off;
   the last active administrator stays one. List: Name, Email, Access, Account, Two-step, Last signed in; filters
   Account and Access. Groups are not in the admin (access is set per person).
+- Enquiry form layout (`_apply_form.html` + `_apply_field.html`, `.eform`/`.fset`/`.fgrid`/`.fsend`; Ask a counsellor
+  and each study area page): three groups, each a white card with an icon: "Your details" (Full name across, then
+  Email and Country of citizenship, Country of residence and Mobile number), "What you'd like to study" (Study area,
+  Study level, Highest qualification, English test and score), "Your question". Required boxes have a red star, the
+  rest an "Optional" tag (no "(optional)" in the labels); the privacy note beside a "Send enquiry" button. Two a row,
+  one on phones and in the study area page's narrower column.
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).
