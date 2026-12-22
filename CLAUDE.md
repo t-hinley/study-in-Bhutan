@@ -54,7 +54,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   button; `.ftile-ask`, `.fask-*`), and `_where.html` "Where you can study" (redesigned: a card per university with a 68px round logo, name, "9 colleges across
   Bhutan" (no town, decided: "9 colleges · Thimphu" read as if all were in Thimphu), its colleges as short-name chips, a filled "View university" button; `.fwhere*`). Used on the home
   page ("Choose a study area"; there "Where you can study" comes first, above the heading, and both headings are the same, a little smaller than other section headings, `#programs .hd h2, #programs .fwhere-t`, decided) and `/programs/` ("What would you like to study?"). 4 a row, 2 on tablets, one compact
-  row each on phones. Home hero: "What would you like to study?" + level + Explore (no text search); its heading, line and search sit higher on the photo (decided: less space above, more below, same photo height; the left side of the photo darker for reading).
+  row each on phones. Home hero: "What would you like to study?" + level + Explore (no text search); its heading and line sit higher on the photo while the search box stays at the bottom where it was (decided; `.hero .in>.search` margin makes up the difference, same photo height; the left side of the photo darker for reading).
 - Study area page `/programs/<area slug>/` (`views.area`, `core/area.html`, `models.field_slug`/`field_from_slug`):
   header panel (area icon in its colour, "Study <area> at N colleges in Bhutan, at <levels> level", fact chips with
   intakes), "Where you can study it" college cards (levels in this area, link to the college's website), "Enquire about <area>" (form with the area
