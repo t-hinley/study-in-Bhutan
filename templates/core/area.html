@@ -13,7 +13,6 @@ No program names (decided). views.area; old program addresses redirect here.{% e
       <h1 class="pageh">{{ area.name }}</h1>
       <p class="lead">Study {{ area.name }} at {{ colleges|length }} college{{ colleges|length|pluralize }} in Bhutan{% if levels_text %}, at {{ levels_text }} level{% endif %}. Tell us what you'd like to study and a counsellor helps you choose a course and apply, free of charge.</p>
       <ul class="ifacts">
-        <li><b>{{ program_count }}</b> program{{ program_count|pluralize }}</li>
         <li><b>{{ colleges|length }}</b> college{{ colleges|length|pluralize }}</li>
         {% for l in levels_here %}<li>{{ l }}</li>{% endfor %}
         {% if intakes %}<li class="ifact-when"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Intake{{ intakes|length|pluralize }}: {{ intakes|join:", " }}</li>{% endif %}
@@ -25,13 +24,15 @@ No program names (decided). views.area; old program addresses redirect here.{% e
 
 <section class="band" id="colleges"><div class="wrap">
   <h2>Where you can study it</h2>
+  <p class="note">Explore the programs on each college's website, then come back and send us an enquiry below.</p>
   <ul class="igrid">{% for r in colleges %}
     <li class="icard" style="--ic:{{ r.inst.colour }}">
       <div class="ilogobox"><span>{{ r.inst.label }}</span></div>
       <div class="ibody">
         <p class="ichips">{% for l in r.levels %}<span>{{ l }}</span>{% endfor %}</p>
         <h3><a href="{{ r.inst.get_absolute_url }}">{{ r.inst.name }}</a></h3>
-        <p class="imeta">{% if r.inst.town %}<svg class="ipin" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ r.inst.town }} · {% endif %}{{ r.n }} program{{ r.n|pluralize }} in this area</p>
+        <p class="imeta">{% if r.inst.town %}<svg class="ipin" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ r.inst.town }}{% endif %}</p>
+        {% if r.inst.website_url %}<a class="iweb" href="{{ r.inst.website_url }}" target="_blank" rel="noopener">Programs on the {{ r.inst.label }} website<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="sr"> (opens in a new tab)</span></a>{% endif %}
         <span class="igo"><span>View college</span><span class="igo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
       </div>
     </li>{% endfor %}
@@ -41,7 +42,7 @@ No program names (decided). views.area; old program addresses redirect here.{% e
 <section class="band progs" id="enquire"><div class="wrap two">
   <div>
     <h2>Enquire about {{ area.name }}</h2>
-    <p>Send your details and a counsellor contacts you within two working days. They tell you which courses fit you, the fees and entry requirements, and apply with you.</p>
+    <p>Seen a program you like on a college's website? Send your details and a counsellor contacts you within two working days. They tell you which courses fit you, the fees and entry requirements, and apply with you.</p>
     <ul class="aticks">
       <li>Free, and no commitment</li>
       <li>Help choosing a course and college</li>

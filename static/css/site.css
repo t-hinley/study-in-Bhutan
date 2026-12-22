@@ -151,6 +151,8 @@ details p{margin:8px 0 0}
 .ibody h3 a{color:var(--ink);text-decoration:none}
 .ibody h3 a::after{content:"";position:absolute;inset:0}
 .imeta{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:0 0 4px;color:var(--soft);font-size:15px}
+.iweb{position:relative;z-index:1;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;font-size:15px;font-weight:700}
+.iweb .bico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .igo{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;color:var(--maroon)}
 .igo-ico{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--saf2);color:var(--maroon);transition:transform .15s,background-color .15s,color .15s}
 .igo-ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}

@@ -22,7 +22,7 @@
 
 <section class="band progs" id="programs"><div class="wrap">
   <div class="hd"><h2>Choose a study area</h2><a class="btn alt" href="{% url 'core:programs' %}">All study areas<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-  <p class="note">{{ program_count }} program{{ program_count|pluralize }} at {{ institution_count }} college{{ institution_count|pluralize }}. Choose a study area to see its levels, the colleges that teach it and when courses start, then enquire. A counsellor helps you choose a course and apply, free of charge.</p>
+  <p class="note">Choose a study area to see its levels and the colleges that teach it. Explore their programs on each college's website, then come back and enquire. A counsellor helps you choose a course and apply, free of charge.</p>
   {% include "core/_field_tiles.html" %}
   {% include "core/_where.html" %}
 </div></section>

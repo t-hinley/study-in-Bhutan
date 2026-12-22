@@ -15,12 +15,11 @@ names), then a maroon band.{% endcomment %}
       {% if inst.description %}<p class="lead">{{ inst.description }}</p>{% endif %}
       <ul class="ifacts">
         {% if colleges %}<li><b>{{ colleges|length }}</b> college{{ colleges|length|pluralize }}</li>{% endif %}
-        {% if program_count %}<li><b>{{ program_count }}</b> program{{ program_count|pluralize }}</li>{% endif %}
         {% for l in levels_here %}<li>{{ l }}</li>{% endfor %}
       </ul>
       <div class="ihero-btns">
         {% if study %}<a class="btn" href="#study">What you can study<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>{% endif %}
-        {% if inst.website_url %}<a class="btn alt" href="{{ inst.website_url }}" target="_blank" rel="noopener">{{ inst.label }} website<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="sr"> (opens in a new tab)</span></a>{% endif %}
+        {% if inst.website_url %}<a class="btn alt" href="{{ inst.website_url }}" target="_blank" rel="noopener">Explore programs on the {{ inst.label }} website<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="sr"> (opens in a new tab)</span></a>{% endif %}
       </div>
     </div>
   </div>
@@ -34,7 +33,8 @@ names), then a maroon band.{% endcomment %}
       <div class="ibody">
         {% if c.levels %}<p class="ichips">{% for l in c.levels %}<span>{{ l }}</span>{% endfor %}</p>{% endif %}
         <h3><a href="{{ c.get_absolute_url }}">{{ c.name }}</a></h3>
-        <p class="imeta">{% if c.town %}<svg class="ipin" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ c.town }} · {% endif %}{{ c.n }} program{{ c.n|pluralize }}</p>
+        <p class="imeta">{% if c.town %}<svg class="ipin" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ c.town }}{% endif %}</p>
+        {% if c.website_url %}<a class="iweb" href="{{ c.website_url }}" target="_blank" rel="noopener">Programs on the {{ c.label }} website<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="sr"> (opens in a new tab)</span></a>{% endif %}
         <span class="igo"><span>View college</span><span class="igo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
       </div>
     </li>{% endfor %}
@@ -43,7 +43,7 @@ names), then a maroon band.{% endcomment %}
 
 {% if study %}<section class="band progs" id="study"><div class="wrap">
   <h2>What you can study {% if colleges %}at {{ inst.label }}{% else %}here{% endif %}</h2>
-  <p class="note">Study areas and levels{% if colleges %} across its colleges{% endif %}. A counsellor tells you the courses, fees and entry requirements.</p>
+  <p class="note">Study areas and levels{% if colleges %} across its colleges{% endif %}.{% if inst.website_url %} Explore the programs on the <a href="{{ inst.website_url }}" target="_blank" rel="noopener">{{ inst.label }} website<span class="sr"> (opens in a new tab)</span></a>, then come back and send us an enquiry.{% else %} A counsellor tells you the courses, fees and entry requirements.{% endif %}</p>
   {% comment %}Study areas x levels, no course names (decided). Phones get one card per area (.smx-cards).{% endcomment %}
   <div class="smx-wrap"><table class="smx">
     <thead><tr><th scope="col">Study area</th>{% for v, l in level_cols %}<th scope="col">{{ l }}</th>{% endfor %}</tr></thead>
@@ -57,8 +57,8 @@ names), then a maroon band.{% endcomment %}
 
 <section class="band"><div class="wrap">
   <div class="icta">
-    <div><h2>Interested in {{ inst.label }}?</h2><p>Our counsellors help you choose a course and apply, free of charge.</p></div>
-    <div class="icta-btns"><a class="btn saf" href="{% url 'core:apply' %}">Ask about studying here<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <div><h2>Interested in {{ inst.label }}?</h2><p>Found a program you like? Send us an enquiry and a counsellor helps you apply, free of charge.</p></div>
+    <div class="icta-btns"><a class="btn saf" href="{% url 'core:apply' %}">Enquire about studying here<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </div>
 </div></section>
 {% endblock %}

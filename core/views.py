@@ -24,8 +24,6 @@ def home(request):
         **_common(),
         "why": content.WHY, "steps": content.STEPS, "visa_url": content.VISA_GUIDE_URL,
         "faqs": Faq.objects.filter(is_active=True), "costs": CostItem.objects.all(),
-        "program_count": programs.count(),
-        "institution_count": Institution.objects.filter(show_on_website=True, programs__is_active=True).distinct().count(),
         "field_tiles": tiles, "universities": _top_institutions(),
         "levels_offered": _levels_offered(programs),
     })
@@ -72,7 +70,7 @@ def _top_institutions():
         colleges = [c for c in inst.colleges.all() if c.show_on_website]
         n = Program.objects.live().filter(Q(institution=inst) | Q(institution__in=colleges)).count()
         if n:
-            inst.program_total, inst.college_list = n, colleges
+            inst.college_list = colleges
             out.append(inst)
     return out
 
@@ -88,8 +86,6 @@ def programs(request):
     live = Program.objects.live()
     return render(request, "core/programs.html", {
         **_common(), "field_tiles": _field_tiles(live), "universities": _top_institutions(),
-        "program_count": live.count(),
-        "institution_count": Institution.objects.filter(show_on_website=True, programs__is_active=True).distinct().count(),
     })
 
 
@@ -133,7 +129,7 @@ def area(request, slug):
     tile = {"name": field, "slug": slug, "icon": content.FIELD_ICONS.get(field, ""), "colour": "fc%d" % (i % 8)}
     others = [t for t in _field_tiles(Program.objects.live()) if t["name"] != field]
     return _enquiry(request, "core/area.html", {
-        "area": tile, "colleges": colleges, "program_count": len(progs),
+        "area": tile, "colleges": colleges,
         "levels_here": [label for _, label in area_levels], "levels_text": _and([label for _, label in area_levels]),
         "intakes": _intake_labels(progs), "others": others,
     }, area=field, area_levels=area_levels, initial_level=request.GET.get("level", ""))
@@ -196,7 +192,7 @@ def institution(request, slug):
              for i, (f, _) in enumerate(FIELDS) if f in matrix]
     return render(request, "core/institution.html", {
         **_common(), "inst": inst, "colleges": colleges, "study": study, "level_cols": level_cols,
-        "levels_here": [label for _, label in level_cols], "program_count": len(rows),
+        "levels_here": [label for _, label in level_cols],
     })
 
 
