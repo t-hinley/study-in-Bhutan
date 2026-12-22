@@ -1,18 +1,17 @@
+from datetime import datetime
+
 from django.contrib.auth import logout as auth_logout
 from django.contrib.auth import views as auth_views
-from django.db.models import Count, F, Q
-from django.http import HttpResponse
+from django.db.models import Count, Q
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_GET, require_POST
 
 from . import content, security
 from .forms import EnquiryForm
-from .models import FIELDS, LEVELS, CostItem, Faq, Institution, Program
+from .models import FIELDS, LEVELS, CostItem, Faq, Institution, Program, field_from_slug, field_slug
 from .notifications import send_student_email, send_team_email
-
-SORTS = [("name", "Name"), ("fee", "Lowest fee"), ("deadline", "Nearest deadline")]
-
 
 def _common():
     return {"levels": LEVELS, "fields": [f for f, _ in FIELDS]}
@@ -20,20 +19,36 @@ def _common():
 
 def home(request):
     programs = Program.objects.live()
+    tiles = _field_tiles(programs)
     return render(request, "core/home.html", {
         **_common(),
         "why": content.WHY, "steps": content.STEPS, "visa_url": content.VISA_GUIDE_URL,
         "faqs": Faq.objects.filter(is_active=True), "costs": CostItem.objects.all(),
         "program_count": programs.count(),
         "institution_count": Institution.objects.filter(show_on_website=True, programs__is_active=True).distinct().count(),
-        "field_tiles": _field_tiles(programs),
-        "universities": _top_institutions(),
+        "field_tiles": tiles, "universities": _top_institutions(),
+        "levels_offered": _levels_offered(programs),
     })
 
 
+def _level_labels(values):
+    """Level values -> their labels, in the LEVELS order."""
+    return [label for v, label in LEVELS if v in values]
+
+
+def _and(items):
+    """["Diploma", "Bachelor's"] -> "Diploma and Bachelor's"."""
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1] if items else ""
+
+
+def _levels_offered(programs):
+    used = set(programs.values_list("level", flat=True))
+    return [(v, label) for v, label in LEVELS if v in used]
+
+
 def _field_tiles(programs):
-    """Home page tiles: each field of study with programs, how many, at how many colleges, and its levels."""
-    names, order = dict(LEVELS), [v for v, _ in LEVELS]
+    """Study area tiles (home and /programs/): each area with programs, how many, at how many colleges, its levels."""
     rows = {}
     for field, level, inst in programs.values_list("field", "level", "institution_id"):
         r = rows.setdefault(field, {"n": 0, "levels": set(), "colleges": set()})
@@ -44,9 +59,9 @@ def _field_tiles(programs):
     for i, (field, _) in enumerate(FIELDS):
         if field in rows:
             r = rows[field]
-            tiles.append({"name": field, "n": r["n"], "colleges": len(r["colleges"]), "colour": "fc%d" % (i % 8),
-                          "icon": content.FIELD_ICONS.get(field, ""),
-                          "levels": [names[v] for v in order if v in r["levels"]]})
+            tiles.append({"name": field, "slug": field_slug(field), "n": r["n"], "colleges": len(r["colleges"]),
+                          "colour": "fc%d" % (i % 8), "icon": content.FIELD_ICONS.get(field, ""),
+                          "levels": _level_labels(r["levels"])})
     return tiles
 
 
@@ -62,63 +77,83 @@ def _top_institutions():
     return out
 
 
-def _sorted(qs, sort):
-    if sort == "fee":
-        return qs.order_by(F("fee_usd").asc(nulls_last=True), "name")
-    if sort == "deadline":
-        return qs.order_by(F("apply_by").asc(nulls_last=True), "name")
-    return qs.order_by("name")
-
-
-def search_programs(params):
-    """Programs matching ?q=&level=&field=&college=&sort= (every word of q must match somewhere)."""
-    qs = Program.objects.live()
-    for word in params.get("q", "").split()[:8]:
-        qs = qs.filter(Q(name__icontains=word) | Q(institution__name__icontains=word)
-                       | Q(institution__short_name__iexact=word) | Q(institution__town__icontains=word)
-                       | Q(institution__district__icontains=word) | Q(field__icontains=word)
-                       | Q(institution__parent__name__icontains=word) | Q(institution__parent__short_name__iexact=word))
-    if params.get("level") in dict(LEVELS):
-        qs = qs.filter(level=params["level"])
-    if params.get("field") in dict(FIELDS):
-        qs = qs.filter(field=params["field"])
-    college = params.get("college", "")
-    if college:
-        qs = qs.filter(Q(institution__slug=college) | Q(institution__parent__slug=college))
-    sort = params.get("sort") if params.get("sort") in dict(SORTS) else "name"
-    return _sorted(qs, sort), sort
-
-
 def programs(request):
-    found, sort = search_programs(request.GET)
-    picked = {k: request.GET.get(k, "") for k in ("q", "level", "field", "college")}
-    college = Institution.objects.filter(slug=picked["college"], show_on_website=True).first() if picked["college"] else None
-    colleges = Institution.objects.filter(show_on_website=True, programs__is_active=True).distinct().order_by("name")
+    """Study areas: a tile per area (no list of programs, decided). The home page search sends ?field=&level=,
+    and older links used ?field=: those go to the area's own page."""
+    field = request.GET.get("field", "")
+    if field in dict(FIELDS):
+        url = reverse("core:area", args=[field_slug(field)])
+        level = request.GET.get("level", "")
+        return redirect(url + (f"?level={level}" if level in dict(LEVELS) else ""), permanent=not level)
+    live = Program.objects.live()
     return render(request, "core/programs.html", {
-        **_common(), "programs": found, "sort": sort, "sorts": SORTS, "picked": picked, "college": college,
-        "total": Program.objects.live().count(), "filtered": any(picked.values()),
-        "colleges": colleges, "college_count": len(colleges),
+        **_common(), "field_tiles": _field_tiles(live), "universities": _top_institutions(),
+        "program_count": live.count(),
+        "institution_count": Institution.objects.filter(show_on_website=True, programs__is_active=True).distinct().count(),
     })
 
 
-def program(request, slug):
-    prog = get_object_or_404(Program.objects.live(), slug=slug)
-    return _apply(request, prog, "core/program.html", {
-        "program": prog,
-        "similar": Program.objects.live().filter(field=prog.field).exclude(pk=prog.pk).order_by("name")[:3],
-    })
+def _intake_labels(programs):
+    """The intakes of these programs, earliest first, each once (e.g. ["Jul 2027"])."""
+    seen = {}
+    for p in programs:
+        for i, item in enumerate(p.intake_list):
+            seen.setdefault(item["label"], (i, item["label"]))
+    def key(label):
+        try:
+            return (0, datetime.strptime(label, "%b %Y"))
+        except ValueError:
+            return (1, label)
+    return sorted(seen, key=key)
+
+
+def area(request, slug):
+    """A study area's page: levels, colleges that teach it, intakes, and an enquiry form (no program names).
+    An old program address (/programs/<program slug>/) moves permanently to its area."""
+    field = field_from_slug(slug)
+    if field is None:
+        prog = Program.objects.filter(slug=slug).first()
+        if prog:
+            return redirect("core:area", field_slug(prog.field), permanent=True)
+        raise Http404
+    progs = list(Program.objects.live().filter(field=field))
+    if not progs:
+        raise Http404
+    by_inst = {}
+    for p in progs:
+        r = by_inst.setdefault(p.institution_id, {"inst": p.institution, "levels": set(), "n": 0})
+        r["levels"].add(p.level)
+        r["n"] += 1
+    colleges = sorted(by_inst.values(), key=lambda r: (r["inst"].sort_order, r["inst"].name))
+    for r in colleges:
+        r["levels"] = _level_labels(r["levels"])
+    level_values = {p.level for p in progs}
+    area_levels = [(v, label) for v, label in LEVELS if v in level_values]
+    i = [f for f, _ in FIELDS].index(field)
+    tile = {"name": field, "slug": slug, "icon": content.FIELD_ICONS.get(field, ""), "colour": "fc%d" % (i % 8)}
+    others = [t for t in _field_tiles(Program.objects.live()) if t["name"] != field]
+    return _enquiry(request, "core/area.html", {
+        "area": tile, "colleges": colleges, "program_count": len(progs),
+        "levels_here": [label for _, label in area_levels], "levels_text": _and([label for _, label in area_levels]),
+        "intakes": _intake_labels(progs), "others": others,
+    }, area=field, area_levels=area_levels, initial_level=request.GET.get("level", ""))
 
 
 def apply(request):
-    """General enquiry, for students who haven't chosen a program yet."""
-    return _apply(request, None, "core/apply.html", {})
+    """General enquiry ("Ask a counsellor"): study area and level are optional."""
+    live = Program.objects.live()
+    fields_used = set(live.values_list("field", flat=True))
+    return _enquiry(request, "core/apply.html", {}, fields=[f for f, _ in FIELDS if f in fields_used],
+                    levels=_levels_offered(live), initial_level=request.GET.get("level", ""))
 
 
-def _apply(request, prog, template, extra):
-    form = EnquiryForm(program=prog)
+def _enquiry(request, template, extra, **form_kwargs):
+    form = EnquiryForm(**form_kwargs)
+    if form_kwargs.get("fields") and request.GET.get("field") in form_kwargs["fields"]:
+        form.initial["field"] = request.GET["field"]
     status = 200
     if request.method == "POST":
-        form = EnquiryForm(request.POST, program=prog)
+        form = EnquiryForm(request.POST, **form_kwargs)
         if form.is_valid() and request.POST.get("website"):
             return redirect("core:thanks")  # honeypot filled: a robot. Pretend it worked, save nothing.
         if form.is_valid() and not security.submission_allowed(request, "enquiry"):
@@ -129,7 +164,7 @@ def _apply(request, prog, template, extra):
             security.record_submission(request, "enquiry")
             send_team_email(enquiry, request)
             send_student_email(enquiry, request)
-            request.session["enquiry_sent"] = enquiry.program_name or ""
+            request.session["enquiry_sent"] = enquiry.subject if (enquiry.field or enquiry.level) else ""
             return redirect("core:thanks")
         else:
             status = 400
@@ -139,27 +174,29 @@ def _apply(request, prog, template, extra):
 def thanks(request):
     if "enquiry_sent" not in request.session:
         return redirect("core:home")
-    return render(request, "core/thanks.html", {"program_name": request.session.pop("enquiry_sent")})
+    return render(request, "core/thanks.html", {"asked_about": request.session.pop("enquiry_sent")})
 
 
 def institution(request, slug):
     inst = get_object_or_404(Institution.objects.filter(show_on_website=True).select_related("parent"), slug=slug)
     colleges = list(inst.colleges.filter(show_on_website=True).annotate(
         n=Count("programs", filter=Q(programs__is_active=True))))
-    programs = list(Program.objects.live().filter(institution=inst).order_by("level", "name"))
-    # Study levels per college (chips on the cards) and for the page header, in the LEVELS order.
-    order = [v for v, _ in LEVELS]
-    names = dict(LEVELS)
-    found = {}
-    for c_id, lv in Program.objects.live().filter(institution__in=colleges).values_list("institution_id", "level"):
+    here = Program.objects.live().filter(Q(institution=inst) | Q(institution__in=colleges))
+    rows = list(here.values_list("institution_id", "field", "level"))
+    # Levels per college (chips on the cards), and "What you can study here": study areas x levels (no names).
+    found, matrix = {}, {}
+    for c_id, field, lv in rows:
         found.setdefault(c_id, set()).add(lv)
+        matrix.setdefault(field, set()).add(lv)
     for c in colleges:
-        c.levels = [names[v] for v in order if v in found.get(c.pk, ())]
-    all_levels = set().union(*found.values(), {p.level for p in programs})
+        c.levels = _level_labels(found.get(c.pk, ()))
+    level_cols = [(v, label) for v, label in LEVELS if any(v in s for s in matrix.values())]
+    study = [{"name": f, "slug": field_slug(f), "icon": content.FIELD_ICONS.get(f, ""), "colour": "fc%d" % (i % 8),
+              "cells": [v in matrix[f] for v, _ in level_cols], "levels": _level_labels(matrix[f])}
+             for i, (f, _) in enumerate(FIELDS) if f in matrix]
     return render(request, "core/institution.html", {
-        **_common(), "inst": inst, "colleges": colleges, "programs": programs,
-        "levels_here": [names[v] for v in order if v in all_levels],
-        "program_count": len(programs) + sum(c.n for c in colleges),
+        **_common(), "inst": inst, "colleges": colleges, "study": study, "level_cols": level_cols,
+        "levels_here": [label for _, label in level_cols], "program_count": len(rows),
     })
 
 

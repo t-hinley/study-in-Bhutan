@@ -5,7 +5,6 @@ from django.core.exceptions import ValidationError
 
 from .models import Enquiry
 
-NOT_SURE = "Not sure yet"
 PHONE_HELP = "Start with + and your country code, for example +975 17 123 456 or +91 98765 43210."
 
 
@@ -24,15 +23,16 @@ def clean_phone(value):
 
 
 class EnquiryForm(forms.ModelForm):
-    """The apply form on a program page (and the general enquiry form when no program is chosen)."""
+    """The enquiry form: on a study area page (the area is fixed, the student picks a level) and the general
+    "Ask a counsellor" page (area and level both optional). Programs aren't listed on the site (decided)."""
 
     website = forms.CharField(required=False, label="Leave this empty")  # honeypot: people never see it
-    intake = forms.ChoiceField(required=False, label="Which intake?")
 
     class Meta:
         model = Enquiry
-        fields = ["full_name", "email", "phone", "citizenship", "intake", "education", "english", "message"]
+        fields = ["full_name", "email", "phone", "citizenship", "field", "level", "education", "english", "message"]
         labels = {"full_name": "Full name (as in your passport)", "phone": "Mobile number (with country code)",
+                  "field": "What would you like to study? (optional)", "level": "Study level (optional)",
                   "education": "Highest qualification (optional)", "english": "English test and score (optional)",
                   "message": "Anything else? (optional)"}
         widgets = {
@@ -42,21 +42,26 @@ class EnquiryForm(forms.ModelForm):
             "citizenship": forms.TextInput(attrs={"autocomplete": "country-name"}),
             "education": forms.TextInput(attrs={"placeholder": "For example Class XII, 2025"}),
             "english": forms.TextInput(attrs={"placeholder": "IELTS 6.5, or taught in English"}),
-            "message": forms.Textarea(attrs={"rows": 3, "placeholder": "For example a question about the program"}),
+            "message": forms.Textarea(attrs={"rows": 3, "placeholder": "For example a question about a college or course"}),
         }
 
-    def __init__(self, *args, program=None, **kwargs):
+    def __init__(self, *args, area=None, area_levels=None, fields=None, levels=None, initial_level="", **kwargs):
+        """area: the study area of the page (fixed); area_levels: [(value, label)] offered there.
+        fields / levels: the choices on the general form (areas and levels that have programs)."""
         super().__init__(*args, **kwargs)
-        self.program = program
-        intakes = program.intake_list if program else []
-        if intakes:
-            self.fields["intake"].choices = [("", "Choose an intake")] + [
-                (i["label"], i["label"] + (" (applications open)" if i["open"] else "")) for i in intakes
-            ] + [(NOT_SURE, NOT_SURE)]
-            self.fields["intake"].required = True
-            self.fields["intake"].error_messages["required"] = "Choose an intake, or Not sure yet."
+        self.area = area
+        if area:
+            del self.fields["field"]
+            level_choices = area_levels or []
         else:
-            del self.fields["intake"]
+            if fields is not None:
+                self.fields["field"].choices = [("", "Not sure yet")] + [(f, f) for f in fields]
+            else:
+                self.fields["field"].choices = [("", "Not sure yet")] + list(self.fields["field"].choices)[1:]
+            level_choices = levels if levels is not None else list(self.fields["level"].choices)[1:]
+        self.fields["level"].choices = [("", "Not sure yet")] + list(level_choices)
+        if initial_level in dict(level_choices):
+            self.initial["level"] = initial_level
         for name in ("full_name", "email", "phone", "citizenship"):
             self.fields[name].required = True
 
@@ -77,9 +82,8 @@ class EnquiryForm(forms.ModelForm):
 
     def save(self, commit=True):
         enquiry = super().save(commit=False)
-        if self.program:
-            enquiry.program = self.program
-            enquiry.program_name = f"{self.program.name}, {self.program.institution.name}"[:260]
+        if self.area:
+            enquiry.field = self.area
         if commit:
             enquiry.save()
         return enquiry

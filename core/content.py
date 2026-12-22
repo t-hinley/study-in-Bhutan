@@ -39,8 +39,8 @@ WHY = [
 ]
 
 STEPS = [
-    ("Choose a program", "Compare programs, fees and intakes, and pick the one that suits you.", "#1d5fa8", "#fff"),
-    ("Send your details", "Fill in the short apply form. A counsellor contacts you to check your documents.", "#f2a81d", "#2a1216"),
+    ("Choose a study area", "See the levels, colleges and intakes in the area you want to study.", "#1d5fa8", "#fff"),
+    ("Send your details", "Fill in the short enquiry form. A counsellor helps you choose a course and checks your documents.", "#f2a81d", "#2a1216"),
     ("We apply with you", "We help you prepare and send your application to the college, and keep you updated.", "#c8202f", "#fff"),
     ("Offer and entry permit", "Accept your offer, and the college helps with the student visa paperwork.", "#17803d", "#fff"),
 ]

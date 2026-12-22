@@ -2,9 +2,10 @@
 {% block title %}{{ inst.name }} – Study in Bhutan{% endblock %}
 {% block content %}
 {% comment %}University or college page, laid out like SD Education's institution pages: a header panel (badge, name,
-place, quick facts, buttons), college cards with level chips and a "View college" footer, then a maroon band.{% endcomment %}
+place, quick facts, buttons), college cards with level chips, "What you can study" (study areas x levels, no course
+names), then a maroon band.{% endcomment %}
 <section class="band ihero-band"><div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a><span aria-hidden="true">›</span><a href="{% url 'core:programs' %}">Programs</a>{% if inst.parent %}<span aria-hidden="true">›</span><a href="{{ inst.parent.get_absolute_url }}">{{ inst.parent.label }}</a>{% endif %}<span aria-hidden="true">›</span><span aria-current="page">{{ inst.label }}</span></nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a><span aria-hidden="true">›</span><a href="{% url 'core:programs' %}">Study areas</a>{% if inst.parent %}<span aria-hidden="true">›</span><a href="{{ inst.parent.get_absolute_url }}">{{ inst.parent.label }}</a>{% endif %}<span aria-hidden="true">›</span><span aria-current="page">{{ inst.label }}</span></nav>
   <div class="ihero">
     <div class="ihero-logo" style="--ic:{{ inst.colour }}"><span>{{ inst.label }}</span></div>
     <div class="ihero-txt">
@@ -18,7 +19,7 @@ place, quick facts, buttons), college cards with level chips and a "View college
         {% for l in levels_here %}<li>{{ l }}</li>{% endfor %}
       </ul>
       <div class="ihero-btns">
-        {% if colleges %}<a class="btn" href="{% url 'core:programs' %}?college={{ inst.slug }}">See all programs<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>{% elif programs %}<a class="btn" href="#programs">View programs<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>{% endif %}
+        {% if study %}<a class="btn" href="#study">What you can study<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>{% endif %}
         {% if inst.website_url %}<a class="btn alt" href="{{ inst.website_url }}" target="_blank" rel="noopener">{{ inst.label }} website<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="sr"> (opens in a new tab)</span></a>{% endif %}
       </div>
     </div>
@@ -40,14 +41,23 @@ place, quick facts, buttons), college cards with level chips and a "View college
   </ul>
 </div></section>{% endif %}
 
-{% if programs %}<section class="band progs" id="programs"><div class="wrap">
-  <h2>Programs{% if colleges %} at {{ inst.label }}{% endif %}</h2>
-  <div class="grid">{% for p in programs %}{% include "core/_program_card.html" with here=inst %}{% endfor %}</div>
+{% if study %}<section class="band progs" id="study"><div class="wrap">
+  <h2>What you can study {% if colleges %}at {{ inst.label }}{% else %}here{% endif %}</h2>
+  <p class="note">Study areas and levels{% if colleges %} across its colleges{% endif %}. A counsellor tells you the courses, fees and entry requirements.</p>
+  {% comment %}Study areas x levels, no course names (decided). Phones get one card per area (.smx-cards).{% endcomment %}
+  <div class="smx-wrap"><table class="smx">
+    <thead><tr><th scope="col">Study area</th>{% for v, l in level_cols %}<th scope="col">{{ l }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in study %}<tr>
+      <th scope="row"><a class="smx-area {{ r.colour }}" href="{% url 'core:area' r.slug %}"><span class="smx-ico" aria-hidden="true"><svg viewBox="0 0 24 24">{{ r.icon|safe }}</svg></span>{{ r.name }}</a></th>
+      {% for on in r.cells %}<td>{% if on %}<span class="smx-yes" title="Offered"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Offered</span></span>{% else %}<span class="smx-no"><span aria-hidden="true">–</span><span class="sr">Not offered</span></span>{% endif %}</td>{% endfor %}
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <ul class="smx-cards">{% for r in study %}<li><a class="smx-area {{ r.colour }}" href="{% url 'core:area' r.slug %}"><span class="smx-ico" aria-hidden="true"><svg viewBox="0 0 24 24">{{ r.icon|safe }}</svg></span>{{ r.name }}</a><p class="ichips">{% for l in r.levels %}<span>{{ l }}</span>{% endfor %}</p></li>{% endfor %}</ul>
 </div></section>{% endif %}
 
 <section class="band"><div class="wrap">
   <div class="icta">
-    <div><h2>Interested in {{ inst.label }}?</h2><p>Our counsellors help you choose a program and apply, free of charge.</p></div>
+    <div><h2>Interested in {{ inst.label }}?</h2><p>Our counsellors help you choose a course and apply, free of charge.</p></div>
     <div class="icta-btns"><a class="btn saf" href="{% url 'core:apply' %}">Ask about studying here<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </div>
 </div></section>
