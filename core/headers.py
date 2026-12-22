@@ -17,7 +17,9 @@ CSP = {
     "style-src": ["'self'", "'unsafe-inline'"],
     "font-src": ["'self'", "data:"],
     "img-src": ["'self'", "data:"],
-    "frame-src": ["'none'"],
+    # The home page video plays in Facebook's video player (an iframe, added only after the visitor presses play;
+    # no Facebook scripts run on our pages). Agreed with the site owner.
+    "frame-src": ["https://www.facebook.com"],
     "connect-src": ["'self'"],
     "form-action": ["'self'"],
     "frame-ancestors": ["'none'"],

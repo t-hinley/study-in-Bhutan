@@ -128,3 +128,25 @@ document.addEventListener("change", function (e) {
     box.addEventListener("input", function () { out.textContent = box.value.trim() || p[2]; });
   });
 })();
+
+/* Home page video: choosing a cover picture shows it in the preview straight away (a data: picture, which the
+   Content-Security-Policy allows); "Remove the picture" shows the home page photo. */
+(function () {
+  var ed = document.querySelector("[data-cover-editor]");
+  if (!ed) return;
+  var input = ed.querySelector("[data-cover-input]"), name = ed.querySelector("[data-cover-name]"),
+      img = ed.querySelector("[data-cover-img]"), clear = ed.querySelector("[data-cover-clear]"),
+      saved = img.src, savedText = name.textContent;
+  input.addEventListener("change", function () {
+    var f = input.files && input.files[0];
+    if (!f) { name.textContent = savedText; img.src = saved; return; }
+    name.textContent = f.name + " (" + Math.max(1, Math.round(f.size / 1024)) + " KB)" + (f.size > 2 * 1024 * 1024 ? ": larger than 2 MB" : "");
+    if (clear) clear.checked = false;
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return;
+    var r = new FileReader(); r.onload = function () { img.src = r.result; }; r.readAsDataURL(f);
+  });
+  if (clear) clear.addEventListener("change", function () {
+    if (clear.checked) { input.value = ""; name.textContent = "The picture will be removed when you save"; img.src = img.getAttribute("data-default"); }
+    else { name.textContent = savedText; img.src = saved; }
+  });
+})();

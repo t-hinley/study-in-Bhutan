@@ -43,11 +43,12 @@ AREAS = [
     ("program", "Programs", None),
     ("faq", "FAQs", None),
     ("costitem", "Living costs", None),
+    ("homevideo", "Home page video", ("view", "change")),
 ]
 ACCESS_GROUPS = [
     ("Students", ["enquiry"]),
     ("Colleges and programs", ["institution", "program"]),
-    ("Website pages", ["faq", "costitem"]),
+    ("Website pages", ["faq", "costitem", "homevideo"]),
 ]
 
 

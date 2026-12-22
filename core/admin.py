@@ -5,7 +5,7 @@ from django.utils.html import format_html
 from django.utils.formats import date_format
 
 from .admin_lists import FilterBarMixin
-from .models import AuthenticatorDevice, CostItem, Enquiry, Faq, Institution, Program, ReportDownload
+from .models import AuthenticatorDevice, CostItem, Enquiry, Faq, HomeVideo, Institution, Program, ReportDownload
 
 
 class AssignedFilter(admin.SimpleListFilter):
@@ -301,6 +301,54 @@ class CostItemAdmin(FilterBarMixin, admin.ModelAdmin):
     list_subtitle = "Monthly costs shown on the website"
     search_placeholder = "Search items…"
     add_label = "Add living cost"
+
+
+class HomeVideoForm(forms.ModelForm):
+    """Home page video: plain boxes, examples as placeholders, no help lines."""
+
+    class Meta:
+        model = HomeVideo
+        fields = ("facebook_url", "title", "line", "length", "cover", "show_on_website")
+        widgets = {
+            "facebook_url": forms.URLInput(attrs={"placeholder": "https://www.facebook.com/<page>/videos/1234567890"}),
+            "title": forms.TextInput(attrs={"placeholder": "For example See student life in Bhutan"}),
+            "line": forms.TextInput(attrs={"placeholder": "For example Campus, culture and the mountains, in two minutes"}),
+            "length": forms.TextInput(attrs={"placeholder": "For example 2:15"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for f in self.fields.values():
+            f.help_text = ""
+
+
+@admin.register(HomeVideo)
+class HomeVideoAdmin(admin.ModelAdmin):
+    """One row (migration 0008): the sidebar opens it straight away. Cards page
+    (`admin/core/homevideo/change_form.html`): "Video" (Facebook link, title, short line, length), "Cover picture"
+    (16:9 preview, Choose picture, Remove), side panel Show on website, Save, See it on the website."""
+    form = HomeVideoForm
+    change_form_template = "admin/core/homevideo/change_form.html"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        from django.shortcuts import redirect
+        obj = HomeVideo.objects.first() or HomeVideo.objects.create()
+        return redirect("admin:core_homevideo_change", obj.pk)
+
+    def response_change(self, request, obj):
+        from django.contrib import messages
+        from django.shortcuts import redirect
+        if obj.show_on_website:
+            messages.success(request, "Saved. The video is on the home page.")
+        else:
+            messages.success(request, "Saved. The video is not shown on the website (switch on Show on website).")
+        return redirect("admin:core_homevideo_change", obj.pk)
 
 
 @admin.register(AuthenticatorDevice)

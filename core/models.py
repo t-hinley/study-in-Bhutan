@@ -388,3 +388,88 @@ class ReportDownload(models.Model):
 
     def __str__(self):
         return f"{self.report} ({self.file_type}) by {self.username or '-'}"
+
+
+FB_VIDEO_HOSTS = {"facebook.com", "www.facebook.com", "m.facebook.com", "web.facebook.com", "fb.watch"}
+
+
+def clean_facebook_video_url(url):
+    """A Facebook video link -> its https://www.facebook.com/... form; ValueError if it isn't one."""
+    from urllib.parse import urlsplit, urlunsplit
+    parts = urlsplit((url or "").strip())
+    host = (parts.hostname or "").lower()
+    if parts.scheme != "https" or host not in FB_VIDEO_HOSTS:
+        raise ValueError("Paste the link of a video on Facebook (it starts with https://www.facebook.com/ or https://fb.watch/).")
+    if host == "fb.watch":
+        if len(parts.path.strip("/")) < 3:
+            raise ValueError("This fb.watch link has no video in it.")
+        return urlunsplit(("https", "fb.watch", parts.path, "", ""))
+    path = parts.path
+    if not re.search(r"/(videos|reel|watch)\b|/share/v/", path) and "v=" not in parts.query:
+        raise ValueError("This is not a video link. On the video, use Share, then Copy link.")
+    query = "&".join(q for q in parts.query.split("&") if q.startswith("v="))
+    return urlunsplit(("https", "www.facebook.com", path, query, ""))
+
+
+def cover_path(instance, filename):
+    return f"covers/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
+class HomeVideo(models.Model):
+    """The promotional video beside "Why choose Bhutan" on the home page (one row, made by migration 0008).
+    It plays from Facebook, loaded only after the visitor presses play."""
+    facebook_url = models.URLField(max_length=500, blank=True, verbose_name="Facebook video link")
+    title = models.CharField(max_length=80, blank=True, default="See student life in Bhutan")
+    line = models.CharField(max_length=140, blank=True, verbose_name="Short line")
+    length = models.CharField(max_length=8, blank=True, verbose_name="Length", help_text="For example 2:15.")
+    cover = models.ImageField(upload_to=cover_path, blank=True, validators=[validate_logo], verbose_name="Cover picture")
+    show_on_website = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "home page video"
+        verbose_name_plural = "home page video"
+
+    def __str__(self):
+        return "Home page video"
+
+    def clean(self):
+        if self.facebook_url:
+            try:
+                self.facebook_url = clean_facebook_video_url(self.facebook_url)
+            except ValueError as e:
+                raise ValidationError({"facebook_url": str(e)})
+        if self.length and not re.fullmatch(r"\d{1,2}(:\d{2}){1,2}", self.length):
+            raise ValidationError({"length": "Write it like 2:15."})
+        if self.show_on_website and not self.facebook_url:
+            raise ValidationError({"facebook_url": "Paste the video link before showing it on the website."})
+
+    @classmethod
+    def current(cls):
+        """The video to show on the home page, or None."""
+        return cls.objects.filter(show_on_website=True).exclude(facebook_url="").first()
+
+    @property
+    def embed_url(self):
+        from urllib.parse import urlencode
+        return "https://www.facebook.com/plugins/video.php?" + urlencode(
+            {"href": self.facebook_url, "show_text": "false", "autoplay": "true", "width": "1280"})
+
+    @property
+    def cover_url(self):
+        if not self.cover:
+            return ""
+        version = os.path.splitext(os.path.basename(self.cover.name))[0][:8]
+        return reverse("core:home_video_cover") + "?v=" + version
+
+
+@receiver(models.signals.pre_save, sender="core.HomeVideo")
+def _remove_old_cover(sender, instance, **kwargs):
+    if not instance.pk:
+        return
+    old = HomeVideo.objects.filter(pk=instance.pk).values_list("cover", flat=True).first()
+    if old and old != (instance.cover.name if instance.cover else ""):
+        try:
+            instance.cover.storage.delete(old)
+        except OSError:
+            pass

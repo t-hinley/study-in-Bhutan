@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import content, security
 from .forms import EnquiryForm
-from .models import FIELDS, LEVELS, CostItem, Faq, Institution, Program, field_from_slug, field_slug
+from .models import FIELDS, LEVELS, CostItem, Faq, HomeVideo, Institution, Program, field_from_slug, field_slug
 from .notifications import send_student_email, send_team_email
 
 def _common():
@@ -25,7 +25,7 @@ def home(request):
         "why": content.WHY, "steps": content.STEPS, "visa_url": content.VISA_GUIDE_URL,
         "faqs": Faq.objects.filter(is_active=True), "costs": CostItem.objects.all(),
         "field_tiles": tiles, "universities": _top_institutions(),
-        "levels_offered": _levels_offered(programs), "intl": _intl(),
+        "levels_offered": _levels_offered(programs), "intl": _intl(), "video": HomeVideo.current(),
     })
 
 
@@ -250,6 +250,20 @@ class PasswordResetView(auth_views.PasswordResetView):
 
 class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
     success_url = reverse_lazy("password_reset_complete")
+
+
+def home_video_cover(request):
+    """The home page video's cover picture (only while the video is shown; staff always, for the admin preview)."""
+    v = HomeVideo.objects.first()
+    if not v or not v.cover or not (v.show_on_website or request.user.is_staff):
+        raise Http404
+    try:
+        resp = FileResponse(v.cover.open("rb"))
+    except OSError:
+        raise Http404
+    resp["Cache-Control"] = "public, max-age=86400" if v.show_on_website else "private, no-store"
+    resp["X-Content-Type-Options"] = "nosniff"
+    return resp
 
 
 def institution_logo(request, slug):
