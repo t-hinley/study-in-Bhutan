@@ -150,7 +150,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   amounts change yearly)), then a maroon link card to that page (`_intl_link.html`, the university's round logo, new
   tab, the whole card is the link, no buttons). Also on the RUB university page, not on college pages. The address is
   `content.INTL_URLS` (by university slug); check RUB's page each year and update the summary if it changes.
-- Home closing call to action (`.cta2*`): a maroon card on white with faint mountains along the bottom, "Ready to
+- Home closing call to action (`.cta2*`): a full-width maroon strip (not a card, decided) with faint mountains along the bottom, "Ready to
   start your application?", a line, three ticked points (Free of charge, Documents checked, We apply with you) and one
   saffron "Explore study areas" button (full width on phones).
 - Footer (`base.html`, `.foot2*`, every public page): dark band with a saffron top edge; "Study in Bhutan" as text (no logo, decided) and a short line;
