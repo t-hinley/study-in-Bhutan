@@ -24,6 +24,8 @@ from django.utils.html import format_html
 from django.utils.http import urlsafe_base64_encode
 import logging
 
+from .admin_lists import FilterBarMixin
+
 log = logging.getLogger(__name__)
 User = get_user_model()
 
@@ -280,7 +282,7 @@ admin.site.unregister(Group)  # access is set per person on their page
 
 
 @admin.register(User)
-class StaffUserAdmin(UserAdmin):
+class StaffUserAdmin(FilterBarMixin, UserAdmin):
     form = UserEditForm
     add_form = UserAddForm
     change_form_template = "admin/auth/user/change_form.html"
@@ -291,6 +293,14 @@ class StaffUserAdmin(UserAdmin):
     list_display = ("name_cell", "email", "role_badge", "status_badge", "two_step_cell", "last_seen")
     list_display_links = ("name_cell",)
     list_filter = (AccountFilter, AccessFilter)
+    list_tabs = (("All", {}, ""), ("Active", {"account": "active"}, ""), ("Switched off", {"account": "off"}, "warn"),
+                 ("Administrators", {"access": ADMIN}, ""), ("Staff", {"access": STAFF}, ""))
+    primary_filters = ("account", "access")
+    filter_titles = {"account": "Account", "access": "Access"}
+    list_title = "Users"
+    list_subtitle = "Everyone who can sign in to this admin"
+    search_placeholder = "Search name, username or email…"
+    add_label = "Add user"
     list_select_related = ("authenticator",)
     search_fields = ("username", "first_name", "last_name", "email")
     ordering = ("first_name", "last_name", "username")

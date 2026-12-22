@@ -8,7 +8,7 @@ from .models import AuthenticatorDevice, CostItem, Enquiry, Faq, Institution, Pr
 
 
 class AssignedFilter(admin.SimpleListFilter):
-    title = "assigned to"
+    title = "Assigned to"
     parameter_name = "assigned"
 
     def lookups(self, request, model_admin):
@@ -23,13 +23,18 @@ class AssignedFilter(admin.SimpleListFilter):
 
 
 @admin.register(Enquiry)
-class EnquiryAdmin(admin.ModelAdmin):
+class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
     list_display = ("full_name", "subject_cell", "citizenship", "status", "assigned_to", "created_at")
     list_filter = ("status", AssignedFilter, "field", "level", "created_at")
     list_editable = ("status",)
     search_fields = ("full_name", "email", "phone", "program_name", "citizenship")
-    date_hierarchy = "created_at"
-    list_per_page = 50
+    list_tabs = (("All", {}, ""), ("New", {"status__exact": Enquiry.NEW}, "warn"), ("Assigned to me", {"assigned": "me"}, ""),
+                 ("Nobody yet", {"assigned": "none"}, ""))
+    primary_filters = ("status", "assigned", "field", "level")
+    filter_titles = {"status": "Stage", "field": "Study area", "level": "Level", "created_at": "Received"}
+    list_title = "Enquiries"
+    list_subtitle = "Students who sent the enquiry form"
+    search_placeholder = "Search name, email, phone or citizenship…"
     readonly_fields = ("field", "level", "program", "program_name", "full_name", "email", "residence", "phone", "citizenship", "intake",
                        "education", "english", "message", "created_at", "updated_at")
     fieldsets = (
@@ -180,16 +185,24 @@ class ProgramForm(forms.ModelForm):
 
 
 @admin.register(Program)
-class ProgramAdmin(admin.ModelAdmin):
+class ProgramAdmin(FilterBarMixin, admin.ModelAdmin):
     """Cards page (`admin/core/program/change_form.html`): Program, Fees intakes and deadline, Details, side panel."""
     form = ProgramForm
     change_form_template = "admin/core/program/change_form.html"
     list_display = ("name", "institution", "level", "field", "fee_cell", "apply_by", "details_confirmed", "is_active")
-    list_filter = ("is_active", "details_confirmed", "level", "field", "institution")
+    list_filter = ("field", "level", "institution", "details_confirmed")
     list_editable = ("is_active",)
     search_fields = ("name", "institution__name", "institution__short_name")
     list_select_related = ("institution",)
-    list_per_page = 50
+    list_tabs = (("All", {}, ""), ("Shown", {"is_active__exact": "1"}, ""), ("Hidden", {"is_active__exact": "0"}, ""),
+                 ("To check with colleges", {"details_confirmed__exact": "0"}, "warn"))
+    primary_filters = ("field", "level", "institution")
+    filter_titles = {"field": "Study area", "level": "Level", "institution": "College",
+                     "details_confirmed": "Checked with the college"}
+    list_title = "Programs"
+    list_subtitle = "For staff: the website shows study areas and levels, not program names"
+    search_placeholder = "Search program or college…"
+    add_label = "Add program"
 
     @admin.display(description="Yearly fee", ordering="fee_usd")
     def fee_cell(self, obj):
@@ -210,21 +223,38 @@ class ProgramAdmin(admin.ModelAdmin):
 
 
 @admin.register(Faq)
-class FaqAdmin(admin.ModelAdmin):
+class FaqAdmin(FilterBarMixin, admin.ModelAdmin):
     list_display = ("question", "sort_order", "is_active")
     list_editable = ("sort_order", "is_active")
+    search_fields = ("question", "answer")
+    list_tabs = (("All", {}, ""), ("Shown", {"is_active__exact": "1"}, ""), ("Hidden", {"is_active__exact": "0"}, ""))
+    list_title = "FAQs"
+    list_subtitle = "Questions and answers on the website"
+    search_placeholder = "Search questions and answers…"
+    add_label = "Add FAQ"
 
 
 @admin.register(CostItem)
-class CostItemAdmin(admin.ModelAdmin):
+class CostItemAdmin(FilterBarMixin, admin.ModelAdmin):
     list_display = ("item", "per_month", "sort_order")
     list_editable = ("per_month", "sort_order")
+    search_fields = ("item",)
+    list_title = "Living costs"
+    list_subtitle = "Monthly costs shown on the website"
+    search_placeholder = "Search items…"
+    add_label = "Add living cost"
 
 
 @admin.register(AuthenticatorDevice)
-class AuthenticatorDeviceAdmin(admin.ModelAdmin):
+class AuthenticatorDeviceAdmin(FilterBarMixin, admin.ModelAdmin):
     """Administrators only. Delete someone's app (lost phone) and they set it up again at their next sign-in."""
     list_display = ("user", "set_up", "confirmed_at")
+    list_select_related = ("user",)
+    search_fields = ("user__username", "user__first_name", "user__last_name", "user__email")
+    list_tabs = (("All", {}, ""), ("Set up", {"confirmed__exact": "1"}, ""), ("Not finished", {"confirmed__exact": "0"}, "warn"))
+    list_title = "Authenticator apps"
+    list_subtitle = "Delete someone's app (a lost phone) and they set it up again at their next sign-in"
+    search_placeholder = "Search name, username or email…"
     readonly_fields = ("user", "confirmed", "confirmed_at", "created_at")
     fields = readonly_fields
 
