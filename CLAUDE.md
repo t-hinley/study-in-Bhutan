@@ -127,7 +127,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   failures show a message), Two-step sign-in, Last signed in, Joined); side panel "Can sign in" switch + Save. Add
   user: details, Staff/Administrator, a password you choose; then their page opens to set access. No deleting users
   (switch "Can sign in" off: enquiries keep who handled them); you can't change your own access or switch yourself off;
-  the last active administrator stays one. List: Name, Email, Access, Account, Two-step, Last signed in; filters
+  the last active administrator stays one. List: Name (initials badge, name, username under it; `sd-person`), Email, Access, Account, Two-step, Last signed in; filters
   Account and Access. Groups are not in the admin (access is set per person).
 - Enquiry form layout (`_apply_form.html` + `_apply_field.html`, `.eform`/`.fset`/`.fgrid`/`.fsend`; Ask a counsellor
   and each study area page): three groups, each a white card with an icon: "Your details" (Full name across, then
@@ -148,7 +148,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `admin_ui.js`), side panel Order in lists, Save, All living costs, Delete.
 - Reports (`/admin/reports/`, `SiteAdmin.reports_view`, `core/reports.py`, `admin/reports.html`, `static/core/reports.js`,
   `.rp-*` in `admin.css`; copied from SD Education, decided): administrators only (403 for other staff; "Reports" in the
-  sidebar and a "Download reports" button on the dashboard only for them). Report cards with icon and name only (the
+  sidebar only for them; no "Download reports" button on the dashboard, removed, decided). Report cards with icon and name only (the
   explanation is a hover title): Enquiries (every enquiry received in the period), Study areas (enquiries per study area
   and level: new, in progress, enrolled, closed), Counsellor progress; dates with quick ranges; CSV, PDF or Word
   (reportlab, python-docx). Every download is recorded in `ReportDownload` (migration 0006; admin "Report downloads",
@@ -186,8 +186,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   start your application?", a line, three ticked points (Free of charge, Documents checked, We apply with you) and one
   saffron "Explore study areas" button (full width on phones).
 - Footer (`base.html`, `.foot2*`, every public page): dark band with a saffron top edge; "Study in Bhutan" as text (no logo, decided) and a short line;
-  "Explore" (Study areas, How to apply, Living here, Questions) and "Contact" (email, phone and address only when set
-  in `contact`, then Send us a question) with saffron headings and icons; links without underline until hovered; a
+  "Explore" (Study areas, How to apply, Living here, Questions) and "Contact" (email, phone and address from
+  `content.CONTACT`: `.env` BUSINESS_EMAIL / BUSINESS_PHONE / BUSINESS_ADDRESS, empty = the office's details from the
+  Study in Bhutan Facebook page: +975 77106892, info@sdpteltd.com, Cowin Apartment, Samdrupling Demkhong, GMC, 31101,
+  Bhutan (`content.DEFAULT_*`); then Send us a question) with saffron headings and icons; links without underline until hovered; a
   bottom bar with the copyright ("© <year> Study in Bhutan"; no "Not an official ..." line, removed, decided), Privacy and Back to top.
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an

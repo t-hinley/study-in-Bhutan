@@ -193,7 +193,5 @@ class SiteAdmin(admin.AdminSite):
         ]
         extra_context = {**(extra_context or {}),
                          "cards": [{"label": a, "n": n, "url": u, "icon": icon(i, 22)} for a, n, u, i in cards],
-                         "recent": enquiries.select_related("program")[:8],
-                         "reports_url": reverse("admin:reports") if request.user.is_superuser else "",
-                         "report_icon": icon("report", 22)}
+                         "recent": enquiries.select_related("program")[:8]}
         return super().index(request, extra_context)

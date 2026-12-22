@@ -668,12 +668,6 @@ a .sd-person b { text-decoration: none; }
 .cost-prev-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;font-size:15px;color:var(--body-fg)}
 .cost-prev-row b{flex:none;padding:3px 11px;border-radius:99px;background:#fff3dc;color:var(--primary);font-size:13.5px;white-space:nowrap}
 
-/* Dashboard: "Download reports" button beside the heading (administrators only) */
-.sib-dhead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.sib-dhead h1{margin:0}
-.sib-rpbtn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;background:var(--primary);color:#fff!important;font-weight:700;font-size:14.5px;text-decoration:none!important;box-shadow:0 6px 16px rgba(122,30,44,.22)}
-.sib-rpbtn:hover{filter:brightness(1.08)}
-
 /* ===== Admin tables (every list, the dashboard's latest enquiries): one clean design =====
    A white card, a light header row in small capitals, dividers between rows (no stripes), a hover highlight,
    room to breathe, the first column bold maroon, status pills and muted dashes for empty values. */
@@ -746,3 +740,8 @@ a .sd-person b { text-decoration: none; }
   #changelist #changelist-form .actions select { min-width: 0; flex: 1; width: 100%; }
   #changelist #result_list tbody th { min-width: 0; }
 }
+/* Users list: initials badge + name + username in the first column; pills the same size as the other lists */
+#changelist #result_list tbody th .sd-person b { font-weight: 700; }
+#changelist #result_list tbody th .sd-person small { color: #8C7479; font-weight: 500; }
+#changelist #result_list .ua-badge { padding: 3px 10px; font-size: 12.5px; }
+#changelist #result_list tbody td.field-last_seen { white-space: nowrap; color: #6b5257; }
