@@ -35,6 +35,11 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   still filters too); SD Education's copy keeps it read-only.
 - Checkboxes use SD Education's design (decided): a rounded box with a maroon tick (`static/core/checkbox.css`, zero
   specificity `:where()`; loaded by `base.html`, `admin/base_site.html` and `auth_base.html`; class `sd-native` opts out).
+- Date boxes (`<input type="date">`, e.g. a program's Apply by) open SD Education's calendar (decided):
+  `static/core/datepicker.js` (a copy of SD Education's, keep them the same) and `datepicker.css` in this site's colours
+  (fixed colours, because this site's `--soft` is a text colour: maroon chosen day and today ring, light saffron under
+  the pointer); loaded by `base.html` and `admin/base_site.html`. Weeks start Monday, Today and Clear, keyboard works,
+  the box keeps its yyyy-mm-dd value and typing still works; phones keep their own picker; `data-native` opts out.
 - No program names on the website (decided): the site shows study areas (`models.FIELDS`) and levels only, and
   students enquire. No program counts either (decided): students explore programs on each college's own website
   (`Institution.website_url`, new tab: "Programs on the <label> website" on college cards `.iweb`, "Explore programs on
