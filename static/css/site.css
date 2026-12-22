@@ -370,3 +370,6 @@ details p{margin:8px 0 0}
 .foot2-bar a{color:#d9c3b9}
 @media(max-width:800px){.foot2-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.foot2-brand{grid-column:1/-1}}
 @media(max-width:480px){.foot2-cols{grid-template-columns:minmax(0,1fr)}}
+
+/* Study areas page: the university card first, above the tiles, with no heading (decided). */
+.fwhere.fwhere-top{margin:0 0 28px}
