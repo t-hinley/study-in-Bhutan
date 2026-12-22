@@ -222,3 +222,6 @@ class AuthenticatorDeviceAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
+from . import user_admin  # noqa: E402,F401  (the users page, SD Education design)

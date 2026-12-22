@@ -402,3 +402,51 @@ class ProgramAdminTests(TestCase):
         self.assertRedirects(self.client.post(url, self.data()), reverse("admin:core_program_changelist"))
         r = self.client.post(reverse("admin:core_program_add") + "?from=college", self.data(name="Master of Architecture"))
         self.assertRedirects(r, reverse("admin:core_institution_change", args=[self.cst.pk]))
+
+
+class UserAdminTests(TestCase):
+    """Users page in SD Education's design: details, access cards, None/View/Edit areas, sign-in tiles."""
+
+    def setUp(self):
+        from django.contrib.auth.models import User
+        self.boss = User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1")
+        self.kim = User.objects.create_user("kim", "kim@example.com", "a-long-password-2", is_staff=True,
+                                            first_name="Kim")
+        self.client.force_login(self.boss)
+
+    def data(self, **extra):
+        return {"full_name": "Kim Lee Ng", "email": "kim@example.com", "username": "kim", "role": "staff",
+                "is_active": "on", "access_enquiry": "edit", "access_institution": "view", "access_program": "none",
+                "access_faq": "none", "access_costitem": "none", "_save": "Save", **extra}
+
+    def test_page_and_save(self):
+        url = reverse("admin:auth_user_change", args=[self.kim.pk])
+        r = self.client.get(url)
+        for text in ("Their details", "What they can do", "No staff access", "Admin access", "Set all", "Sign-in",
+                     "Set a new password", "Email a reset link", "Can sign in"):
+            self.assertContains(r, text)
+        self.assertEqual(self.client.post(url, self.data()).status_code, 302)
+        self.kim.refresh_from_db()
+        self.assertEqual((self.kim.first_name, self.kim.last_name, self.kim.is_staff), ("Kim", "Lee Ng", True))
+        self.assertTrue(self.kim.has_perm("core.change_enquiry"))
+        self.assertTrue(self.kim.has_perm("core.view_institution"))
+        self.assertFalse(self.kim.has_perm("core.change_institution"))
+
+    def test_no_lockout_and_no_delete(self):
+        r = self.client.post(reverse("admin:auth_user_change", args=[self.boss.pk]),
+                             self.data(full_name="Boss", email="boss@example.com", username="boss", role="none"))
+        self.boss.refresh_from_db()
+        self.assertTrue(self.boss.is_superuser and self.boss.is_active)  # own access can't be changed
+        self.assertEqual(self.client.get(reverse("admin:auth_user_delete", args=[self.kim.pk])).status_code, 403)
+
+    def test_add_and_reset_link(self):
+        r = self.client.post(reverse("admin:auth_user_add"), {
+            "full_name": "Pema Dorji", "email": "Pema@Example.com", "username": "", "role": "staff",
+            "password1": "a-good-password-77", "password2": "a-good-password-77", "_save": "Add user"})
+        from django.contrib.auth.models import User
+        pema = User.objects.get(email="pema@example.com")
+        self.assertRedirects(r, reverse("admin:auth_user_change", args=[pema.pk]))
+        self.assertEqual((pema.username, pema.first_name, pema.is_staff), ("pema", "Pema", True))
+        self.client.post(reverse("admin:auth_user_send_reset", args=[pema.pk]))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("/account/reset/", mail.outbox[0].body)

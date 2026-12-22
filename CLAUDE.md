@@ -101,6 +101,17 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   date box for Apply by, a "checked with the college" switch = `details_confirmed`), "Details" (Description, Entry
   requirements; not on the website), side panel: Show on website switch, Save, Its college, Delete. No help lines,
   examples as placeholders. Opened from a college page (`?from=college`), Save goes back to that college.
+- Admin users page in SD Education's design (decided; `core/user_admin.py`, `admin/auth/user/change_form.html` for add
+  and change, `.ua-*` in `admin.css`, on the same `.ia-*` cards): "Their details" (one Full name box, split on save:
+  first word = first name; Email address; Username), "What they can do" (cards Staff / Administrator / No staff access,
+  title only), "Admin access" (None / View / Edit per area, grouped cards with "Set all", `AREAS`/`ACCESS_GROUPS`,
+  `apply_area_access` sets the user's own `core` permissions; `data-acg-all` in `admin_ui.js`), "Sign-in" tiles
+  (Password: Set a new password / Email a reset link (`auth_user_send_reset`, the "Forgot your password?" email; mail
+  failures show a message), Two-step sign-in, Last signed in, Joined); side panel "Can sign in" switch + Save. Add
+  user: details, Staff/Administrator, a password you choose; then their page opens to set access. No deleting users
+  (switch "Can sign in" off: enquiries keep who handled them); you can't change your own access or switch yourself off;
+  the last active administrator stays one. List: Name, Email, Access, Account, Two-step, Last signed in; filters
+  Account and Access. Groups are not in the admin (access is set per person).
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).
