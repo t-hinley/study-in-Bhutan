@@ -1,20 +1,54 @@
 {% extends "base.html" %}
 {% block title %}{{ inst.name }} – Study in Bhutan{% endblock %}
 {% block content %}
-<section class="band phead"><div class="wrap">
-  <p class="crumbs"><a href="{% url 'core:programs' %}">Programs</a>{% if inst.parent %} › <a href="{{ inst.parent.get_absolute_url }}">{{ inst.parent.name }}</a>{% endif %}</p>
-  <div class="ihead"><span class="badge big" style="background:{{ inst.colour }}">{{ inst.label }}</span>
-  <div><h1 class="pageh">{{ inst.name }}</h1>{% if inst.place %}<p class="inst">{{ inst.place }}</p>{% endif %}</div></div>
-  {% if inst.description %}<p class="lead">{{ inst.description }}</p>{% endif %}
-  {% if inst.website_url %}<p><a href="{{ inst.website_url }}" rel="noopener">Visit the {{ inst.label }} website ↗</a></p>{% endif %}
+{% comment %}University or college page, laid out like SD Education's institution pages: a header panel (badge, name,
+place, quick facts, buttons), college cards with level chips and a "View college" footer, then a maroon band.{% endcomment %}
+<section class="band ihero-band"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a><span aria-hidden="true">›</span><a href="{% url 'core:programs' %}">Programs</a>{% if inst.parent %}<span aria-hidden="true">›</span><a href="{{ inst.parent.get_absolute_url }}">{{ inst.parent.label }}</a>{% endif %}<span aria-hidden="true">›</span><span aria-current="page">{{ inst.label }}</span></nav>
+  <div class="ihero">
+    <div class="ihero-logo" style="--ic:{{ inst.colour }}"><span>{{ inst.label }}</span></div>
+    <div class="ihero-txt">
+      {% if inst.parent %}<p class="ihero-kicker">Part of <a href="{{ inst.parent.get_absolute_url }}">{{ inst.parent.name }}</a></p>{% endif %}
+      <h1 class="pageh">{{ inst.name }}</h1>
+      {% if inst.place %}<p class="ihero-place"><svg class="ipin" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ inst.place }}</p>{% endif %}
+      {% if inst.description %}<p class="lead">{{ inst.description }}</p>{% endif %}
+      <ul class="ifacts">
+        {% if colleges %}<li><b>{{ colleges|length }}</b> college{{ colleges|length|pluralize }}</li>{% endif %}
+        {% if program_count %}<li><b>{{ program_count }}</b> program{{ program_count|pluralize }}</li>{% endif %}
+        {% for l in levels_here %}<li>{{ l }}</li>{% endfor %}
+      </ul>
+      <div class="ihero-btns">
+        {% if colleges %}<a class="btn" href="{% url 'core:programs' %}?college={{ inst.slug }}">See all programs<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>{% elif programs %}<a class="btn" href="#programs">View programs<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>{% endif %}
+        {% if inst.website_url %}<a class="btn alt" href="{{ inst.website_url }}" target="_blank" rel="noopener">{{ inst.label }} website<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="sr"> (opens in a new tab)</span></a>{% endif %}
+      </div>
+    </div>
+  </div>
 </div></section>
-{% if colleges %}<section class="band"><div class="wrap">
-  <h2>{{ colleges|length }} colleges</h2>
-  <div class="unis">{% for c in colleges %}<a class="uni" href="{{ c.get_absolute_url }}"><span class="badge big" style="background:{{ c.colour }}">{{ c.label }}</span><span><b>{{ c.name }}</b><small>{% if c.town %}{{ c.town }} · {% endif %}{{ c.n }} program{{ c.n|pluralize }}</small></span></a>{% endfor %}</div>
-  <p class="gap"><a class="btn alt" href="{% url 'core:programs' %}?college={{ inst.slug }}">See all programs at {{ inst.label }}</a></p>
+
+{% if colleges %}<section class="band" id="colleges"><div class="wrap">
+  <h2>Our {{ colleges|length }} college{{ colleges|length|pluralize }}</h2>
+  <ul class="igrid">{% for c in colleges %}
+    <li class="icard" style="--ic:{{ c.colour }}">
+      <div class="ilogobox"><span>{{ c.label }}</span></div>
+      <div class="ibody">
+        {% if c.levels %}<p class="ichips">{% for l in c.levels %}<span>{{ l }}</span>{% endfor %}</p>{% endif %}
+        <h3><a href="{{ c.get_absolute_url }}">{{ c.name }}</a></h3>
+        <p class="imeta">{% if c.town %}<svg class="ipin" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ c.town }} · {% endif %}{{ c.n }} program{{ c.n|pluralize }}</p>
+        <span class="igo"><span>View college</span><span class="igo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+      </div>
+    </li>{% endfor %}
+  </ul>
 </div></section>{% endif %}
-{% if programs %}<section class="band progs"><div class="wrap">
-  <h2>Programs</h2>
-  <div class="grid">{% for p in programs %}{% include "core/_program_card.html" %}{% endfor %}</div>
+
+{% if programs %}<section class="band progs" id="programs"><div class="wrap">
+  <h2>Programs{% if colleges %} at {{ inst.label }}{% endif %}</h2>
+  <div class="grid">{% for p in programs %}{% include "core/_program_card.html" with here=inst %}{% endfor %}</div>
 </div></section>{% endif %}
+
+<section class="band"><div class="wrap">
+  <div class="icta">
+    <div><h2>Interested in {{ inst.label }}?</h2><p>Our counsellors help you choose a program and apply, free of charge.</p></div>
+    <div class="icta-btns"><a class="btn saf" href="{% url 'core:apply' %}">Ask about studying here<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+</div></section>
 {% endblock %}
