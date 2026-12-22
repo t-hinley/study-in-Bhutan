@@ -22,11 +22,25 @@
 </div></section>
 
 <section class="band progs" id="programs"><div class="wrap">
-  <div class="hd"><h2>Find your program</h2><a class="btn alt" href="{% url 'core:programs' %}">See all {{ program_count }} programs</a></div>
-  <p class="note">{{ program_count }} program{{ program_count|pluralize }} at {{ institution_count }} college{{ institution_count|pluralize }}. Fees, intakes and deadlines are checked with each college; your counsellor confirms them before you apply.</p>
-  {% if universities %}<div class="unis">{% for u in universities %}<a class="uni" href="{{ u.get_absolute_url }}"><span class="badge big" style="background:{{ u.colour }}">{{ u.label }}</span><span><b>{{ u.name }}</b><small>{% if u.college_list %}{{ u.college_list|length }} colleges · {% endif %}{{ u.program_total }} program{{ u.program_total|pluralize }}</small></span></a>{% endfor %}</div>{% endif %}
-  <div class="chips" role="group" aria-label="Field of study">{% for f in fields %}<a class="chip" href="{% url 'core:programs' %}?field={{ f|urlencode }}">{{ f }}</a>{% endfor %}</div>
-  {% if featured %}<h3 class="sub">Programs to explore</h3><div class="grid">{% for p in featured %}{% include "core/_program_card.html" %}{% endfor %}</div>{% endif %}
+  <div class="hd"><h2>Find your program</h2><a class="btn alt" href="{% url 'core:programs' %}">See all {{ program_count }} programs<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <p class="note">{{ program_count }} program{{ program_count|pluralize }} at {{ institution_count }} college{{ institution_count|pluralize }}. Choose a field of study to see its programs. Your counsellor confirms fees, intakes and deadlines with the college before you apply.</p>
+  {% comment %}One tile per field of study (views._field_tiles, icons in content.FIELD_ICONS); each opens the Programs page for that field.{% endcomment %}
+  <ul class="ftiles">{% for t in field_tiles %}
+    <li class="ftile {{ t.colour }}">
+      <span class="ftile-ico" aria-hidden="true"><svg viewBox="0 0 24 24">{{ t.icon|safe }}</svg></span>
+      <h3><a href="{% url 'core:programs' %}?field={{ t.name|urlencode }}">{{ t.name }}</a></h3>
+      <p class="ftile-n"><b>{{ t.n }}</b> program{{ t.n|pluralize }} · {{ t.colleges }} college{{ t.colleges|pluralize }}</p>
+      {% if t.levels %}<p class="ftile-lv">{% for l in t.levels %}<span>{{ l }}</span>{% endfor %}</p>{% endif %}
+      <span class="igo"><span>View programs</span><span class="igo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+    </li>{% endfor %}
+    <li class="ftile ftile-ask">
+      <span class="ftile-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1v.5M12 16.5h.01"/></svg></span>
+      <h3><a href="{% url 'core:apply' %}">Not sure yet?</a></h3>
+      <p class="ftile-n">Tell us what you'd like to study and a counsellor helps you choose, free of charge.</p>
+      <span class="igo"><span>Ask a counsellor</span><span class="igo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+    </li>
+  </ul>
+  {% if universities %}<div class="fwhere"><span class="fwhere-t">Where you can study</span>{% for u in universities %}<a class="fwhere-u" href="{{ u.get_absolute_url }}"><span class="badge" style="background:{{ u.colour }}">{{ u.label }}</span><b>{{ u.name }}</b><small>{% if u.college_list %}{{ u.college_list|length }} colleges · {% endif %}{{ u.program_total }} program{{ u.program_total|pluralize }}</small><svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>{% endfor %}</div>{% endif %}
 </div></section>
 
 <section class="band" id="how"><div class="wrap">

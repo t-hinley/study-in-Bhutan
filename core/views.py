@@ -26,9 +26,28 @@ def home(request):
         "faqs": Faq.objects.filter(is_active=True), "costs": CostItem.objects.all(),
         "program_count": programs.count(),
         "institution_count": Institution.objects.filter(show_on_website=True, programs__is_active=True).distinct().count(),
-        "featured": _sorted(programs, "deadline")[:6],
+        "field_tiles": _field_tiles(programs),
         "universities": _top_institutions(),
     })
+
+
+def _field_tiles(programs):
+    """Home page tiles: each field of study with programs, how many, at how many colleges, and its levels."""
+    names, order = dict(LEVELS), [v for v, _ in LEVELS]
+    rows = {}
+    for field, level, inst in programs.values_list("field", "level", "institution_id"):
+        r = rows.setdefault(field, {"n": 0, "levels": set(), "colleges": set()})
+        r["n"] += 1
+        r["levels"].add(level)
+        r["colleges"].add(inst)
+    tiles = []
+    for i, (field, _) in enumerate(FIELDS):
+        if field in rows:
+            r = rows[field]
+            tiles.append({"name": field, "n": r["n"], "colleges": len(r["colleges"]), "colour": "fc%d" % (i % 8),
+                          "icon": content.FIELD_ICONS.get(field, ""),
+                          "levels": [names[v] for v in order if v in r["levels"]]})
+    return tiles
 
 
 def _top_institutions():

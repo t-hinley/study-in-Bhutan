@@ -47,3 +47,17 @@ STEPS = [
 
 VISA_GUIDE_URL = ("https://www.doi.gov.bt/wp-content/uploads/2026/05/"
                   "VisaEntry-Permit-Guideline-for-International-Students-2026.pdf")
+
+
+# Home page "Find your program": one tile per field of study (models.FIELDS), with a line icon (SVG inner
+# markup, 24x24 viewBox, drawn with stroke="currentColor") and a colour class (.fc0-.fc7 in site.css).
+FIELD_ICONS = {
+    "Engineering & IT": '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M9 9l-2 1.5L9 12M15 9l2 1.5-2 1.5"/>',
+    "Architecture": '<path d="M3 21h18M5 21V10l7-6 7 6v11"/><path d="M9 21v-6h6v6"/>',
+    "Business": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    "Education": '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>',
+    "Health": '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9 11h6M12 8v6"/>',
+    "Science": '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
+    "Environment & agriculture": '<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19l7-7"/>',
+    "Humanities & culture": '<path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2"/><path d="M8 8h6M8 12h5"/>',
+}
