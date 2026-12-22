@@ -283,7 +283,6 @@ details p{margin:8px 0 0}
 .hstep-ico{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--saf2);color:var(--maroon)}
 .hstep-ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .hstep:last-child .hstep-ico{background:var(--maroon);color:#fff}
-.hstep-n{padding:3px 11px;border-radius:99px;background:#f7efe9;color:var(--maroon);font-size:13px;font-weight:700}
 .hstep h3{margin:0 0 6px;font-size:20px;line-height:1.2}
 .hstep p{margin:0;font-size:15.5px;color:var(--soft);line-height:1.5}
 @media(max-width:1000px){.hsteps{grid-template-columns:repeat(2,minmax(0,1fr))}.hstep:nth-child(2)::after{display:none}}
@@ -318,3 +317,32 @@ details p{margin:8px 0 0}
 /* Home: "Choose a study area" a little smaller, and "Where you can study" the same size and style (decided). */
 #programs .hd h2,#programs .fwhere-t{font-size:clamp(28px,3.2vw,36px);font-weight:800;line-height:1.05;letter-spacing:-.02em;text-transform:none;color:var(--maroon);margin:0 0 .4em}
 #programs .fwhere-t{margin-bottom:16px}
+
+/* ---- FAQ (home): heading on the left, one panel of numbered questions with a chevron ---- */
+.faqx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);gap:clamp(24px,4.5vw,64px);align-items:start}
+.faqx-side{position:sticky;top:96px}
+.faqx-side h2{margin-bottom:.3em}
+.faqx-side>p{margin:0;color:var(--soft);font-size:16.5px}
+.faqx-list{background:var(--bg);border:1px solid var(--line);border-radius:20px;box-shadow:0 6px 20px rgba(42,18,22,.05);overflow:hidden}
+.faqx-q{border:0;border-bottom:1px solid var(--line);padding:0;position:relative;transition:background-color .2s}
+.faqx-q:last-child{border-bottom:0}
+.faqx-q::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--maroon);transform:scaleY(0);transition:transform .2s}
+.faqx-q[open]{background:#fffaf4}
+.faqx-q[open]::before{transform:scaleY(1)}
+.faqx-q summary{list-style:none;display:flex;align-items:center;gap:16px;padding:20px 24px;font-size:18px;font-weight:700;color:var(--ink)}
+.faqx-q summary::-webkit-details-marker{display:none}
+.faqx-q summary:hover .faqx-t,.faqx-q[open] .faqx-t{color:var(--maroon)}
+.faqx-t{flex:1;min-width:0}
+.faqx-q summary i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--maroon);transition:transform .25s,background-color .2s,color .2s,border-color .2s}
+.faqx-q summary i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.faqx-q summary:hover i{border-color:var(--maroon)}
+.faqx-q[open] summary i{transform:rotate(180deg);background:var(--maroon);border-color:var(--maroon);color:#fff}
+.faqx-a{padding:0 24px 22px}
+.faqx-a p{margin:0;color:var(--soft);font-size:16.5px;line-height:1.65;max-width:none}
+/* Smooth opening where the browser supports it; elsewhere it simply opens. */
+.faqx-list{interpolate-size:allow-keywords}
+.faqx-q::details-content{height:0;overflow:clip;transition:height .25s ease,content-visibility .25s allow-discrete}
+.faqx-q[open]::details-content{height:auto}
+@media (prefers-reduced-motion:reduce){.faqx-q,.faqx-q::before,.faqx-q summary i,.faqx-q::details-content{transition:none}}
+@media(max-width:900px){.faqx{grid-template-columns:minmax(0,1fr);gap:20px}.faqx-side{position:static}}
+@media(max-width:600px){.faqx-q summary{padding:16px 16px;gap:12px;font-size:17px}.faqx-a{padding:0 16px 18px}}

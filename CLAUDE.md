@@ -124,12 +124,17 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).
 - Home "How applying works" (`#how`, `.hsteps`/`.hstep`): no label above the heading (decided), four step cards
-  (`content.STEPS`; icon by position, "Step N" pill, the last icon filled maroon) joined by arrows on wide screens; no buttons
+  (`content.STEPS`; icon by position, no "Step N" pill (removed, decided; the `<ol>` keeps the order), the last icon filled maroon) joined by arrows on wide screens; no buttons
   or text under the steps (decided: "Choose a study area" and "Not sure yet? Ask us" removed). Stacks on phones.
 - Home "Living in Bhutan" (`#living`, `.lv-*`): kicker "Before you arrive", three info cards with icons (Where you
   live, Student visa, Money) beside a "Rough monthly costs" card (maroon header, each `CostItem` with its amount as a
   "US$ ..." pill, the guide note at the bottom). The Department of Immigration guideline link opens in a new tab
   (`target="_blank" rel="noopener"`, an external-link icon and screen-reader text "(opens in a new tab)").
+- Home FAQ "Questions students ask" (`#faq`, `.faqx*`; a layout common on education sites, decided): heading and a
+  short line on the left (sticky on wide screens); on the right one white panel of questions (no numbers, decided),
+  each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
+  maroon left edge. The first is open; opening one closes the others (`<details name="faq">`); it slides open where the
+  browser supports it. No buttons or links in this section (decided). One column under 900px.
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
   offset underline; breadcrumbs muted, no underline, current page bold.
