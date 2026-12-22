@@ -142,6 +142,7 @@ class SiteTests(TestCase):
         self.assertContains(r, "<b>1</b> college")
         self.assertContains(r, "View college")
         self.assertContains(r, "What you can study at RUB")
+        self.assertContains(r, 'href="#study"')  # the university page keeps its button
         self.assertContains(r, 'href="/programs/engineering-it/"')
         self.assertContains(r, 'class="smx-yes"')
         self.assertNotContains(r, self.civil.name)
@@ -150,7 +151,7 @@ class SiteTests(TestCase):
     def test_college_page_shows_study_areas(self):
         r = self.client.get(self.rtc.get_absolute_url())
         self.assertContains(r, "What you can study here")
-        self.assertContains(r, 'href="#study"')
+        self.assertNotContains(r, 'href="#study"')  # no "What you can study" button on a college page
         self.assertContains(r, "Humanities &amp; culture")
         self.assertNotContains(r, self.ba.name)
         self.assertNotContains(r, "Business")  # its only Business program is hidden
