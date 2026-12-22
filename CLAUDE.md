@@ -82,7 +82,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `Institution.logo_url` with a version for caching; hidden colleges' logos only for staff), not by Nginx. Shown in the
   round logo (`core/_logo.html`: the picture on white inside the coloured ring; without a logo the short name on the
   colour) on college/university pages, college cards and "Where you can study". Nginx `client_max_body_size 3m`.
-- Admin college page (`InstitutionAdmin`, `InstitutionForm`, `admin/core/institution/change_form.html` + `_field.html`,
+- Admin college page (`InstitutionAdmin`, `InstitutionForm`, `admin/core/institution/change_form.html` + `admin/_ia_field.html`,
   `.ia-*` in `admin.css`): cards "Institution" (Name, Short name and Website, Description), "Where it is" (Part of: only
   universities, no add/edit icons, "Not part of a university"; Town; Dzongkhag), "Logo" (round preview "How it looks on
   the website", "Choose picture" with the file name, "Remove the logo", Colour picker; live preview in `admin_ui.js`
@@ -90,6 +90,12 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   "+ Add program" with `?institution=`), side panel: Show on website switch, Order in lists, Page address after
   "/colleges/", Save, See it on the website, Delete. No help lines, examples as placeholders. View-only users get the
   standard page.
+- Admin program page (`ProgramAdmin`, `ProgramForm`, `admin/core/program/change_form.html`, same `.ia-*` cards and
+  `admin/_ia_field.html`): "Program" (Program name; College (no add/edit icons, "Select college") and Duration; Study
+  area and Level), "Fees, intakes and deadline" (Yearly fee and Fee note, Intakes with "Current intakes" chips and a
+  date box for Apply by, a "checked with the college" switch = `details_confirmed`), "Details" (Description, Entry
+  requirements; not on the website), side panel: Show on website switch, Save, Its college, Delete. No help lines,
+  examples as placeholders. Opened from a college page (`?from=college`), Save goes back to that college.
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).

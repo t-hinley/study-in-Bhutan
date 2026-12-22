@@ -1,0 +1,66 @@
+{% extends "admin/change_form.html" %}
+{% comment %}Program page in the admin, in cards like the college page: Program, Fees intakes and deadline, Details
+(not shown on the website), side panel with Save.
+View-only users get the standard page.{% endcomment %}
+
+{% block field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% else %}
+{% with f=adminform.form %}
+{% if f.non_field_errors %}<div class="ia-err ia-err-top">{{ f.non_field_errors|join:" " }}</div>{% endif %}
+<div class="ia-page">
+  <div class="ia-main">
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span>Program</h2>
+      <div class="ia-grid">
+        {% include "admin/_ia_field.html" with f=f.name wide=1 %}
+        {% include "admin/_ia_field.html" with f=f.institution %}
+        {% include "admin/_ia_field.html" with f=f.duration %}
+        {% include "admin/_ia_field.html" with f=f.field %}
+        {% include "admin/_ia_field.html" with f=f.level %}
+      </div>
+    </section>
+
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Fees, intakes and deadline</h2>
+      <p class="ia-note">Intakes show on the study area page. The fee and deadline are for staff and counsellors.</p>
+      <div class="ia-grid">
+        {% include "admin/_ia_field.html" with f=f.fee_usd %}
+        {% include "admin/_ia_field.html" with f=f.fee_note %}
+        <div class="ia-field{% if f.intakes.errors %} has-error{% endif %}">
+          <label for="{{ f.intakes.id_for_label }}">Intakes</label>{{ f.intakes }}
+          <p class="ia-hint">A month repeats every year. Add "| open" while applications are open.</p>
+          {% if f.intakes.errors %}<div class="ia-err">{{ f.intakes.errors|join:" " }}</div>{% endif %}
+          {% if original.intake_list %}<p class="ia-intakes"><span>Current intakes:</span>{% for i in original.intake_list %}<b{% if i.open %} class="is-open"{% endif %}>{{ i.label }}{% if i.open %} · open{% endif %}</b>{% endfor %}</p>{% endif %}
+        </div>
+        {% include "admin/_ia_field.html" with f=f.apply_by %}
+      </div>
+      <label class="ia-switch ia-switch-in" for="{{ f.details_confirmed.id_for_label }}"><span>Fee, intakes and deadline checked with the college</span>{{ f.details_confirmed }}<i aria-hidden="true"></i></label>
+    </section>
+
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2"/><path d="M8 8h6M8 12h5"/></svg></span>Details</h2>
+      <p class="ia-note">For staff and counsellors: not shown on the website.</p>
+      <div class="ia-grid">
+        {% include "admin/_ia_field.html" with f=f.description wide=1 %}
+        {% include "admin/_ia_field.html" with f=f.entry_requirements wide=1 %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="ia-side">
+    <section class="ia-card ia-save">
+      <label class="ia-switch" for="{{ f.is_active.id_for_label }}"><span>Show on website</span>{{ f.is_active }}<i aria-hidden="true"></i></label>
+      <p class="ia-hint ia-sidehint">Counts towards its study area and level on the website (the program name isn't shown).</p>
+      <button type="submit" name="_save" class="ia-btn">Save</button>
+      {% if original %}<div class="ia-links">
+        <a href="{% url 'admin:core_institution_change' original.institution_id %}">Its college</a>
+        {% if has_delete_permission %}<a class="ia-del" href="{% url 'admin:core_program_delete' original.pk %}">Delete</a>{% endif %}
+      </div>{% endif %}
+    </section>
+  </aside>
+</div>
+{% endwith %}
+{% endif %}{% endblock %}
+
+{% block inline_field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}{% if not has_change_permission and not add %}{{ block.super }}{% endif %}{% endblock %}
+{% block object-tools %}{% endblock %}

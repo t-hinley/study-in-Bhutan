@@ -122,25 +122,67 @@ class InstitutionAdmin(admin.ModelAdmin):
         return super().render_change_form(request, context, add, change, form_url, obj)
 
 
+class ProgramForm(forms.ModelForm):
+    """The program page in the admin: plain boxes, examples as placeholders, a date box for Apply by."""
+
+    class Meta:
+        model = Program
+        fields = ("institution", "name", "field", "level", "duration", "fee_usd", "fee_note", "intakes", "apply_by",
+                  "details_confirmed", "description", "entry_requirements", "is_active")
+        widgets = {
+            "name": forms.TextInput(attrs={"placeholder": "For example Bachelor of Engineering in Civil Engineering"}),
+            "duration": forms.TextInput(attrs={"placeholder": "For example 4 years, full time"}),
+            "fee_usd": forms.NumberInput(attrs={"min": 0, "placeholder": "Empty: fee on request"}),
+            "fee_note": forms.TextInput(attrs={"placeholder": "For example Nu 95,000 for SAARC students"}),
+            "intakes": forms.Textarea(attrs={"rows": 3, "placeholder": "One a line, for example\nJul | open\nFeb 2027"}),
+            "apply_by": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "description": forms.Textarea(attrs={"rows": 3, "placeholder": "What students learn and who it suits"}),
+            "entry_requirements": forms.Textarea(attrs={"rows": 3, "placeholder": "For example Class XII with 60% in Maths and Physics"}),
+            "is_active": forms.CheckboxInput(attrs={"class": "sd-native"}),
+            "details_confirmed": forms.CheckboxInput(attrs={"class": "sd-native"}),
+        }
+        labels = {"field": "Study area", "fee_usd": "Yearly fee (US$)", "details_confirmed": "Details checked with the college"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        widget = self.fields["institution"].widget
+        self.fields["institution"].widget = getattr(widget, "widget", widget)  # no edit/add icons
+        self.fields["institution"].label = "College"
+        self.fields["institution"].empty_label = "Select college"
+        self.fields["field"].choices = [("", "Select study area")] + list(self.fields["field"].choices)[1:]
+        self.fields["level"].choices = [("", "Select level")] + list(self.fields["level"].choices)[1:]
+        for f in self.fields.values():
+            f.help_text = ""
+
+
 @admin.register(Program)
 class ProgramAdmin(admin.ModelAdmin):
+    """Cards page (`admin/core/program/change_form.html`): Program, Fees intakes and deadline, Details, side panel."""
+    form = ProgramForm
+    change_form_template = "admin/core/program/change_form.html"
     list_display = ("name", "institution", "level", "field", "fee_cell", "apply_by", "details_confirmed", "is_active")
     list_filter = ("is_active", "details_confirmed", "level", "field", "institution")
     list_editable = ("is_active",)
     search_fields = ("name", "institution__name", "institution__short_name")
     list_select_related = ("institution",)
     list_per_page = 50
-    save_as = True
-    fieldsets = (
-        (None, {"fields": ("institution", "name", "level", "field", "duration")}),
-        ("Fees, intakes and deadline", {"fields": ("fee_usd", "fee_note", "intakes", "apply_by", "details_confirmed")}),
-        ("Page text", {"fields": ("description", "entry_requirements")}),
-        ("Website", {"fields": ("is_active", "slug")}),
-    )
 
     @admin.display(description="Yearly fee", ordering="fee_usd")
     def fee_cell(self, obj):
         return f"US${obj.fee_usd:,}" if obj.fee_usd else "-"
+
+    def _back_to_college(self, request, obj, default):
+        # Opened from a college page ("+ Add program" or a program in its list): plain Save goes back there.
+        if "_save" in request.POST and request.GET.get("from") == "college" and obj.institution_id:
+            from django.shortcuts import redirect
+            return redirect("admin:core_institution_change", obj.institution_id)
+        return default
+
+    def response_add(self, request, obj, post_url_continue=None):
+        return self._back_to_college(request, obj, super().response_add(request, obj, post_url_continue))
+
+    def response_change(self, request, obj):
+        return self._back_to_college(request, obj, super().response_change(request, obj))
 
 
 @admin.register(Faq)

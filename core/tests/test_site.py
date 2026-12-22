@@ -367,3 +367,38 @@ class LogoTests(TestCase):
             self.assertContains(self.post(logo=f), message, msg_prefix=f.name)
         self.cst.refresh_from_db()
         self.assertFalse(self.cst.logo)
+
+
+class ProgramAdminTests(TestCase):
+    """Admin program page in cards; opened from a college, Save goes back to that college."""
+
+    def setUp(self):
+        from django.contrib.auth.models import User
+        self.cst = Institution.objects.create(name="College of Science and Technology", short_name="CST")
+        self.p = Program.objects.create(institution=self.cst, name="Bachelor of Architecture", level="Bachelor",
+                                        field="Architecture", intakes="Jul | open")
+        self.client.force_login(User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1"))
+
+    def data(self, **extra):
+        return {"institution": self.cst.pk, "name": "Bachelor of Architecture", "field": "Architecture",
+                "level": "Bachelor", "duration": "5 years", "fee_usd": "", "fee_note": "", "intakes": "Jul | open",
+                "apply_by": "2027-05-31", "description": "", "entry_requirements": "", "is_active": "on", "_save": "Save",
+                **extra}
+
+    def test_card_page(self):
+        r = self.client.get(reverse("admin:core_program_change", args=[self.p.pk]))
+        for text in ("Fees, intakes and deadline", "Details", "Show on website", "Select study area", "Current intakes",
+                     "Its college", 'type="date"'):
+            self.assertContains(r, text)
+        self.assertNotContains(r, "related-widget-wrapper-link")
+        self.assertEqual(self.client.get(reverse("admin:core_program_add") + "?institution=%d" % self.cst.pk).status_code, 200)
+
+    def test_save_goes_back(self):
+        url = reverse("admin:core_program_change", args=[self.p.pk])
+        r = self.client.post(url + "?from=college", self.data())
+        self.assertRedirects(r, reverse("admin:core_institution_change", args=[self.cst.pk]))
+        self.p.refresh_from_db()
+        self.assertEqual((self.p.duration, str(self.p.apply_by)), ("5 years", "2027-05-31"))
+        self.assertRedirects(self.client.post(url, self.data()), reverse("admin:core_program_changelist"))
+        r = self.client.post(reverse("admin:core_program_add") + "?from=college", self.data(name="Master of Architecture"))
+        self.assertRedirects(r, reverse("admin:core_institution_change", args=[self.cst.pk]))
