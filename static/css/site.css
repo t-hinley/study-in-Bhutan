@@ -55,8 +55,8 @@ nav.top .links{display:flex;gap:4px 16px;flex-wrap:wrap}
 nav.top .links a{color:var(--ink);text-decoration:none;font-weight:500;padding:6px 0}
 nav.top .links a:hover,nav.top .links a[aria-current]{color:var(--maroon)}
 nav.top .links a[aria-current]{box-shadow:inset 0 -2px var(--saf)}
-/* Header design B (decided): contact strip, links on the right with a saffron underline under the current page, a thin
-   divider, an outlined "Ask a counsellor" and Apply now. */
+/* Header design B (decided): contact strip, links on the right with a saffron underline under the current page, then
+   Apply now (one button: "Ask a counsellor" went to the same form, removed, decided). */
 .tstrip{background:var(--maroon);color:#f6e3da;font-size:14px}
 .tstrip .wrap{display:flex;align-items:center;gap:6px 24px;flex-wrap:wrap;padding:7px max(5vw,16px)}
 .tstrip a{display:inline-flex;align-items:center;gap:7px;color:inherit;text-decoration:none}
@@ -66,11 +66,6 @@ nav.top .links a[aria-current]{box-shadow:inset 0 -2px var(--saf)}
 nav.top .wrap{gap:8px 28px}
 nav.top .links{gap:4px 30px}
 nav.top .links a{font-weight:600;font-size:17px;color:#3b2a2e;padding:8px 0}
-.nav-div{width:1px;height:30px;background:var(--line)}
-.nav-ask{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--maroon);font-weight:700;text-decoration:none;white-space:nowrap;transition:border-color .15s,background .15s}
-.nav-ask:hover{border-color:var(--maroon);background:var(--saf2)}
-.nav-ask svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:1180px){nav.top .links{gap:4px 22px}.nav-div,.nav-ask{display:none}}
 @media(max-width:700px){.tstrip{display:none}}
 /* Menu button for small screens (decided): logo on the left, then the button and Apply now on the right; the links open
    as a panel under the header. Only with JavaScript (nav.top.has-menu); without it the links stay a scrolling row. */

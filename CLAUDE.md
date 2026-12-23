@@ -322,12 +322,12 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   Knowledge Meets Happiness" under it, as on the printed logo (decided): navy (#0a2642) Cormorant Garamond italics, the printed logo's tagline font (self-hosted, OFL, 600 italic
   only, `fonts.css`; 11px, 10px on phones, decided) between two
   short saffron-to-orange lines; no "STUDY IN BHUTAN" text beside it (decided: the mark already says it).
-- Header design B (decided from three mock-ups, December 2026; `base.html`, `.tstrip`, `.nav-div`, `.nav-ask` in
+- Header design B (decided from three mock-ups, December 2026; `base.html`, `.tstrip` in
   `site.css`): a maroon contact strip above the header (phone and email from `content.CONTACT` as tel:/mailto: links with
   saffron icons, "Free help from our counsellors" on the right; it scrolls away, only the white header stays on top;
   hidden at 700px and under), then the logo, the links on the right (bold, the current page maroon with a saffron
-  underline), a thin divider, an outlined "Ask a counsellor" (enquiry form) and Apply now. The divider and Ask a
-  counsellor are hidden at 1180px and under.
+  underline), then Apply now (one button only, decided: an "Ask a counsellor" button beside it went to the same form and
+  was removed).
 - Top menu on small screens (900px and under, decided from the owner's sketch): logo on the left, then a menu button
   (three lines, a cross when open; `.menubtn`, `data-menubtn`) and Apply now on the right; the links open as a white
   panel under the header (`nav.top.has-menu.menu-open`, `site.js`): Escape, a click outside or choosing a link closes
