@@ -148,8 +148,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   on the `.ia-*` cards and `.ua-stile` tiles): a header card (initial, name, what they want to study, Received date,
   a coloured stage pill), "Contact details" (email and phone as links, residence, citizenship), "What they want to
   study" (area, level, qualification, English; "From the old program pages" only when filled), "Their message";
-  side panel "Progress": Stage, Counsellor (staff only, no add/edit icons, "Nobody yet"), Staff notes, Save, Email them /
-  Call. Only the progress boxes can be changed (the student's details come from the form). On phones the student's
+  side panel "Progress": Stage, Counsellor (staff only, no add/edit icons, "Nobody yet"), Staff notes, Save. Email and
+  Call buttons sit in the header card beside the name (`.eq-quick`, moved up from the side panel, decided; under the
+  name on phones). Counsellors (staff) use this same admin page. Only the progress boxes can be changed (the student's details come from the form). On phones the student's
   details come first. View-only users get the standard page.
 - Admin living cost page (`CostItemAdmin`, `CostItemForm`, `admin/core/costitem/change_form.html`, `.cost-prev*` in
   `admin.css`): card "Living cost" (Item, Per month after a "US$" prefix; examples as placeholders, no help lines), card
