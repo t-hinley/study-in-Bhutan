@@ -147,7 +147,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   Email and Country of citizenship, Country of residence and Mobile number), "What you'd like to study" (Study area,
   Study level, Highest qualification, English test and score), "Your question". Required boxes have a red star, the
   rest an "Optional" tag (no "(optional)" in the labels); the privacy note beside a "Send enquiry" button. Two a row,
-  one on phones and in the study area page's narrower column.
+  one on phones; on the study area page two a row on wide screens (over 1000px, where the form column gets 3/5 of the
+  width, decided) and one in between.
 - Admin enquiry page (`EnquiryAdmin`, `EnquiryAdminForm`, `admin/core/enquiry/change_form.html`, `.eq-*` in `admin.css`
   on the `.ia-*` cards and `.ua-stile` tiles): a header card (initial, name, what they want to study, Received date,
   a coloured stage pill), "Contact details" (email and phone as links, residence, citizenship), "What they want to
@@ -243,8 +244,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   empties and "Taking you back to the form in N seconds. Go back now"; after `views.THANKS_SECONDS` (6) it fades and
   goes back to the form page it came from (`session["enquiry_back"]`: `/apply/`, or the study area page `#enquire`),
   by a meta refresh (works without JavaScript) with the countdown in `site.js` (decided).
-- Study levels (`models.LEVELS`): Diploma, Bachelor's, Postgraduate diploma, Master's, PhD (migration 0007; CNR plans
-  PhD studies), Short course. A level shows on the website (chips, hero search, enquiry form, study area and college
+- Study levels (`models.LEVELS`): Diploma, Bachelor's, Postgraduate diploma, Master's, PhD (migration 0007), Short
+  course. PhD: CNR's Doctor of Philosophy in Climate Studies (on RUB's programme pages, rub.edu.bt, December 2026;
+  Environment & agriculture; duration, intakes and fees not given there, "checked with the college" off) is added by
+  migration 0014 (where CNR exists) and `seed_bhutan`, so PhD shows on the website. A level shows on the website (chips, hero search, enquiry form, study area and college
   tables) only once a program at that level is on the website; staff add the program in the admin.
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);

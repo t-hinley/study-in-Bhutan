@@ -52,6 +52,8 @@ COLLEGES = [
         ("Bachelor of Science in Sustainable Development", "Environment", "Bachelor", "4 years, full time"),
         ("Bachelor of Science in Food Science and Technology", "Science", "Bachelor", "4 years, full time"),
         ("Master of Science in Natural Resources Management", "Environment", "Master", "2 years, full time"),
+        # On RUB's programme list (rub.edu.bt, December 2026); duration not given there: check with CNR.
+        ("Doctor of Philosophy in Climate Studies", "Environment", "PhD", ""),
     ]),
     ("Gaeddu College of Business Studies", "Chukha", "Business college in Gedu.", [
         ("Bachelor of Business Administration", "Business", "Bachelor", "3 years, full time"),
