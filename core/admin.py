@@ -501,8 +501,9 @@ class HomeVideoForm(forms.ModelForm):
 
     class Meta:
         model = HomeVideo
-        fields = ("facebook_url", "title", "line", "length", "cover", "show_on_website")
+        fields = ("source", "video_file", "facebook_url", "title", "line", "length", "cover", "show_on_website")
         widgets = {
+            "source": forms.RadioSelect,
             "facebook_url": forms.URLInput(attrs={"placeholder": "https://www.facebook.com/<page>/videos/1234567890"}),
             "title": forms.TextInput(attrs={"placeholder": "For example See student life in Bhutan"}),
             "line": forms.TextInput(attrs={"placeholder": "For example Campus, culture and the mountains, in two minutes"}),

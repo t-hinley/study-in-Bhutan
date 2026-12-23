@@ -1,14 +1,32 @@
 {% load static %}{% comment %}Home page video (admin "Home page video"; spans two columns beside the second row of Why choose Bhutan).
-Until play is pressed it is only our cover picture and a play button: nothing loads from Facebook. site.js then swaps
-in Facebook's video player (data-fbvideo). Without JavaScript the link opens the video on Facebook in a new tab.{% endcomment %}
+Design (decided): one rounded frame with our cover, a saffron play button and the title, line and length over the
+bottom of the picture. Two sources (both kept, decided):
+- Uploaded video: our own player (site.js data-vplayer). Without JavaScript the browser's own player shows.
+- Facebook link: nothing loads from Facebook until play is pressed; site.js then loads Facebook's video player
+  (data-fbvideo) and covers Facebook's suggestions with our own panel when it is paused or ends. Without JavaScript
+  the link opens the video on Facebook in a new tab.
+Pause and end panels (both sources): Resume / Watch from the start, or Watch again. Nothing else is suggested.{% endcomment %}
 <figure class="whyvid">
-  <a class="whyvid-frame" href="{{ video.facebook_url }}" target="_blank" rel="noopener noreferrer" data-fbvideo="{{ video.embed_url }}" data-fbtitle="{{ video.title|default:'Video' }}">
-    <img src="{% if video.cover_url %}{{ video.cover_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="" loading="lazy" width="1280" height="720">
-    <span class="whyvid-shade" aria-hidden="true"></span>
-    <span class="whyvid-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-    {% if video.length %}<span class="whyvid-time">{{ video.length }}</span>{% endif %}
-    <span class="sr">Play the video{% if video.title %}: {{ video.title }}{% endif %} (plays from Facebook)</span>
-  </a>
-  {% if video.title or video.line %}<figcaption>{% if video.title %}<b>{{ video.title }}</b>{% endif %}{% if video.line %}<span>{{ video.line }}</span>{% endif %}</figcaption>{% endif %}
-  <p class="whyvid-note">Plays from Facebook, which may set its own cookies.</p>
+  {% if video.source == "upload" %}
+  <div class="whyvid-frame" data-vplayer>
+    <video src="{{ video.video_url }}" poster="{% if video.cover_url %}{{ video.cover_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" controls preload="none" playsinline{% if video.title %} aria-label="{{ video.title }}"{% endif %}></video>
+    <button type="button" class="whyvid-cover" data-vstart>
+  {% else %}
+  <div class="whyvid-frame" data-fbplayer>
+    <a class="whyvid-cover" href="{{ video.facebook_url }}" target="_blank" rel="noopener noreferrer" data-fbvideo="{{ video.embed_url }}" data-fbhref="{{ video.facebook_url }}" data-fbtitle="{{ video.title|default:'Video' }}">
+  {% endif %}
+      <img src="{% if video.cover_url %}{{ video.cover_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="" loading="lazy" width="1280" height="720">
+      <span class="whyvid-shade" aria-hidden="true"></span>
+      <span class="whyvid-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+      <span class="whyvid-info" aria-hidden="true">{% if video.title %}<b>{{ video.title }}</b>{% endif %}{% if video.line %}<span>{{ video.line }}</span>{% endif %}</span>
+      {% if video.length %}<span class="whyvid-time" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ video.length }}</span>{% endif %}
+      <span class="sr">Play the video{% if video.title %}: {{ video.title }}{% endif %}{% if video.length %} ({{ video.length }}){% endif %}{% if video.source != "upload" %}, plays from Facebook{% endif %}</span>
+  {% if video.source == "upload" %}</button>{% else %}</a>{% endif %}
+    <div class="whyvid-panel" data-vpanel hidden>
+      <p class="whyvid-ptitle" data-vpanel-title>Paused</p>
+      <button type="button" class="whyvid-pbtn" data-vresume><span class="whyvid-play whyvid-play--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><span data-vresume-text>Resume</span></button>
+      <button type="button" class="whyvid-plink" data-vrestart><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg>Watch from the start</button>
+    </div>
+  </div>
+  {% if video.source != "upload" %}<p class="whyvid-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Plays from Facebook, which may set its own cookies.</p>{% endif %}
 </figure>

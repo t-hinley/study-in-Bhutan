@@ -504,9 +504,35 @@ def cover_path(instance, filename):
     return f"covers/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
 
 
+VIDEO_MAX_BYTES = 200 * 1024 * 1024
+
+
+def validate_video(f):
+    """Home page video file: MP4 or WebM up to 200 MB, and the file really is one."""
+    ext = os.path.splitext(f.name)[1].lower()
+    if ext not in (".mp4", ".webm"):
+        raise ValidationError("Use an MP4 or WebM video.")
+    if f.size > VIDEO_MAX_BYTES:
+        raise ValidationError("The video is larger than 200 MB. Please use a shorter or smaller video.")
+    f.seek(0)
+    head = f.read(12)
+    f.seek(0)
+    ok = head[4:8] == b"ftyp" if ext == ".mp4" else head.startswith(b"\x1a\x45\xdf\xa3")
+    if not ok:
+        raise ValidationError("This file does not look like a real " + ext.lstrip(".").upper() + " video.")
+
+
+def video_path(instance, filename):
+    return f"videos/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
 class HomeVideo(models.Model):
     """The promotional video beside "Why choose Bhutan" on the home page (one row, made by migration 0008).
-    It plays from Facebook, loaded only after the visitor presses play."""
+    Two ways to play it (decided, both kept): an uploaded video in our own player (no Facebook, nothing suggested
+    after it), or a Facebook video link, loaded only after the visitor presses play."""
+    SOURCES = [("upload", "Uploaded video"), ("facebook", "Facebook link")]
+    source = models.CharField(max_length=10, choices=SOURCES, default="facebook", verbose_name="Play from")
+    video_file = models.FileField(upload_to=video_path, blank=True, validators=[validate_video], verbose_name="Video file")
     facebook_url = models.URLField(max_length=500, blank=True, verbose_name="Facebook video link")
     title = models.CharField(max_length=80, blank=True, default="See student life in Bhutan")
     line = models.CharField(max_length=140, blank=True, verbose_name="Short line")
@@ -530,13 +556,31 @@ class HomeVideo(models.Model):
                 raise ValidationError({"facebook_url": str(e)})
         if self.length and not re.fullmatch(r"\d{1,2}(:\d{2}){1,2}", self.length):
             raise ValidationError({"length": "Write it like 2:15."})
-        if self.show_on_website and not self.facebook_url:
+        if self.show_on_website and self.source == "facebook" and not self.facebook_url:
             raise ValidationError({"facebook_url": "Paste the video link before showing it on the website."})
+        if self.show_on_website and self.source == "upload" and not self.video_file:
+            raise ValidationError({"video_file": "Upload the video before showing it on the website."})
+
+    @property
+    def ready(self):
+        return bool(self.video_file) if self.source == "upload" else bool(self.facebook_url)
 
     @classmethod
     def current(cls):
         """The video to show on the home page, or None."""
-        return cls.objects.filter(show_on_website=True).exclude(facebook_url="").first()
+        v = cls.objects.filter(show_on_website=True).first()
+        return v if v and v.ready else None
+
+    @property
+    def video_url(self):
+        if not self.video_file:
+            return ""
+        version = os.path.splitext(os.path.basename(self.video_file.name))[0][:8]
+        return reverse("core:home_video_file") + "?v=" + version
+
+    @property
+    def video_type(self):
+        return "video/webm" if self.video_file.name.lower().endswith(".webm") else "video/mp4"
 
     @property
     def embed_url(self):
@@ -554,14 +598,17 @@ class HomeVideo(models.Model):
 
 @receiver(models.signals.pre_save, sender="core.HomeVideo")
 def _remove_old_cover(sender, instance, **kwargs):
+    """A replaced or removed cover picture or video file is deleted from the disk."""
     if not instance.pk:
         return
-    old = HomeVideo.objects.filter(pk=instance.pk).values_list("cover", flat=True).first()
-    if old and old != (instance.cover.name if instance.cover else ""):
-        try:
-            instance.cover.storage.delete(old)
-        except OSError:
-            pass
+    old = HomeVideo.objects.filter(pk=instance.pk).values("cover", "video_file").first() or {}
+    for name in ("cover", "video_file"):
+        f = getattr(instance, name)
+        if old.get(name) and old[name] != (f.name if f else ""):
+            try:
+                f.storage.delete(old[name])
+            except OSError:
+                pass
 
 
 PASSWORD_HISTORY = 5  # a new password can't be the current one or any of the 4 before it

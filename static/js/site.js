@@ -2,19 +2,95 @@
 document.documentElement.classList.add("js");
 document.addEventListener("DOMContentLoaded", function () {
   // Home page video: nothing loads from Facebook until play is pressed; then Facebook's player replaces the cover.
+  // Home page video. Both sources share our pause/end panel (data-vpanel): Resume / Watch from the start, or Watch
+  // again, so nothing else is ever suggested. Uploaded video: our cover starts the <video>. Facebook link: nothing
+  // loads from Facebook until play is pressed; then Facebook's script draws its player and tells us when it pauses
+  // or ends, and our panel covers Facebook's "More in Video" suggestions. If its script can't load, its plain player
+  // is used instead (no panel).
+  function videoPanel(frame, api) {
+    var panel = frame.querySelector("[data-vpanel]");
+    if (!panel) return { show: function () {}, hide: function () {} };
+    var title = panel.querySelector("[data-vpanel-title]"), resume = panel.querySelector("[data-vresume]"),
+        resumeText = panel.querySelector("[data-vresume-text]"), restart = panel.querySelector("[data-vrestart]"), ended = false;
+    resume.addEventListener("click", function () { panel.hidden = true; if (ended) api.restart(); else api.play(); });
+    restart.addEventListener("click", function () { panel.hidden = true; api.restart(); });
+    return {
+      show: function (end) {
+        ended = !!end; title.textContent = end ? "Thanks for watching" : "Paused";
+        resumeText.textContent = end ? "Watch again" : "Resume"; restart.hidden = !!end;
+        panel.hidden = false; resume.focus({ preventScroll: true });
+      },
+      hide: function () { panel.hidden = true; }
+    };
+  }
+  document.querySelectorAll("[data-vplayer]").forEach(function (frame) {
+    var video = frame.querySelector("video"), start = frame.querySelector("[data-vstart]");
+    if (!video || !start) return;
+    frame.classList.add("is-js");
+    var panel = videoPanel(frame, {
+      play: function () { video.play(); },
+      restart: function () { video.currentTime = 0; video.play(); }
+    });
+    start.addEventListener("click", function () {
+      video.preload = "auto"; start.remove(); video.play(); video.focus({ preventScroll: true });
+    });
+    video.addEventListener("pause", function () { if (!video.ended && !video.seeking) panel.show(false); });
+    video.addEventListener("ended", function () { panel.show(true); });
+    video.addEventListener("play", function () { panel.hide(); });
+  });
+  var fbLoading = null;
+  function loadFacebook() {
+    if (window.FB && window.FB.XFBML) return Promise.resolve(window.FB);
+    if (fbLoading) return fbLoading;
+    fbLoading = new Promise(function (resolve, reject) {
+      window.fbAsyncInit = function () {
+        window.FB.init({ xfbml: false, version: "v21.0" });
+        resolve(window.FB);
+      };
+      var sc = document.createElement("script");
+      sc.src = "https://connect.facebook.net/en_GB/sdk.js"; sc.async = true; sc.crossOrigin = "anonymous";
+      sc.onerror = reject; document.body.appendChild(sc);
+      setTimeout(function () { reject(new Error("timeout")); }, 8000);
+    });
+    return fbLoading;
+  }
   document.querySelectorAll("a[data-fbvideo]").forEach(function (link) {
     link.addEventListener("click", function (e) {
-      var src = link.getAttribute("data-fbvideo");
-      if (!/^https:\/\/www\.facebook\.com\/plugins\/video\.php\?/.test(src)) return;   // follow the link instead
+      var src = link.getAttribute("data-fbvideo"), href = link.getAttribute("data-fbhref"),
+          frame = link.closest("[data-fbplayer]");
+      if (!/^https:\/\/www\.facebook\.com\/plugins\/video\.php\?/.test(src) || !frame) return;   // follow the link instead
       e.preventDefault();
-      var f = document.createElement("iframe");
-      f.src = src; f.title = link.getAttribute("data-fbtitle") || "Video";
-      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
-      var box = document.createElement("div");
-      box.className = link.className + " is-playing";
-      box.appendChild(f);
-      link.replaceWith(box);
-      f.focus();
+      if (link.getAttribute("aria-busy")) return;
+      link.setAttribute("aria-busy", "true");
+      function plainPlayer() {   // Facebook's plain player, as before (its own suggestions show when paused)
+        var f = document.createElement("iframe");
+        f.src = src; f.title = link.getAttribute("data-fbtitle") || "Video";
+        f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+        link.replaceWith(f); f.focus();
+      }
+      loadFacebook().then(function (FB) {
+        var id = "fbv" + Date.now(), box = document.createElement("div");
+        box.className = "fb-video whyvid-fb"; box.id = id;
+        box.setAttribute("data-href", href); box.setAttribute("data-autoplay", "true");
+        box.setAttribute("data-allowfullscreen", "true"); box.setAttribute("data-show-text", "false");
+        box.setAttribute("data-width", String(Math.round(frame.clientWidth)));
+        var ready = false, done = setTimeout(function () { if (!ready) { box.remove(); plainPlayer(); } }, 8000);
+        FB.Event.subscribe("xfbml.ready", function (msg) {
+          if (msg.type !== "video" || msg.id !== id || ready) return;
+          ready = true; clearTimeout(done);
+          var player = msg.instance;
+          var panel = videoPanel(frame, {
+            play: function () { player.play(); },
+            restart: function () { player.seek(0); player.play(); }
+          });
+          player.subscribe("paused", function () { panel.show(false); });
+          player.subscribe("finishedPlaying", function () { panel.show(true); });
+          player.subscribe("startedPlaying", function () { panel.hide(); });
+          link.remove();
+        });
+        frame.insertBefore(box, link);
+        FB.XFBML.parse(frame);
+      }).catch(plainPlayer);
     });
   });
   // Programs page: choosing a level, college or sort order updates the list straight away.

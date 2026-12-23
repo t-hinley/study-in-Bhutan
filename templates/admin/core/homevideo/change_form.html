@@ -1,6 +1,6 @@
 {% extends "admin/change_form.html" %}{% load static %}
 {% comment %}Home page video in the admin (one row), in cards like the college page: "Video" (Facebook video link, title,
-short line, length), "Cover picture" (16:9 preview with the play button, as on the home page; live preview in
+short line, length; "Play from": Uploaded video or Facebook link, both kept, decided), "Cover picture" (16:9 preview with the play button, as on the home page; live preview in
 admin_ui.js data-cover-editor), side panel Show on website, Save, See it on the website. View-only users get the
 standard page.{% endcomment %}
 
@@ -9,11 +9,36 @@ standard page.{% endcomment %}
 {% if f.non_field_errors %}<div class="ia-err ia-err-top">{{ f.non_field_errors|join:" " }}</div>{% endif %}
 <div class="ia-page">
   <div class="ia-main">
-    <section class="ia-card">
+    <section class="ia-card" data-hv-source>
       <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>Video</h2>
-      <p class="ia-note">Shown beside "Why choose Bhutan" on the home page. It plays from Facebook: the video must be Public and posted by the Page. On the video use Share, then Copy link.</p>
-      <div class="ia-grid">
-        {% include "admin/_ia_field.html" with f=f.facebook_url wide=1 %}
+      <p class="ia-note">Shown beside "Why choose Bhutan" on the home page. Keep both ready and choose which one plays.</p>
+      <div class="hv-src" role="radiogroup" aria-label="Play from">
+        {% for r in f.source %}<label class="hv-opt" for="{{ r.id_for_label }}">{{ r.tag }}
+          <span class="hv-opt-ico" aria-hidden="true">{% if r.data.value == "upload" %}<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>{% else %}<svg viewBox="0 0 24 24"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H7v3.5h2V21h3.5v-8.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H16V3z"/></svg>{% endif %}</span>
+          <span class="hv-opt-t"><b>{{ r.choice_label }}</b><small>{% if r.data.value == "upload" %}Plays in our own player. Nothing else is suggested when paused; nothing loads from Facebook.{% else %}Plays from your Facebook Page. Our own panel covers Facebook's suggestions when paused.{% endif %}</small></span>
+          <i class="hv-opt-tick" aria-hidden="true"></i></label>{% endfor %}
+      </div>
+      {% if f.source.errors %}<div class="ia-err">{{ f.source.errors|join:" " }}</div>{% endif %}
+
+      <div class="hv-block{% if f.video_file.errors %} has-error{% endif %}" data-hv-for="upload">
+        <label class="hv-lbl" for="{{ f.video_file.id_for_label }}">Video file</label>
+        <div class="ia-file">
+          <label class="ia-filebtn" for="{{ f.video_file.id_for_label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Choose video</label>
+          <span class="ia-filename" data-video-name>{% if original.video_file %}A video is uploaded{% else %}No video chosen{% endif %}</span>
+          <input type="file" name="video_file" id="{{ f.video_file.id_for_label }}" accept=".mp4,.webm,video/mp4,video/webm" data-video-input>
+        </div>
+        <p class="ia-hint">MP4 or WebM, up to 200 MB. To get it from Facebook: open the video on your Page, choose ⋯ then Download video.</p>
+        {% if original.video_file %}<video class="hv-video" src="{{ original.video_url }}" controls preload="metadata" playsinline></video>
+        <label class="ia-remove"><input type="checkbox" name="video_file-clear" id="video_file-clear_id"> Remove the video</label>{% endif %}
+        {% if f.video_file.errors %}<div class="ia-err">{{ f.video_file.errors|join:" " }}</div>{% endif %}
+      </div>
+
+      <div class="hv-block" data-hv-for="facebook">
+        <div class="ia-grid">{% include "admin/_ia_field.html" with f=f.facebook_url wide=1 %}</div>
+        <p class="ia-hint">The video must be Public and posted by the Page. On the video use Share, then Copy link.</p>
+      </div>
+
+      <div class="ia-grid hv-text">
         {% include "admin/_ia_field.html" with f=f.title %}
         {% include "admin/_ia_field.html" with f=f.length %}
         {% include "admin/_ia_field.html" with f=f.line wide=1 %}
@@ -44,9 +69,10 @@ standard page.{% endcomment %}
     <section class="ia-card ia-save">
       <label class="ia-switch" for="{{ f.show_on_website.id_for_label }}"><span>Show on website</span>{{ f.show_on_website }}<i aria-hidden="true"></i></label>
       {% if f.show_on_website.errors %}<div class="ia-err">{{ f.show_on_website.errors|join:" " }}</div>{% endif %}
-      <button type="submit" name="_save" class="ia-btn">Save</button>
+      <button type="submit" name="_save" class="ia-btn" data-hv-save>Save</button>
+      <p class="hv-uploading" data-hv-uploading hidden>Uploading the video. Keep this page open; a large video can take a few minutes.</p>
       <div class="ia-links">
-        {% if original.show_on_website and original.facebook_url %}<a href="{% url 'core:home' %}#why" target="_blank" rel="noopener">See it on the website</a>{% endif %}
+        {% if original.show_on_website and original.ready %}<a href="{% url 'core:home' %}#why" target="_blank" rel="noopener">See it on the website</a>{% endif %}
         {% if original.facebook_url %}<a href="{{ original.facebook_url }}" target="_blank" rel="noopener noreferrer">Open the video on Facebook</a>{% endif %}
       </div>
     </section>

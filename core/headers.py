@@ -11,15 +11,17 @@ Permissions-Policy: the site never needs the camera, microphone, location and so
 from django.conf import settings
 
 CSP = {
-    "default-src": ["'self'"],
-    "script-src": ["'self'"],
+    "default-src": ["'self'"],  # also the uploaded home page video (media)
+    # Facebook's video script, loaded only after a visitor presses play on a Facebook home page video, so our panel
+    # can cover Facebook's suggestions when it is paused (agreed with the site owner; an uploaded video needs none).
+    "script-src": ["'self'", "https://connect.facebook.net"],
     # Inline style attributes are used for bar widths in the admin; styles can't run code.
     "style-src": ["'self'", "'unsafe-inline'"],
     "font-src": ["'self'", "data:"],
     "img-src": ["'self'", "data:"],
     # The home page video plays in Facebook's video player (an iframe, added only after the visitor presses play;
     # no Facebook scripts run on our pages). Agreed with the site owner.
-    "frame-src": ["https://www.facebook.com"],
+    "frame-src": ["https://www.facebook.com", "https://web.facebook.com"],
     "connect-src": ["'self'"],
     "form-action": ["'self'"],
     "frame-ancestors": ["'none'"],

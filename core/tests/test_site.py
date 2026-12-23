@@ -692,7 +692,7 @@ class HomeVideoTests(TestCase):
         self.assertContains(r, "Campus and culture")
         self.assertNotContains(r, "<iframe")  # nothing from Facebook until play is pressed
         self.assertIn("frame-src https://www.facebook.com", r["Content-Security-Policy"])
-        self.assertIn("script-src 'self';", r["Content-Security-Policy"])  # no Facebook scripts
+        self.assertIn("data-vpanel", r.content.decode())  # our pause panel covers Facebook's suggestions
 
     def test_link_checks(self):
         from django.core.exceptions import ValidationError
@@ -718,15 +718,70 @@ class HomeVideoTests(TestCase):
         self.assertContains(r, "Facebook video link")
         self.assertContains(r, "data-cover-editor")
         r = self.client.post(reverse("admin:core_homevideo_change", args=[self.v.pk]), {
+            "source": "facebook",
             "facebook_url": "https://www.facebook.com/studyinbhutan", "title": "T", "line": "", "length": "",
             "show_on_website": "on"})
         self.assertContains(r, "This is not a video link")
         r = self.client.post(reverse("admin:core_homevideo_change", args=[self.v.pk]), {
+            "source": "facebook",
             "facebook_url": "https://web.facebook.com/studyinbhutan/videos/987/", "title": "T", "line": "",
             "length": "1:05", "show_on_website": "on"})
         self.assertEqual(r.status_code, 302)
         self.v.refresh_from_db()
         self.assertEqual(self.v.facebook_url, "https://www.facebook.com/studyinbhutan/videos/987/")
+
+
+class HomeVideoUploadTests(TestCase):
+    """The other source (both kept): an uploaded MP4/WebM in our own player, sent in parts (Range)."""
+
+    def setUp(self):
+        import tempfile
+        from core.models import HomeVideo
+        self.tmp = tempfile.mkdtemp()
+        self.media = override_settings(MEDIA_ROOT=self.tmp, VIDEO_X_ACCEL=False)
+        self.media.enable()
+        self.v = HomeVideo.objects.get()
+
+    def tearDown(self):
+        import shutil
+        self.media.disable()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def mp4(self, body=None):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        return SimpleUploadedFile("clip.mp4", body or (b"\x00\x00\x00\x18ftypmp42" + b"x" * 1000), content_type="video/mp4")
+
+    def admin_post(self, **extra):
+        from django.contrib.auth.models import User
+        User.objects.get_or_create(username="boss", defaults={"is_staff": True, "is_superuser": True})
+        self.client.force_login(User.objects.get(username="boss"))
+        data = {"source": "upload", "title": "T", "line": "", "length": "", "show_on_website": "on"}
+        data.update(extra)
+        return self.client.post(reverse("admin:core_homevideo_change", args=[self.v.pk]), data)
+
+    def test_upload_play_and_ranges(self):
+        self.assertContains(self.admin_post(), "Upload the video before showing it")
+        self.assertEqual(self.admin_post(video_file=self.mp4(b"not a video at all")).status_code, 200)  # refused
+        self.assertEqual(self.admin_post(video_file=self.mp4()).status_code, 302)
+        self.v.refresh_from_db()
+        self.assertTrue(self.v.video_file.name.startswith("videos/"))
+        self.client.logout()
+        r = self.client.get("/")
+        self.assertContains(r, "data-vplayer")
+        self.assertNotContains(r, "data-fbvideo")
+        self.assertNotContains(r, "Plays from Facebook")
+        url = self.v.video_url
+        full = b"".join(self.client.get(url).streaming_content)
+        self.assertEqual(len(full), 1012)
+        r = self.client.get(url, HTTP_RANGE="bytes=4-11")
+        self.assertEqual((r.status_code, r["Content-Range"]), (206, "bytes 4-11/1012"))
+        self.assertEqual(b"".join(r.streaming_content), b"ftypmp42")
+        self.assertEqual(self.client.get(url, HTTP_RANGE="bytes=5000-").status_code, 416)
+        with override_settings(VIDEO_X_ACCEL=True):  # the live site: Nginx sends the file
+            self.assertEqual(self.client.get(url)["X-Accel-Redirect"], "/protected-media/" + self.v.video_file.name)
+        self.v.show_on_website = False
+        self.v.save()
+        self.assertEqual(self.client.get(url).status_code, 404)
 
 
 class CounsellorDashboardTests(TestCase):
