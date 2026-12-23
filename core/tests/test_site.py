@@ -975,3 +975,26 @@ class DocumentTests(TestCase):
         self.assertEqual(self.client.get(url).status_code, 302)  # to the sign-in page
         self.client.force_login(User.objects.create_user("nostaff", "n@example.com", "a-long-password-123", is_staff=True))
         self.assertEqual(self.client.get(url).status_code, 403)
+
+
+class PasswordReuseTests(TestCase):
+    """A new password can't be the current one or one of the 4 before it (any page that sets a password)."""
+
+    def test_used_passwords_refused(self):
+        from django.contrib.auth.models import User
+        u = User.objects.create_user("reuse", "r@example.com", "first-long-password-1", is_staff=True)
+        self.client.force_login(u)
+        url = reverse("admin:password_change")
+
+        def change(old, new):
+            return self.client.post(url, {"old_password": old, "new_password1": new, "new_password2": new})
+
+        r = change("first-long-password-1", "first-long-password-1")
+        self.assertContains(r, "You have used this password before")
+        pwds = ["first-long-password-1"] + [f"next-long-password-{i}" for i in range(2, 7)]
+        for old, new in zip(pwds, pwds[1:]):  # change it five times
+            self.assertEqual(change(old, new).status_code, 302)
+            self.client.force_login(User.objects.get(pk=u.pk))
+        self.assertContains(change(pwds[-1], pwds[-3]), "You have used this password before")  # a recent one
+        self.assertEqual(change(pwds[-1], pwds[0]).status_code, 302)  # older than the last 5: allowed again
+        self.assertEqual(u.password_history.count(), 4)

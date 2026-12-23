@@ -186,7 +186,10 @@ document.addEventListener("change", function (e) {
       mark("len", v.length >= 12);
       mark("num", v.length > 0 && !/^\d+$/.test(v));
       mark("same", v.length > 0 && again && again.value === v);
+      mark("old", v.length > 0 && (!oldBox || oldBox.value !== v));
     }
+    var oldBox = document.getElementById(list.getAttribute("data-pwold"));
+    if (oldBox) oldBox.addEventListener("input", check);
     pw.addEventListener("input", check);
     if (again) again.addEventListener("input", check);
     check();

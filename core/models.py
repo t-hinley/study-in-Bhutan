@@ -562,3 +562,17 @@ def _remove_old_cover(sender, instance, **kwargs):
             instance.cover.storage.delete(old)
         except OSError:
             pass
+
+
+PASSWORD_HISTORY = 5  # a new password can't be the current one or any of the 4 before it
+
+
+class PasswordHistory(models.Model):
+    """Earlier password hashes (never the passwords), so a used password can't be chosen again
+    (`passwords.NotUsedBeforeValidator`). Filled from a pre_save hook on User in `signals.py`."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="password_history")
+    password = models.CharField(max_length=128)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
