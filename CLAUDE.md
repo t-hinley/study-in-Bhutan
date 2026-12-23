@@ -215,6 +215,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Admin dropdowns (decided): no browser arrow; one maroon chevron 14px in from the right, as on the website
   on every admin and counsellor page (cards `.ia-card select`, list table boxes, Action, per page, More filters, and the
   filter pills "Stage: Any" with a 14px one; the "Admin dropdowns" and "Filter pills" rules at the end of `admin.css`).
+- Admin header greeting (decided; every admin page, every user, administrators and counsellors): "Good morning / Good
+  afternoon / Good evening, <name>" instead of "Welcome back" (5:00-11:59 morning, 12:00-16:59 afternoon, else evening).
+  The server picks it by the site's time zone (`core/templatetags/greeting.py`, `{% greeting %}` in `admin/base.html`);
+  `admin_ui.js` (`data-greet`) then sets it from the person's own computer clock. Test: `core/tests/test_greeting.py`.
 - Admin dashboard (`SiteAdmin.index`, `admin/index.html`): administrators, and staff with Programs or Colleges access,
   see the site overview (enquiry cards, programs, colleges, programs to check, Latest enquiries). Counsellors (enquiry
   access only) get their own (decided: no program or college cards): four cards with a coloured edge and a hint (My
