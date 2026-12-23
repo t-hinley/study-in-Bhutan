@@ -512,17 +512,18 @@ class FaqAdmin(FilterBarMixin, admin.ModelAdmin):
 
 
 class CostItemForm(forms.ModelForm):
-    """Living cost page: plain boxes, examples as placeholders, no help lines."""
+    """Living cost page: amounts in Nu. (converted on the website), examples as placeholders, no help lines."""
 
     class Meta:
         model = CostItem
-        fields = ("item", "per_month", "sort_order")
+        fields = ("item", "nu_from", "nu_to", "sort_order")
         widgets = {
             "item": forms.TextInput(attrs={"placeholder": "For example Hostel room on campus", "data-cost-item": ""}),
-            "per_month": forms.TextInput(attrs={"placeholder": "For example 60 to 120", "data-cost-amount": ""}),
+            "nu_from": forms.NumberInput(attrs={"placeholder": "For example 5000", "min": 0, "step": 1, "data-cost-from": ""}),
+            "nu_to": forms.NumberInput(attrs={"placeholder": "For example 10000", "min": 0, "step": 1, "data-cost-to": ""}),
             "sort_order": forms.NumberInput(attrs={"min": 0}),
         }
-        labels = {"per_month": "Per month"}
+        labels = {"nu_from": "From", "nu_to": "To"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -532,17 +533,34 @@ class CostItemForm(forms.ModelForm):
 
 @admin.register(CostItem)
 class CostItemAdmin(FilterBarMixin, admin.ModelAdmin):
-    """Cards page (`admin/core/costitem/change_form.html`): Living cost (Item, Per month after "US$") with a preview of
-    its row in "Rough monthly costs" on the home page; side panel Order in lists, Save, All living costs, Delete."""
+    """Cards page (`admin/core/costitem/change_form.html`): Living cost (Item; From and To after "Nu.") with a preview of
+    its row in "Rough monthly costs" in every currency the website offers, at today's rates (`core/currency.py`);
+    side panel Order in lists, Save, All living costs, Delete."""
     form = CostItemForm
     change_form_template = "admin/core/costitem/change_form.html"
-    list_display = ("item", "per_month", "sort_order")
-    list_editable = ("per_month", "sort_order")
+    list_display = ("item", "nu_cell", "usd_cell", "sort_order")
+    list_editable = ("sort_order",)
     search_fields = ("item",)
     list_title = "Living costs"
-    list_subtitle = "Monthly costs shown on the website"
+    list_subtitle = "Monthly costs shown on the website, in Nu. (converted for visitors)"
     search_placeholder = "Search items…"
     add_label = "Add living cost"
+
+    @admin.display(description="Per month (Nu.)", ordering="nu_from")
+    def nu_cell(self, obj):
+        return obj.amounts.get("BTN", "")
+
+    @admin.display(description="About (US$)")
+    def usd_cell(self, obj):
+        return obj.amounts.get("USD") or "-"
+
+    def render_change_form(self, request, context, add=False, change=False, form_url="", obj=None):
+        from . import currency
+        rates, when = currency.current_rates()
+        context["cur_rates"] = [{"code": c, "symbol": sym, "name": name, "rate": rates[c]}
+                                for c, sym, name in currency.options(rates)]
+        context["cur_when"] = when
+        return super().render_change_form(request, context, add, change, form_url, obj)
 
 
 class HomeVideoForm(forms.ModelForm):

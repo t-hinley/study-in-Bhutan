@@ -202,6 +202,12 @@ if len(sys.argv) > 1 and sys.argv[1] == "test":
 # True when the site runs behind Nginx on a VPS (see DEPLOY_VPS.md); not needed on cPanel.
 BEHIND_PROXY = env_bool("DJANGO_BEHIND_PROXY", False)
 
+# Living costs: daily rates for 1 Nu. from ExchangeRate-API's free open service (core/currency.py; the server fetches
+# them, visitors' browsers don't). Empty = Nu. and Indian rupees only. Tests never contact it.
+CURRENCY_RATES_URL = os.environ.get("CURRENCY_RATES_URL", "https://open.er-api.com/v6/latest/BTN")
+if len(sys.argv) > 1 and sys.argv[1] == "test":
+    CURRENCY_RATES_URL = ""
+
 AUTH_PASSWORD_VALIDATORS[1]["OPTIONS"] = {"min_length": 12}
 # The uploaded home page video is sent by Nginx (X-Accel-Redirect to its internal /protected-media/ location,
 # deploy/nginx-studyinbhutan.conf) when the site runs behind Nginx; locally Django sends it.

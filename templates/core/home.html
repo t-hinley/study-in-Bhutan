@@ -58,11 +58,20 @@
         <div><h3>Money</h3><p>The currency is the ngultrum (Nu.), pegged one to one with the Indian rupee. Cards work in larger towns, but carry cash elsewhere.</p></div>
       </div>
     </div>
-    <div class="lv-costs">
+    {% comment %}Rough monthly costs: entered in Nu. in the admin; each row carries its amount in every currency we have a
+      rate for (views._costs, core/currency.py) and site.js shows the chosen one (saved in the browser). Without
+      JavaScript it shows Nu. and the currency buttons stay hidden.{% endcomment %}
+    <div class="lv-costs" data-costs>
       <div class="lv-costs-h"><span class="lv-ico lv-ico-w" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v12"/></svg></span>
-        <div><h3>Rough monthly costs</h3><p>In US dollars, per month</p></div></div>
-      {% if costs %}<ul class="lv-rows">{% for c in costs %}<li><span>{{ c.item }}</span><b>US$ {{ c.per_month }}</b></li>{% endfor %}</ul>
-      <p class="lv-note">A guide only. Prices differ between towns and colleges; ask your counsellor for current figures.</p>
+        <div><h3>Rough monthly costs</h3><p>Per month, in <span data-cur-name>Bhutanese ngultrum</span></p></div></div>
+      {% if costs %}
+      {% if cur_options|length > 1 %}<div class="lv-cur" role="group" aria-label="Show costs in" data-cur-bar hidden>
+        <span class="lv-cur-l">Show in</span>
+        {% for code, sym, name in cur_options %}<button type="button" class="lv-cur-b" data-cur="{{ code }}" data-cur-label="{{ name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" title="{{ name }}">{{ code }}</button>{% endfor %}
+      </div>{% endif %}
+      <ul class="lv-rows">{% for c in costs %}<li><span>{{ c.item }}</span><b>{% for code, sym, amt in c.amounts %}<span class="lv-amt" data-amt="{{ code }}"{% if not forloop.first %} hidden{% endif %}>{{ sym }} {{ amt }}</span>{% endfor %}</b></li>{% endfor %}</ul>
+      <p class="lv-note">A guide only. Prices differ between towns and colleges; ask your counsellor for current figures.
+        <span class="lv-rate" data-cur-rate hidden>Converted from Nu. at the rates of {{ cur_when|date:"j M Y" }}, rounded. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></span></p>
       {% else %}<p class="lv-note">Ask your counsellor for current living costs.</p>{% endif %}
     </div>
   </div>

@@ -24,10 +24,23 @@ def home(request):
     return render(request, "core/home.html", {
         **_common(),
         "why": content.WHY, "steps": content.STEPS, "visa_url": content.VISA_GUIDE_URL,
-        "faqs": Faq.objects.filter(is_active=True), "costs": CostItem.objects.all(),
+        "faqs": Faq.objects.filter(is_active=True), **_costs(),
         "field_tiles": tiles, "universities": _top_institutions(),
         "levels_offered": _levels_offered(programs), "video": HomeVideo.current(),
     })
+
+
+def _costs():
+    """Rough monthly costs: each item's amount in every currency we have a rate for (`core/currency.py`)."""
+    from . import currency
+    items = list(CostItem.objects.all())
+    if not items:
+        return {"costs": []}
+    rates, when = currency.current_rates()
+    opts = currency.options(rates)
+    return {"costs": [{"item": c.item, "amounts": [(code, sym, currency.amounts(c.nu_from, c.nu_to, rates).get(code, ""))
+                                                   for code, sym, _n in opts]} for c in items],
+            "cur_options": opts, "cur_when": when}
 
 
 def international(request):

@@ -672,6 +672,13 @@ a .sd-person b { text-decoration: none; }
 .cost-prev-h{padding:14px 18px;color:#fff;font-weight:800;font-size:16px;background:linear-gradient(120deg,#8a2433,#4a1019)}
 .cost-prev-h small{display:block;font-weight:500;font-size:12.5px;color:#f6e3da}
 .cost-prev-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;font-size:15px;color:var(--body-fg)}
+.cost-prev-list{list-style:none;margin:0;padding:4px 18px}
+.cost-prev-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--hairline-color);font-size:14.5px;color:var(--body-fg)}
+.cost-prev-list li:last-child{border-bottom:0}
+.cost-prev-cur{flex:none;width:40px;font-size:11px;font-weight:800;letter-spacing:.04em;color:#7D6066}
+.cost-prev-item{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cost-prev-list b{flex:none;padding:3px 11px;border-radius:99px;background:#fff3dc;color:var(--primary);font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cost-hint{margin:-4px 0 0}
 .cost-prev-row b{flex:none;padding:3px 11px;border-radius:99px;background:#fff3dc;color:var(--primary);font-size:13.5px;white-space:nowrap}
 
 /* ===== Admin tables (every list, the dashboard's latest enquiries): one clean design =====

@@ -108,6 +108,33 @@ document.addEventListener("DOMContentLoaded", function () {
       }).catch(plainPlayer);
     });
   });
+  // Rough monthly costs: currency buttons show each amount in the chosen currency (worked out on the server); the
+  // choice is kept in this browser. Nu. (the first) needs no rate note.
+  document.querySelectorAll("[data-costs]").forEach(function (box) {
+    var bar = box.querySelector("[data-cur-bar]");
+    if (!bar) return;
+    var btns = bar.querySelectorAll("[data-cur]"), name = box.querySelector("[data-cur-name]"),
+        note = box.querySelector("[data-cur-rate]"), first = btns[0].getAttribute("data-cur");
+    function show(code) {
+      var btn = bar.querySelector('[data-cur="' + code + '"]');
+      if (!btn) { btn = btns[0]; code = first; }
+      btns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      box.querySelectorAll("[data-amt]").forEach(function (a) { a.hidden = a.getAttribute("data-amt") !== code; });
+      if (name) name.textContent = btn.getAttribute("data-cur-label");
+      if (note) note.hidden = code === first || code === "INR";
+    }
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var code = b.getAttribute("data-cur");
+        show(code);
+        try { localStorage.setItem("sib-currency", code); } catch (e) { /* private mode */ }
+      });
+    });
+    var saved = null;
+    try { saved = localStorage.getItem("sib-currency"); } catch (e) { /* private mode */ }
+    bar.hidden = false;
+    show(saved || first);
+  });
   // Programs page: choosing a level, college or sort order updates the list straight away.
   document.querySelectorAll("form[data-autosubmit]").forEach(function (form) {
     form.querySelectorAll("select").forEach(function (sel) {
