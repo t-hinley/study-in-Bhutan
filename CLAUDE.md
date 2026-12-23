@@ -192,7 +192,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   "Not one of your last 5 passwords" is in the note line, checked by the server, which checks every rule),
   Change password + Cancel; the done page has a tick and Back to dashboard.
 - Admin dropdowns (decided): no browser arrow; one maroon chevron 14px in from the right, as on the website
-  (cards `.ia-card select`, list table boxes, Action, per page, More filters; the "Admin dropdowns" rule in `admin.css`).
+  on every admin and counsellor page (cards `.ia-card select`, list table boxes, Action, per page, More filters, and the
+  filter pills "Stage: Any" with a 14px one; the "Admin dropdowns" and "Filter pills" rules at the end of `admin.css`).
 - Admin dashboard (`SiteAdmin.index`, `admin/index.html`): administrators, and staff with Programs or Colleges access,
   see the site overview (enquiry cards, programs, colleges, programs to check, Latest enquiries). Counsellors (enquiry
   access only) get their own (decided: no program or college cards): four cards with a coloured edge and a hint (My

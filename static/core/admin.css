@@ -911,3 +911,5 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .eq-pick-ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ia-card .eq-pick select{min-height:46px;padding-left:46px!important;font-weight:600;border-radius:12px}
 .eq-pick:has(select:focus) .eq-pick-ico,.eq-pick:hover .eq-pick-ico{background:#7A1E2C;color:#fff}
+/* Filter pills ("Stage: Any"): the same maroon chevron instead of the browser's arrow (decided). */
+.fb-dd select{-webkit-appearance:none;-moz-appearance:none;appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%237A1E2C' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/14px 14px!important;padding-right:34px!important;cursor:pointer}
