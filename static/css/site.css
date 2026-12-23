@@ -44,10 +44,13 @@ label{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
 nav.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav.top .wrap{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:10px max(5vw,16px)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--maroon);text-decoration:none;margin-right:auto}
-/* The logo's circle mark (it already says "Study in Bhutan", so no name beside it, decided), then its tagline */
-.logo img{display:block;width:auto;height:68px;flex:none}
-.logo-tag{padding-left:12px;border-left:2px solid #f2a81d;font-size:15px;font-weight:600;font-style:italic;line-height:1.25;color:#0a2642}
-@media(max-width:700px){.logo img{height:54px}.logo-tag{font-size:13px;padding-left:10px}}
+/* The logo's circle mark (it already says "Study in Bhutan", so no name beside it, decided) with its tagline under it,
+   as on the printed logo: navy serif italics between two short orange lines (decided). Georgia is a system font. */
+.logo{flex-direction:column;align-items:center;gap:3px}
+.logo img{display:block;width:auto;height:62px;flex:none}
+.logo-tag{display:flex;align-items:center;gap:6px;white-space:nowrap;font-family:Georgia,"Times New Roman",serif;font-size:11.5px;font-weight:400;font-style:italic;line-height:1;color:#0a2642;letter-spacing:.01em}
+.logo-tag::before,.logo-tag::after{content:"";width:14px;height:1.5px;background:linear-gradient(90deg,#f2a81d,#e8541c)}
+@media(max-width:700px){.logo img{height:50px}.logo-tag{font-size:10px;gap:5px}.logo-tag::before,.logo-tag::after{width:10px}}
 nav.top .links{display:flex;gap:4px 16px;flex-wrap:wrap}
 nav.top .links a{color:var(--ink);text-decoration:none;font-weight:500;padding:6px 0}
 nav.top .links a:hover,nav.top .links a[aria-current]{color:var(--maroon)}
