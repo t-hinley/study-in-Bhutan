@@ -33,18 +33,19 @@ standard page.{% endcomment %}
         <label class="ia-remove"><input type="checkbox" name="video_file-clear" id="video_file-clear_id"> Remove the video</label>{% endif %}
         {% if f.video_file.errors %}<div class="ia-err">{{ f.video_file.errors|join:" " }}</div>{% endif %}
         </div>
-        <div class="hv-cover hv-coverside" data-cover-editor>
+        {% comment %}Same order as the video side (title, button, gap for the hint line, picture, remove), so the two
+        buttons and the two pictures line up: .hv-split uses grid subgrid rows (admin.css).{% endcomment %}
+        <div class="hv-cover hv-coverside{% if f.cover.errors %} has-error{% endif %}" data-cover-editor>
           <span class="hv-lbl">Cover picture</span>
-          <div class="hv-prev"><img src="{% if original.cover %}{{ original.cover_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="Cover preview" data-cover-img data-default="{% static 'images/bhutan-campus.jpg' %}"><span class="hv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></div>
-          <div class="ia-field{% if f.cover.errors %} has-error{% endif %}">
-            <div class="ia-file">
-              <label class="ia-filebtn" for="{{ f.cover.id_for_label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Choose picture</label>
-              <span class="ia-filename" data-cover-name>{% if original.cover %}A picture is uploaded{% else %}No picture chosen{% endif %}</span>
-              <input type="file" name="cover" id="{{ f.cover.id_for_label }}" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-cover-input>
-            </div>
-            {% if original.cover %}<label class="ia-remove"><input type="checkbox" name="cover-clear" id="cover-clear_id" data-cover-clear> Remove the picture</label>{% endif %}
-            {% if f.cover.errors %}<div class="ia-err">{{ f.cover.errors|join:" " }}</div>{% endif %}
+          <div class="ia-file">
+            <label class="ia-filebtn" for="{{ f.cover.id_for_label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Choose picture</label>
+            <span class="ia-filename" data-cover-name>{% if original.cover %}A picture is uploaded{% else %}No picture chosen{% endif %}</span>
+            <input type="file" name="cover" id="{{ f.cover.id_for_label }}" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-cover-input>
           </div>
+          <span class="hv-gap" aria-hidden="true"></span>
+          <div class="hv-prev"><img src="{% if original.cover %}{{ original.cover_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="Cover preview" data-cover-img data-default="{% static 'images/bhutan-campus.jpg' %}"><span class="hv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></div>
+          {% if original.cover %}<label class="ia-remove"><input type="checkbox" name="cover-clear" id="cover-clear_id" data-cover-clear> Remove the picture</label>{% endif %}
+          {% if f.cover.errors %}<div class="ia-err">{{ f.cover.errors|join:" " }}</div>{% endif %}
         </div>
       </div>
 
