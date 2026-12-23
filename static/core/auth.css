@@ -74,7 +74,11 @@ body.authpage::after{content:"";position:fixed;left:0;right:0;bottom:0;height:24
    warm mountains along the bottom; the round logo only (no tagline, no white tile), about 100px; a softer card; "Back to
    Website" a white pill. */
 body.authpage{color:#4A1019;background:radial-gradient(circle at 15% 10%,rgba(242,168,29,.22),transparent 40%),radial-gradient(circle at 90% 85%,rgba(122,30,44,.12),transparent 45%),linear-gradient(180deg,#fffaf2,#fbeede)}
-body.authpage::after{opacity:.35}
+/* Background picture (decided): the mountains and dzong cut from the top-left logo of the owner's logo sheet
+   (`login-dzong.webp`, transparent), centred along the bottom, faded, its foot melting into the cream. Replaces the
+   plain mountain shapes above. */
+body.authpage::after{height:min(42vh,340px);opacity:.28;background:url("login-dzong.webp") no-repeat center bottom/auto 100%;-webkit-mask-image:linear-gradient(to bottom,#000 60%,transparent);mask-image:linear-gradient(to bottom,#000 60%,transparent)}
+@media(max-width:600px){body.authpage::after{height:min(30vh,220px);background-size:min(140vw,700px) auto}}
 .authlogo{padding:0;border-radius:50%;background:none;box-shadow:none}
 .authlogo img{display:block;width:100px;height:auto;filter:drop-shadow(0 10px 22px rgba(122,30,44,.18))}
 .authcard{border-radius:18px;border:1px solid #F0DFD2;box-shadow:0 24px 60px rgba(74,16,25,.12)}
