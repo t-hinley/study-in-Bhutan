@@ -24,6 +24,14 @@ def counsellors():
     return [u for u in users if u.is_superuser or u.has_perm("core.change_enquiry")]
 
 
+def without_enquiry_access():
+    """Active staff (not administrators) who can't be handed enquiries because their Enquiries access isn't Edit.
+    Shown to administrators in the Hand over card, so it's clear why someone isn't in the list."""
+    users = get_user_model().objects.filter(is_active=True, is_staff=True, is_superuser=False).order_by(
+        "first_name", "last_name", "username")
+    return [u for u in users if not u.has_perm("core.change_enquiry")]
+
+
 def can_manage(user, enquiry):
     """Its counsellor, or an administrator."""
     return user.is_superuser or (enquiry.assigned_to_id is not None and enquiry.assigned_to_id == user.pk)
@@ -48,4 +56,4 @@ def notify(to_user, enquiry, subject, line, request=None):
         return False
 
 
-__all__ = ["counsellors", "can_manage", "record", "notify", "person_name"]
+__all__ = ["counsellors", "without_enquiry_access", "can_manage", "record", "notify", "person_name"]

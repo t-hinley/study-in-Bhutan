@@ -1145,3 +1145,26 @@ class AdminMoveTests(TestCase):
         self.assertEqual(self.client.post(self.url, {"action": "move", "ho_to": self.b.pk}).status_code, 403)
         self.e.refresh_from_db()
         self.assertEqual(self.e.assigned_to, self.a)
+
+
+class HandoverListTests(TestCase):
+    """Staff whose Enquiries access isn't Edit aren't offered, and administrators are told who they are."""
+
+    def test_missing_access_is_explained(self):
+        from django.contrib.auth.models import Permission, User
+        a = User.objects.create_user("hl_a", "a@example.com", "a-long-password-123", is_staff=True, first_name="Pema")
+        a.user_permissions.set(Permission.objects.filter(codename__in=["view_enquiry", "change_enquiry"]))
+        v = User.objects.create_user("hl_v", "v@example.com", "a-long-password-123", is_staff=True, first_name="Dawa")
+        v.user_permissions.set(Permission.objects.filter(codename="view_enquiry"))
+        boss = User.objects.create_superuser("hl_boss", "boss@example.com", "a-long-password-123")
+        e = Enquiry.objects.create(full_name="Una Student", email="u@example.com", phone="+61412345678",
+                                   citizenship="India", assigned_to=a)
+        self.client.force_login(boss)
+        r = self.client.get(reverse("admin:core_enquiry_change", args=[e.pk]))
+        self.assertContains(r, "There is no other counsellor to hand over to yet.")
+        self.assertContains(r, "Enquiries access isn't Edit")
+        self.assertContains(r, "Dawa")
+        v.user_permissions.add(Permission.objects.get(codename="change_enquiry"))
+        r = self.client.get(reverse("admin:core_enquiry_change", args=[e.pk]))
+        self.assertContains(r, 'value="move"')
+        self.assertNotContains(r, "Enquiries access isn't Edit")
