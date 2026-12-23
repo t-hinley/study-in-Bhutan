@@ -663,8 +663,8 @@ class ReportDownloadAdmin(FilterBarMixin, admin.ModelAdmin):
 
     @admin.display(description="Report", ordering="report")
     def report_name(self, obj):
-        from .reports import REPORT_CARDS
-        return REPORT_CARDS.get(obj.report, (obj.report,))[0]
+        from .reports import OLD_NAMES, REPORT_CARDS
+        return REPORT_CARDS.get(obj.report, (OLD_NAMES.get(obj.report, obj.report),))[0]
 
     def has_module_permission(self, request):
         return request.user.is_active and request.user.is_superuser

@@ -16,24 +16,22 @@ from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.text import slugify
 
-from .models import FIELDS, LEVELS, Enquiry
+from .models import Enquiry
 
 audit_log = logging.getLogger("core.audit")
 
-ENQUIRIES, AREAS, PROGRESS = "enquiries", "areas", "progress"
+ENQUIRIES, PROGRESS = "enquiries", "progress"
 REPORTS = [
     (ENQUIRIES, "Enquiries received in the period"),
-    (AREAS, "Enquiries by study area"),
     (PROGRESS, "Counsellor progress"),
-]
+]  # no Study areas report (removed, decided); older download records keep "areas" (OLD_NAMES)
+OLD_NAMES = {"areas": "Study areas"}
 FORMATS = [("csv", "CSV (opens in Excel)"), ("pdf", "PDF"), ("docx", "Word (.docx)")]
 
 # Report page cards: short name, a hover title, a small icon (24x24 outline paths).
 REPORT_CARDS = {
     ENQUIRIES: ("Enquiries", "Every enquiry received in the period, with the student's details, stage and counsellor.",
                 '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>'),
-    AREAS: ("Study areas", "How many enquiries each study area and level received in the period, and where they are now.",
-            '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>'),
     PROGRESS: ("Counsellor progress", "Per counsellor: enquiries assigned, open now, received in the period, enrolled and closed.",
                '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'),
 }
@@ -101,23 +99,6 @@ def build(report, date_from=None, date_to=None):
         return {"title": "Enquiries received", "subtitle": sub, "name": "enquiries",
                 "headers": ["Received", "Name", "Email", "Mobile", "Residence", "Citizenship", "Study area", "Level",
                             "Highest qualification", "English", "Stage", "Counsellor"],
-                "rows": rows}
-    if report == AREAS:
-        counts = (received.values("field", "level")
-                  .annotate(total=Count("id"), new=Count("id", filter=Q(status=Enquiry.NEW)),
-                            open=Count("id", filter=Q(status__in=OPEN_STAGES[1:])),
-                            enrolled=Count("id", filter=Q(status=Enquiry.ENROLLED)),
-                            closed=Count("id", filter=Q(status=Enquiry.CLOSED))))
-        area_order = {k: i for i, (k, _) in enumerate(FIELDS)}
-        level_order = {k: i for i, (k, _) in enumerate(LEVELS)}
-        areas, levels = dict(FIELDS), dict(LEVELS)
-        counts = sorted(counts, key=lambda c: (area_order.get(c["field"], 99), level_order.get(c["level"], 99)))
-        rows = [[areas.get(c["field"], "Not sure yet"), levels.get(c["level"], "Not sure yet"), c["total"], c["new"],
-                 c["open"], c["enrolled"], c["closed"]] for c in counts]
-        if rows:
-            rows.append(["All study areas", "", *[sum(r[i] for r in rows) for i in range(2, 7)]])
-        return {"title": "Enquiries by study area", "subtitle": sub, "name": "study-areas",
-                "headers": ["Study area", "Level", "Enquiries", "New", "In progress", "Enrolled", "Closed"],
                 "rows": rows}
     # Counsellor progress: everyone who can sign in to the admin or has enquiries.
     people = (get_user_model().objects.filter(Q(is_staff=True, is_active=True) | Q(enquiries__isnull=False))
