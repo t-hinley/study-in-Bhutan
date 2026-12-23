@@ -40,10 +40,13 @@ SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
     "django-insecure-dev-only-change-me-in-production",
 )
-DEBUG = env_bool("DJANGO_DEBUG", True)
+# Off unless DJANGO_DEBUG=True: if the line is missing from the live .env, the site stays in live mode (no error
+# details shown, two-step sign-in on). On your own computer: DJANGO_DEBUG=True python manage.py runserver
+DEBUG = env_bool("DJANGO_DEBUG", False)
 if not DEBUG and SECRET_KEY.startswith("django-insecure-"):
     from django.core.exceptions import ImproperlyConfigured
-    raise ImproperlyConfigured("Set DJANGO_SECRET_KEY in .env: the live site must not use the development key.")
+    raise ImproperlyConfigured("Set DJANGO_SECRET_KEY in .env: the live site must not use the development key. "
+                               "(On your own computer, start it with DJANGO_DEBUG=True.)")
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 

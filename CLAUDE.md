@@ -5,6 +5,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 
 ## Run and test
 - `DJANGO_DEBUG=True python manage.py runserver`; settings from `.env` (copy `.env.example`, never commit `.env`).
+  `DJANGO_DEBUG` is off unless set to True (decided: a missing line on the live server means live mode, and the site
+  won't start on the development secret key; `core/tests/test_settings_safety.py`).
+- Security: `SECURITY_OWASP_2025.md` (OWASP Top 10 2025 check, December 2026). Update it when security changes.
 - Tests: `DJANGO_DEBUG=True python manage.py test` (SQLite, a few seconds). Run them before finishing a change.
 - Sample data: `python manage.py seed_bhutan` (`--remove`): RUB, its nine colleges and their programs (copied from
   SD Education's `add_rub`; fees and deadlines empty, `details_confirmed` off), FAQs, living costs.
