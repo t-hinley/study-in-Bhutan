@@ -758,3 +758,42 @@ a .sd-person b { text-decoration: none; }
 .hv-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:#F2A81D;display:grid;place-items:center;box-shadow:0 0 0 7px rgba(242,168,29,.3)}
 .hv-play svg{width:22px;height:22px;fill:#2a1216;margin-left:3px}
 @media(max-width:760px){.hv-cover{grid-template-columns:minmax(0,1fr)}}
+/* Counsellor dashboard (`admin/index.html` with `counsellor`): cards with a hint, then two columns. */
+.cd-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:6px 0 20px}
+.cd-card{display:flex;flex-direction:column;gap:3px;background:#fff;border:1px solid #EADBD2;border-left:4px solid #7A1E2C;border-radius:14px;padding:16px 18px;text-decoration:none!important;color:#4A1019;box-shadow:0 4px 14px rgba(74,16,25,.05);transition:transform .15s,box-shadow .15s}
+.cd-card:nth-child(2){border-left-color:#F2A81D}.cd-card:nth-child(3){border-left-color:#1D5FA8}.cd-card:nth-child(4){border-left-color:#16784F}
+.cd-card:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(74,16,25,.1)}
+.cd-card b{font-size:30px;line-height:1.1}
+.cd-l{color:#4A1019;font-weight:700}
+.cd-card small{color:#7D6066;font-size:12.5px}
+.cd-cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.cd-col{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
+.cd-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.cd-hd h2{margin:0!important}
+.cd-hd a{font-size:13.5px;font-weight:700;color:#7A1E2C;text-decoration:none}
+.cd-total{font-size:13px;color:#7D6066;font-weight:600}
+.cd-list{list-style:none;margin:0;padding:0}
+.cd-list li{border-top:1px solid #F2E8E1}.cd-list li:first-child{border-top:0}
+.cd-list a{display:flex;align-items:center;gap:12px;padding:10px 6px;border-radius:10px;text-decoration:none!important;color:inherit}
+.cd-list a:hover{background:#FFF8F1}
+.cd-av{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#FBEFE6;color:#7A1E2C;font-weight:800}
+.cd-av--new{background:#FFF1D6;color:#8A5A00}
+.cd-who{flex:1;min-width:0;display:flex;flex-direction:column}
+.cd-who b{color:#3B2A2E;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd-who small{color:#7D6066;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd-list .eq-stage{padding:3px 10px;font-size:12px}
+.cd-when{flex:none;font-size:12.5px;color:#7D6066}
+.cd-tip{margin:10px 0 0;font-size:12.5px;color:#7D6066}
+.cd-empty{margin:4px 0 0;padding:14px;border-radius:10px;background:#FBF6F1;color:#7D6066;font-size:14px}
+.cd-stages{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cd-stages a{display:grid;grid-template-columns:130px minmax(0,1fr) 30px;align-items:center;gap:10px;padding:5px 6px;border-radius:8px;text-decoration:none!important;color:#3B2A2E;font-size:13.5px}
+.cd-stages a:hover{background:#FFF8F1}
+.cd-stages b{text-align:right}
+.cd-bar{height:8px;border-radius:99px;background:#F2E8E1;overflow:hidden}
+.cd-bar i{display:block;height:100%;border-radius:99px;background:#7A1E2C}
+.cd-bar .st-new{background:#F2A81D}.cd-bar .st-contacted{background:#1D5FA8}.cd-bar .st-applied{background:#5B3BA8}
+.cd-bar .st-offer{background:#7A1E2C}.cd-bar .st-enrolled{background:#16784F}.cd-bar .st-closed{background:#9AA1B0}
+@media(max-width:1100px){.cd-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cd-cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.cd-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cd-card{padding:12px 14px}.cd-card b{font-size:24px}.cd-card small{display:none}.cd-who b,.cd-who small{white-space:normal}.cd-list a{flex-wrap:wrap;row-gap:6px}.cd-who{flex-basis:calc(100% - 48px)}.cd-list .eq-stage,.cd-when{margin-left:48px}.cd-stages a{grid-template-columns:110px minmax(0,1fr) 26px}}
+#content ul.cd-list,#content ul.cd-stages{margin:0;padding:0}
+#content .cd-list li,#content .cd-stages li{list-style:none;padding:0;margin:0}
