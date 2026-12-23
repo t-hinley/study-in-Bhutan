@@ -252,7 +252,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   none = the home page photo); side panel Show on website + Save.
   On the home page (`core/_home_video.html`, `.whyvid*`; redesigned, decided) it spans two columns beside the second
   row of Why choose Bhutan (full width under 1000px). It must read as a video at first glance (decided): one rounded
-  frame with our cover, a "Video · <length>" badge with a red dot top left, a saffron play button with a soft pulse and
+  frame with our cover, a "Video · <length>" badge with a red dot top left, a saffron play button (64px, 52px on phones, decided) with a soft pulse and
   "Play video" under it, the title and line, and a player-style bar along the bottom (play icon, track with a saffron
   dot, 0:00 / length, sound and full-screen icons; decoration only, `.whyvid-bar`). On phones the line, "Play video"
   and the full-screen icon are hidden;
