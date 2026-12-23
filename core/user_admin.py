@@ -38,7 +38,7 @@ ACCESS_CHOICES = [(NO, "None"), (VIEW, "View"), (EDIT, "Edit")]
 # Parts of the admin staff can be given (administrators can always open everything). Enquiries can't be added
 # in the admin (they come from the website), so Edit there is view + change.
 AREAS = [
-    ("enquiry", "Enquiries", ("view", "change", "delete")),
+    ("enquiry", "Enquiries", ("view", "change")),  # only administrators delete enquiries
     ("institution", "Colleges", None),
     ("program", "Programs", None),
     ("faq", "FAQs", None),

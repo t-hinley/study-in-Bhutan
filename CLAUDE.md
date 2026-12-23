@@ -163,6 +163,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   (list tab "Offered to me"). The offer can be withdrawn while it waits; the old counsellor is emailed when it is
   accepted or declined (mail failures never stop the change). Card "History" (main column): stage and counsellor
   changes, take-ons and hand-overs, newest first, for staff only. Buttons post with `formaction` (no nested forms).
+  An "All enquiries" pill with a back arrow sits above the "Change enquiry" heading (top left, `.eq-back`, decided).
+  Only administrators can delete enquiries (`EnquiryAdmin.has_delete_permission`; the users page's Enquiries Edit gives
+  view + change only, decided): "Delete enquiry" under Save and the list's delete action show for them only.
   Only the progress boxes can be changed (the student's details come from the form). On phones the student's
   details come first. View-only users get the standard page.
 - Admin dashboard (`SiteAdmin.index`, `admin/index.html`): administrators, and staff with Programs or Colleges access,

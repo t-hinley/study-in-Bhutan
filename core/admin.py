@@ -202,6 +202,9 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
     def has_add_permission(self, request):
         return False  # enquiries come from the website form
 
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser  # only administrators delete enquiries, whatever access a counsellor has
+
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         if db_field.name == "assigned_to":
             from django.contrib.auth import get_user_model
