@@ -410,7 +410,7 @@ details p{margin:8px 0 0}
 
 /* ---- Footer: brand, Explore, Contact with icons; bottom bar ---- */
 .foot2{background:#2a1216;color:#d9c3b9;border-top:4px solid var(--saf);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.foot2-cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr);gap:32px clamp(24px,5vw,64px);padding-top:clamp(40px,5vw,60px);padding-bottom:clamp(32px,4vw,48px)}
+.foot2-cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr);gap:32px clamp(24px,5vw,64px);padding-top:clamp(28px,3.5vw,40px);padding-bottom:clamp(22px,3vw,32px)}
 .foot2-logo{display:inline-flex;align-items:center;gap:10px;color:#fff;font-size:21px;font-weight:800;text-decoration:none}
 .foot2-brand p{margin:12px 0 0;font-size:15.5px;color:#c9b5ad;max-width:360px}
 .foot2 h2{margin:0 0 14px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--saf)}
@@ -421,7 +421,7 @@ details p{margin:8px 0 0}
 .foot2-contact li>a,.foot2-contact li>span{min-width:0;overflow-wrap:anywhere}
 .foot2-contact svg{flex:none;width:18px;height:18px;margin-top:3px;fill:none;stroke:var(--saf);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .foot2-bar{border-top:1px solid rgba(255,255,255,.1);font-size:14px;color:#b9a39a}
-.foot2-bar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-top:18px;padding-bottom:18px}
+.foot2-bar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-top:14px;padding-bottom:14px}
 .foot2-bar-links{display:flex;gap:20px}
 .foot2-bar a{color:#d9c3b9}
 @media(max-width:800px){.foot2-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.foot2-brand{grid-column:1/-1}}
@@ -474,8 +474,10 @@ details p{margin:8px 0 0}
 .intl-logo img{width:100%;height:100%;object-fit:contain}
 /* Closing call to action as a full-width strip, not a card (decided): the band carries the colour and the mountains. */
 .cta2{position:relative;overflow:hidden;color:#fff;background:radial-gradient(circle at 88% 0,rgba(242,168,29,.26),transparent 40%),linear-gradient(120deg,#8a2433,#4a1019 70%,#5a1a12)}
-.cta2-card{position:static;overflow:visible;padding:0 0 clamp(18px,2.5vw,30px);border-radius:0;background:none;box-shadow:none}
-.cta2-mtn{height:80px}
+.cta2-card{position:static;overflow:visible;padding:0 0 clamp(12px,1.8vw,20px);border-radius:0;background:none;box-shadow:none}
+.cta2-mtn{height:64px}
+/* Less space above and below the strip and the footer (decided, December 2026). */
+.band.cta2{padding-block:clamp(28px,3.5vw,48px)}
 /* Study area page: "Other study areas" centred, heading and cards; a part-filled row sits in the middle (decided). */
 .aothers-band h2{text-align:center}
 .aothers-band .aothers{display:flex;flex-wrap:wrap;justify-content:center}
