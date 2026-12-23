@@ -722,3 +722,9 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .hv-text{margin-top:6px}
 .hv-uploading{margin:8px 0 0;padding:8px 10px;border-radius:9px;background:#FFF8EC;color:#7A4A06;font-size:13px}
 @media(max-width:760px){.hv-src{grid-template-columns:1fr}}
+
+/* Enquiry page: its Airtable copy, for administrators (under Save) */
+.eq-at{margin:0;font-size:12.5px;color:var(--body-quiet-color)}
+.eq-at span{display:block;margin-top:3px;color:#A33A2A;word-break:break-word}
+.eq-at--failed{color:#A33A2A;font-weight:700}
+.eq-at--failed span{font-weight:400}

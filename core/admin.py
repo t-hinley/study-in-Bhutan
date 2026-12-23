@@ -8,6 +8,7 @@ from django.utils.html import format_html
 from django.utils.formats import date_format
 
 from .admin_lists import FilterBarMixin
+from . import airtable
 from .models import AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomeVideo, Institution, Program, ReportDownload
 
 
@@ -50,6 +51,25 @@ class EnquiryAdminForm(forms.ModelForm):
             self.fields["staff_notes"].help_text = ""
 
 
+@admin.action(description="Send selected enquiries to Airtable again")
+def send_to_airtable(modeladmin, request, queryset):
+    from django.contrib import messages
+    if not airtable.is_configured():
+        modeladmin.message_user(request, "Airtable is not set up (AIRTABLE_TOKEN and AIRTABLE_BASE_ID are empty), "
+                                         "so nothing was sent.", messages.ERROR)
+        return
+    sent = failed = 0
+    for pk in queryset.values_list("pk", flat=True):
+        if airtable.push(pk, look_up=True):
+            sent += 1
+        else:
+            failed += 1
+    modeladmin.message_user(request, f"{sent} enquiry(s) sent to Airtable.", messages.SUCCESS if sent else messages.INFO)
+    if failed:
+        modeladmin.message_user(request, f"{failed} could not be sent. Open one to see the Airtable error.",
+                                messages.WARNING)
+
+
 @admin.register(Enquiry)
 class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
     """Cards page (`admin/core/enquiry/change_form.html`): the student, what they want to study, their message;
@@ -58,6 +78,7 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
     change_form_template = "admin/core/enquiry/change_form.html"
     list_display = ("full_name", "subject_cell", "citizenship", "status", "assigned_to", "created_at")
     list_filter = ("status", AssignedFilter, "field", "level", "created_at")
+    actions = ["delete_selected", send_to_airtable]  # administrators only (get_actions)
     list_editable = ("status",)
     search_fields = ("full_name", "email", "phone", "program_name", "citizenship")
     list_tabs = (("All", {}, ""), ("New", {"status__exact": Enquiry.NEW}, "warn"), ("Assigned to me", {"assigned": "me"}, ""),
@@ -128,6 +149,7 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
                 self.message_user(request, f"{obj.full_name} has just been taken by another counsellor; your change "
                                   "was not saved.", messages.ERROR)
                 return
+            airtable.queue(obj.pk)  # a bulk .update() is not seen by the save hook
             obj.assigned_to = request.user
             events.append(("assigned", f"{handover.person_name(request.user)} took on this enquiry."))
             self.message_user(request, "This enquiry is now assigned to you.")
@@ -226,6 +248,7 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
             if e.assigned_to_id or not Enquiry.objects.filter(pk=e.pk, assigned_to__isnull=True).update(assigned_to=user):
                 messages.error(request, "This enquiry already has a counsellor.")
                 return back
+            airtable.queue(e.pk)  # a bulk .update() is not seen by the save hook
             e.assigned_to = user
             if e.handover_to_id == user.pk:
                 e.handover_to, e.handover_note = None, ""
@@ -312,7 +335,10 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
                              "ho_url": reverse("admin:core_enquiry_handover", args=[e.pk]),
                              "docs": e.documents.select_related("uploaded_by"),
                              "docs_url": reverse("admin:core_enquiry_documents", args=[e.pk]),
-                             "doc_kinds": Document.KINDS}
+                             "doc_kinds": Document.KINDS,
+                             # Administrators see whether its Airtable copy is up to date
+                             "airtable_line": request.user.is_superuser
+                             and (airtable.is_configured() or e.airtable_status != Enquiry.SyncStatus.OFF)}
         return super().change_view(request, object_id, form_url, extra_context)
 
     def has_add_permission(self, request):
@@ -324,6 +350,13 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
     def get_actions(self, request):
         # Counsellors get no "Action: ... Go" bar or tick boxes on the list (decided); administrators keep it.
         return super().get_actions(request) if request.user.is_superuser else {}
+
+    def get_list_filter(self, request):
+        # Administrators can list the enquiries whose Airtable copy failed (the dashboard card links here).
+        if request.user.is_superuser and (airtable.is_configured()
+                                          or Enquiry.objects.exclude(airtable_status=Enquiry.SyncStatus.OFF).exists()):
+            return (*self.list_filter, "airtable_status")
+        return self.list_filter
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         if db_field.name == "assigned_to":

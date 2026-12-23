@@ -26,6 +26,16 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   JS `static/js/site.js`. Fonts self-hosted in `static/core/fonts/` (Alegreya Sans, OFL; Cormorant Garamond italic only for the logo's tagline).
 
 ## Rules to keep
+- Airtable copy of every enquiry (decided, like SD Education's; `core/airtable.py`, `AIRTABLE_GUIDE.md`, off until
+  `AIRTABLE_TOKEN` and `AIRTABLE_BASE_ID` are set; its own table, default `AIRTABLE_TABLE` "Study in Bhutan enquiries",
+  columns `airtable.COLUMNS`, CSV in `deploy/airtable/`). Saved here first, then sent in the background by a post_save
+  hook in `signals.py` (`Enquiry.airtable_status/_id/_synced_at/_error`, migration 0016); several quick changes go
+  as one update. Only enquiry details and progress go (never staff notes, documents, hand-over notes or History).
+  Bulk `.update()` calls that change stage or counsellor must call `airtable.queue(...)` themselves (the take-on
+  updates in `admin.py` do). Administrators only: dashboard card "Airtable failures", list filter Airtable, action
+  "Send selected enquiries to Airtable again", and "Airtable: Sent / Failed" under Save on the enquiry page.
+  `python manage.py sync_airtable` (`--all`) every 15 minutes (DEPLOY_VPS.md Step 10b). The Privacy page mentions
+  Airtable only while it is set up. Tests never contact Airtable (`core/tests/test_airtable.py` uses a fake).
 - Sign-in pages in SD Education's design (decided; `auth_base.html`, `static/core/auth.css` (a copy of SD Education's in
   this site's maroon and saffron, plus mountains along the bottom; background and logo now design A, see Logo), `auth.js`): admin login heading "Login", no line
   under it; boxes "Username or email" and "Password" (show/hide eye); a filled "Sign in" button with its arrow on the

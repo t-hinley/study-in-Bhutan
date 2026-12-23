@@ -238,7 +238,8 @@ def institution(request, slug):
 
 
 def privacy(request):
-    return render(request, "core/privacy.html")
+    from . import airtable
+    return render(request, "core/privacy.html", {"airtable_on": airtable.is_configured()})
 
 
 @require_GET
