@@ -663,15 +663,16 @@ class ReportsTests(TestCase):
         from core.models import ReportDownload
         self.client.force_login(self.boss)
         r = self.client.get(reverse("admin:reports"))
-        for text in ("Choose a report", "Study areas", "Counsellor progress", "Download report"):
+        for text in ("Choose a report", "Counsellor progress", "Download report"):
             self.assertContains(r, text)
+        self.assertNotContains(r, 'value="areas"')  # Study areas report removed (decided)
         self.assertNotContains(self.client.get(reverse("admin:index")), "Download reports")  # removed from the dashboard
         r = self.client.get(reverse("admin:reports"), {"report": "enquiries", "fmt": "csv"})
         body = r.content.decode("utf-8-sig")
         self.assertIn("attachment;", r["Content-Disposition"])
         self.assertIn("'=HYPERLINK(1)", body)       # formula made safe
         self.assertIn("+9779812345678", body)       # phone numbers stay as they are
-        for rep in ("areas", "progress"):
+        for rep in ("enquiries", "progress"):
             for fmt, start in (("pdf", b"%PDF"), ("docx", b"PK")):
                 r = self.client.get(reverse("admin:reports"), {"report": rep, "fmt": fmt})
                 self.assertTrue(r.content.startswith(start), (rep, fmt))
@@ -682,7 +683,7 @@ class ReportsTests(TestCase):
 
     def test_dates_checked(self):
         self.client.force_login(self.boss)
-        r = self.client.get(reverse("admin:reports"), {"report": "areas", "fmt": "csv",
+        r = self.client.get(reverse("admin:reports"), {"report": "progress", "fmt": "csv",
                                                        "date_from": "2026-12-10", "date_to": "2026-12-01"})
         self.assertContains(r, "The end date must be on or after the start date.")
 
