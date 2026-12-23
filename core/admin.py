@@ -265,6 +265,27 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
             if previous and previous.pk != user.pk:
                 handover.notify(previous, e, f"Hand-over {'accepted' if action == 'accept' else 'declined'}: {e.full_name}",
                                 f"{me} {'accepted' if action == 'accept' else 'declined'} the hand-over.", request)
+        elif action == "move":
+            # Administrators only (decided): move it straight away, without the counsellor accepting, e.g. when its
+            # counsellor is on leave. Not to themselves (administrators don't take enquiries); recorded and emailed.
+            if not user.is_superuser or not e.assigned_to_id:
+                raise PermissionDenied
+            people = {str(u.pk): u for u in handover.counsellors() if u.pk not in (e.assigned_to_id, user.pk)}
+            target = people.get(request.POST.get("ho_to", ""))
+            if not target:
+                messages.error(request, "Choose the counsellor to move this enquiry to.")
+                return back
+            previous, note = e.assigned_to, request.POST.get("ho_note", "").strip()[:300]
+            e.assigned_to, e.handover_to, e.handover_note = target, None, ""
+            e.save(update_fields=["assigned_to", "handover_to", "handover_note", "updated_at"])
+            handover.record(e, user, "assigned", f"{me} moved this enquiry from {handover.person_name(previous)} to "
+                            f"{handover.person_name(target)}" + (f": {note}" if note else "."))
+            handover.notify(target, e, f"New student for you: {e.full_name}",
+                            f"{me} has moved this student to you" + (f": {note}" if note else "."), request)
+            handover.notify(previous, e, f"Moved to {handover.person_name(target)}: {e.full_name}",
+                            f"{me} has moved this student to {handover.person_name(target)}"
+                            + (f": {note}" if note else "."), request)
+            messages.success(request, f"Moved to {handover.person_name(target)}.")
         elif action == "withdraw":
             if not e.handover_to_id or not handover.can_manage(user, e):
                 raise PermissionDenied
@@ -284,7 +305,8 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
                              "can_handover": bool(e.assigned_to_id) and handover.can_manage(request.user, e),
                              "can_take": not e.assigned_to_id,
                              "offered_to_me": e.handover_to_id == request.user.pk,
-                             "ho_people": [u for u in handover.counsellors() if u.pk != e.assigned_to_id],
+                             "ho_people": [u for u in handover.counsellors() if u.pk != e.assigned_to_id
+                                           and not (request.user.is_superuser and u.pk == request.user.pk)],
                              "events": e.events.select_related("user")[:30],
                              "ho_url": reverse("admin:core_enquiry_handover", args=[e.pk]),
                              "docs": e.documents.select_related("uploaded_by"),

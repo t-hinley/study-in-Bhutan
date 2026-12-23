@@ -1108,3 +1108,40 @@ class EnquiryOwnershipTests(TestCase):
         self.a.is_active = False
         self.a.save()
         self.assertContains(self.client.get(self.url), 'name="assigned_to"')  # switched off: admin can choose again
+
+
+class AdminMoveTests(TestCase):
+    """An administrator can move a counsellor's enquiry straight away (e.g. the counsellor is on leave); counsellors
+    can't, and the administrator can't move it to themselves."""
+
+    def setUp(self):
+        from django.contrib.auth.models import Permission, User
+        perms = Permission.objects.filter(codename__in=["view_enquiry", "change_enquiry"])
+        self.a = User.objects.create_user("mv_a", "a@example.com", "a-long-password-123", is_staff=True, first_name="Pema")
+        self.b = User.objects.create_user("mv_b", "b@example.com", "a-long-password-123", is_staff=True, first_name="Sonam")
+        for u in (self.a, self.b):
+            u.user_permissions.set(perms)
+        self.boss = User.objects.create_superuser("mv_boss", "boss@example.com", "a-long-password-123")
+        self.e = Enquiry.objects.create(full_name="Una Student", email="u@example.com", phone="+61412345678",
+                                        citizenship="India", assigned_to=self.a)
+        self.url = reverse("admin:core_enquiry_handover", args=[self.e.pk])
+
+    def test_admin_moves_now(self):
+        from django.core import mail
+        self.client.force_login(self.boss)
+        self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[self.e.pk])), 'value="move"')
+        self.client.post(self.url, {"action": "move", "ho_to": self.b.pk, "ho_note": "On leave"})
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.b)
+        self.assertTrue(self.e.events.filter(text__contains="moved this enquiry from Pema to Sonam: On leave").exists())
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["a@example.com", "b@example.com"])
+
+    def test_not_to_themselves_and_not_counsellors(self):
+        self.client.force_login(self.boss)
+        self.client.post(self.url, {"action": "move", "ho_to": self.boss.pk})
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.a)
+        self.client.force_login(self.a)
+        self.assertEqual(self.client.post(self.url, {"action": "move", "ho_to": self.b.pk}).status_code, 403)
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.a)
