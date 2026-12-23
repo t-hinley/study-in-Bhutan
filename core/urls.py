@@ -12,6 +12,7 @@ urlpatterns = [
     path("video-cover/", views.home_video_cover, name="home_video_cover"),
     path("video/", views.home_video_file, name="home_video_file"),
     path("colleges/<slug:slug>/logo/", views.institution_logo, name="institution_logo"),
+    path("international-students/", views.international, name="international"),
     path("apply/", views.apply, name="apply"),
     path("thank-you/", views.thanks, name="thanks"),
     path("privacy/", views.privacy, name="privacy"),
