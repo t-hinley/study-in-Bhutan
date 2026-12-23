@@ -161,7 +161,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `<pk>/handover/` (url `core_enquiry_handover`), `Enquiry.handover_to`/`handover_note` and `EnquiryEvent`, migration
   0009): only administrators choose the counsellor directly (a dropdown); counsellors see it as text, with "Take on
   this enquiry" when nobody has it. Its counsellor, or an administrator, offers it in the side panel card "Hand over"
-  (another active counsellor + an optional note); it stays theirs until the other person accepts. The offered
+  (another active counsellor + an optional note; no explanation line above it, removed, decided; the "Hand over to" box
+  has a person icon in a light circle on the left that fills maroon on hover or focus, `.eq-pick`); it stays theirs
+  until the other person accepts. The offered
   counsellor gets an email, a banner on the enquiry page (Accept / Decline) and "Offered to you" on their dashboard
   (list tab "Offered to me"). The offer can be withdrawn while it waits; the old counsellor is emailed when it is
   accepted or declined (mail failures never stop the change). Card "History" (main column): stage and counsellor
@@ -189,6 +191,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   password again with show/hide buttons, a rules checklist that ticks as you type (incl. "Not your current password";
   "Not one of your last 5 passwords" is in the note line, checked by the server, which checks every rule),
   Change password + Cancel; the done page has a tick and Back to dashboard.
+- Admin dropdowns (decided): no browser arrow; one maroon chevron 14px in from the right, as on the website
+  on every admin and counsellor page (cards `.ia-card select`, list table boxes, Action, per page, More filters, and the
+  filter pills "Stage: Any" with a 14px one; the "Admin dropdowns" and "Filter pills" rules at the end of `admin.css`).
 - Admin dashboard (`SiteAdmin.index`, `admin/index.html`): administrators, and staff with Programs or Colleges access,
   see the site overview (enquiry cards, programs, colleges, programs to check, Latest enquiries). Counsellors (enquiry
   access only) get their own (decided: no program or college cards): four cards with a coloured edge and a hint (My
