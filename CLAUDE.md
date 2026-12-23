@@ -30,7 +30,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   "Back to Website" pill; messages with a close button (success fades after 6 seconds). The two-step and password reset
   pages use the same buttons.
 - Content-Security-Policy (`core/headers.py`): only the site's own scripts, no inline `<script>` or `on...=`
-  attributes, no external fonts or scripts. Don't add any without discussing it.
+  attributes, no external fonts or scripts. Don't add any without discussing it. (Agreed exception: Facebook's video
+  script, loaded only after a visitor presses play on a Facebook home page video.)
 - Two-step admin sign-in is compulsory on the live site (DEBUG off); tests force it off and turn it on with
   `override_settings`. No "remember this device".
 - Passwords: minimum length 12, and not one of your last 5 passwords (decided: `core.passwords.NotUsedBeforeValidator`
@@ -236,17 +237,30 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   browser supports it. No buttons or links in this section (decided). One column under 900px.
 - Home "Why choose Bhutan" (`#why`, `.facts`/`.fact`, points from `content.WHY`): 4 a row on wide screens (decided;
   6 points = 4 + 2, leaving room beside the second row, e.g. for a promotional video), 2 under 1000px, 1 under 560px.
-- Home page video (decided: from the Study in Bhutan Facebook page): `HomeVideo` (one row, migration 0008; admin
-  "Home page video" under Settings opens it straight away, `HomeVideoAdmin`, `admin/core/homevideo/change_form.html`:
-  cards "Video" (Facebook video link, Title, Length, Short line) and "Cover picture" (16:9 preview with the play button,
-  `data-cover-editor`; PNG/JPG/WebP up to 2 MB, `validate_logo`, random name in `covers/`, served by `/video-cover/`
-  only while shown; none = the home page photo), side panel Show on website + Save). Links are checked and tidied
-  (`models.clean_facebook_video_url`: https facebook.com / fb.watch video links only, m./web. -> www.). On the home
-  page (`core/_home_video.html`, `.whyvid*`) it spans two columns beside the second row of Why choose Bhutan (full
-  width under 1000px): our cover, a saffron play button, the length, title and line, and a small "Plays from Facebook"
-  note. Nothing loads from Facebook until play is pressed: `site.js` (`data-fbvideo`) then swaps in Facebook's video
-  player iframe (`plugins/video.php`); without JavaScript the link opens the video on Facebook in a new tab. The CSP
-  allows only `frame-src https://www.facebook.com` for it (agreed; no Facebook scripts). The privacy page mentions it.
+- Home page video: `HomeVideo` (one row, migration 0008; admin "Home page video" under Settings opens it straight away,
+  `HomeVideoAdmin`, `admin/core/homevideo/change_form.html`). Two sources, both kept (decided; `source`, migration 0012):
+  "Play from" as two option cards (Uploaded video / Facebook link, the chosen one maroon with a tick, the other's boxes
+  dimmed, `.hv-*`, `data-hv-source` in `admin_ui.js`). Uploaded video: `video_file`, MP4 or WebM up to 200 MB
+  (`models.validate_video` checks it really is one), random name in `videos/`, old file removed when replaced; preview
+  in the admin; "Uploading the video..." note while it sends. Served at `/video/` (`views.home_video_file`) only while
+  shown (staff always), in parts (Range) for seeking; on the live site Nginx sends it (`VIDEO_X_ACCEL`, default =
+  `DJANGO_BEHIND_PROXY`; X-Accel-Redirect to the internal `/protected-media/videos/` location), and the admin's Home
+  page video address takes up to 210 MB (its own Nginx location). Facebook link: checked and tidied
+  (`models.clean_facebook_video_url`). Also Title, Length, Short line; card "Cover picture" (16:9 preview,
+  `data-cover-editor`; PNG/JPG/WebP up to 2 MB, `validate_logo`, `covers/`, served by `/video-cover/` only while shown;
+  none = the home page photo); side panel Show on website + Save.
+  On the home page (`core/_home_video.html`, `.whyvid*`; redesigned, decided) it spans two columns beside the second
+  row of Why choose Bhutan (full width under 1000px): one rounded frame with our cover, a saffron play button with a
+  soft pulse, the title, line and length (clock chip) over the bottom of the picture (the line hidden on phones);
+  "Plays from Facebook, which may set its own cookies." under it only for Facebook. Pause and end show our own panel
+  over the player (decided: nothing else is suggested): "Paused" with Resume and Watch from the start, or "Thanks for
+  watching" with Watch again (`site.js` `videoPanel`). Uploaded: our cover starts the `<video>` (`data-vplayer`;
+  without JavaScript the browser's own player shows). Facebook: nothing loads from Facebook until play is pressed;
+  then `site.js` loads Facebook's video script (`connect.facebook.net`, `fb-video`) and its player events (paused,
+  finishedPlaying) show our panel over Facebook's "More in Video" suggestions; if the script can't load within 8
+  seconds, Facebook's plain player iframe is used (no panel). CSP: `script-src https://connect.facebook.net` and
+  `frame-src https://www.facebook.com https://web.facebook.com` for it (agreed with the site owner). The privacy page
+  mentions it. Facebook can't be reached from the development environment, so the Facebook panel is untested there.
 - Home "International students" (`#intl`, `.intl-*`, right after the study areas and before How applying works, on
   white (How applying works on cream, so the colours alternate); "International students" in the top menu between Study
   areas and How to apply, and in the footer, the same order as the page, decided). Top menu: Why Bhutan, Study areas,

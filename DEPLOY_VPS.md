@@ -179,6 +179,9 @@ setting for them, only `client_max_body_size 12m` (in `deploy/nginx-studyinbhuta
 student document can be sent. Student documents (admin enquiry page, "Documents") are saved in
 `/srv/studyinbhutan/private_media/documents/` under random names and downloaded only through the admin.
 Back this folder up together with the database (it holds students' passports and transcripts: keep backups private).
+The uploaded home page video (Admin → Home page video, up to 200 MB) is saved in `private_media/videos/` and sent by
+Nginx itself (the internal `/protected-media/videos/` location in `deploy/nginx-studyinbhutan.conf`, after Django has
+checked it is shown); the admin's Home page video address has its own 210 MB upload limit there.
 
 ## Step 7 – Run the app as a service (starts automatically after reboots)
 

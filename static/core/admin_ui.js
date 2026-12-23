@@ -195,3 +195,25 @@ document.addEventListener("change", function (e) {
     check();
   });
 })();
+
+/* Home page video (admin): "Play from" dims the other source's boxes; the chosen video's name and size; a note while a
+   video uploads. */
+(function () {
+  var box = document.querySelector("[data-hv-source]");
+  if (!box) return;
+  function show() {
+    var on = box.querySelector('input[name="source"]:checked');
+    box.querySelectorAll("[data-hv-for]").forEach(function (b) { b.classList.toggle("is-off", !!on && b.getAttribute("data-hv-for") !== on.value); });
+  }
+  box.querySelectorAll('input[name="source"]').forEach(function (r) { r.addEventListener("change", show); });
+  show();
+  var input = box.querySelector("[data-video-input]"), name = box.querySelector("[data-video-name]");
+  if (input && name) input.addEventListener("change", function () {
+    var f = input.files && input.files[0];
+    name.textContent = f ? f.name + " (" + Math.max(1, Math.round(f.size / 1048576)) + " MB)" + (f.size > 200 * 1048576 ? ": larger than 200 MB" : "") : "No video chosen";
+  });
+  var form = box.closest("form"), note = document.querySelector("[data-hv-uploading]");
+  if (form && note && input) form.addEventListener("submit", function () {
+    if (input.files && input.files.length) { note.hidden = false; var b = form.querySelector("[data-hv-save]"); if (b) { b.textContent = "Uploading…"; } }
+  });
+})();

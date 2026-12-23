@@ -203,6 +203,9 @@ if len(sys.argv) > 1 and sys.argv[1] == "test":
 BEHIND_PROXY = env_bool("DJANGO_BEHIND_PROXY", False)
 
 AUTH_PASSWORD_VALIDATORS[1]["OPTIONS"] = {"min_length": 12}
+# The uploaded home page video is sent by Nginx (X-Accel-Redirect to its internal /protected-media/ location,
+# deploy/nginx-studyinbhutan.conf) when the site runs behind Nginx; locally Django sends it.
+VIDEO_X_ACCEL = env_bool("DJANGO_VIDEO_X_ACCEL", BEHIND_PROXY)
 
 LOGGING = {
     "version": 1,

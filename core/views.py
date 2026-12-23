@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from django.conf import settings
 from django.contrib.auth import logout as auth_logout
 from django.contrib.auth import views as auth_views
 from django.db.models import Count, Q
@@ -262,6 +263,63 @@ def home_video_cover(request):
     except OSError:
         raise Http404
     resp["Cache-Control"] = "public, max-age=86400" if v.show_on_website else "private, no-store"
+    resp["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
+def home_video_file(request):
+    """The uploaded home page video (only while shown; staff always, for the admin). Browsers ask for it in parts
+    (Range) to start quickly and to jump ahead. On the live site Nginx sends the file itself (X-Accel-Redirect to
+    the internal /protected-media/ location, so the two Gunicorn workers aren't kept busy); locally Django does."""
+    import re as _re
+    from django.http import StreamingHttpResponse
+    v = HomeVideo.objects.first()
+    if not v or not v.video_file or not (v.show_on_website or request.user.is_staff):
+        raise Http404
+    cache = "public, max-age=86400" if v.show_on_website else "private, no-store"
+    if settings.VIDEO_X_ACCEL:
+        resp = HttpResponse(content_type=v.video_type)
+        resp["X-Accel-Redirect"] = "/protected-media/" + v.video_file.name
+        resp["Cache-Control"] = cache
+        return resp
+    try:
+        size = v.video_file.size
+        fh = v.video_file.open("rb")
+    except OSError:
+        raise Http404
+    start, end = 0, size - 1
+    m = _re.fullmatch(r"bytes=(\d*)-(\d*)", request.headers.get("Range", "").strip())
+    if m and (m.group(1) or m.group(2)):
+        if m.group(1):
+            start = int(m.group(1))
+            end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+        else:
+            start = max(size - int(m.group(2)), 0)
+        if start > end or start >= size:
+            fh.close()
+            resp = HttpResponse(status=416)
+            resp["Content-Range"] = f"bytes */{size}"
+            return resp
+    fh.seek(start)
+    length = end - start + 1
+
+    def chunks(remaining=length):
+        try:
+            while remaining > 0:
+                data = fh.read(min(512 * 1024, remaining))
+                if not data:
+                    break
+                remaining -= len(data)
+                yield data
+        finally:
+            fh.close()
+
+    resp = StreamingHttpResponse(chunks(), status=206 if m and (m.group(1) or m.group(2)) else 200, content_type=v.video_type)
+    resp["Content-Length"] = str(length)
+    resp["Accept-Ranges"] = "bytes"
+    if resp.status_code == 206:
+        resp["Content-Range"] = f"bytes {start}-{end}/{size}"
+    resp["Cache-Control"] = cache
     resp["X-Content-Type-Options"] = "nosniff"
     return resp
 
