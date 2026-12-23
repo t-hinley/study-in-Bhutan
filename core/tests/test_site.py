@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date
 from io import StringIO
 
 from django.core import mail
@@ -436,8 +436,8 @@ class UserAdminTests(TestCase):
         self.assertFalse(self.kim.has_perm("core.change_institution"))
 
     def test_no_lockout_and_no_delete(self):
-        r = self.client.post(reverse("admin:auth_user_change", args=[self.boss.pk]),
-                             self.data(full_name="Boss", email="boss@example.com", username="boss", role="none"))
+        self.client.post(reverse("admin:auth_user_change", args=[self.boss.pk]),
+                         self.data(full_name="Boss", email="boss@example.com", username="boss", role="none"))
         self.boss.refresh_from_db()
         self.assertTrue(self.boss.is_superuser and self.boss.is_active)  # own access can't be changed
         self.assertEqual(self.client.get(reverse("admin:auth_user_delete", args=[self.kim.pk])).status_code, 403)

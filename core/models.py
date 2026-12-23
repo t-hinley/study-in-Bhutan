@@ -225,10 +225,6 @@ class Program(models.Model):
     def is_open(self):
         return any(i["open"] for i in self.intake_list)
 
-    @property
-    def deadline_passed(self):
-        return bool(self.apply_by and self.apply_by < timezone.localdate())
-
 
 # ---- Enquiries ------------------------------------------------------------------------------------------------
 class Enquiry(models.Model):

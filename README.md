@@ -35,5 +35,4 @@ Tests: `DJANGO_DEBUG=True python manage.py test`
 See `DEPLOY_VPS.md` (same VPS as the SD sites: Nginx + Gunicorn + PostgreSQL, files in `deploy/`).
 
 ## Other
-- `prototype/` – the first design (one HTML page). Its student portal kept entries in the browser only.
 - Planned later: student portal (accounts, document uploads, application tracking).

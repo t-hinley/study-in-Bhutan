@@ -120,7 +120,7 @@ nav.top .links a{font-weight:600;font-size:17px;color:#3b2a2e;padding:8px 0}
 .flag{width:44px;height:44px;border-radius:6px 6px 6px 0;display:grid;place-items:center;font-weight:800;font-size:20px;margin-bottom:12px}
 /* living */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
-.tablewrap{overflow-x:auto}
+
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .n{text-align:right;white-space:nowrap}
@@ -128,18 +128,12 @@ details{border-bottom:1px solid var(--line);padding:12px 0}
 summary{cursor:pointer;font-weight:700;font-size:18px}
 details p{margin:8px 0 0}
 /* program page */
-.phead{background:var(--card);border-bottom:1px solid var(--line)}
+
 .crumbs{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:15px;color:var(--soft);margin-bottom:14px}
 .crumbs a{color:var(--soft);text-decoration:none}
 .crumbs a:hover{color:var(--maroon);text-decoration:underline}
 .crumbs [aria-current]{color:var(--ink);font-weight:700}
-.facts4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 10px}
-.facts4>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.facts4 dt{font-size:14px;color:var(--soft);font-weight:700}
-.facts4 dd{margin:2px 0 0;font-size:20px;font-weight:800}
-.facts4 small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
-.ihead{display:flex;gap:14px;align-items:center;margin-bottom:10px}
-.ihead .pageh{margin:0}
+
 .applybox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px);align-self:start}
 .applybox h2{font-size:clamp(26px,3vw,34px)}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
@@ -154,9 +148,9 @@ details p{margin:8px 0 0}
 .err ul{margin:0;padding-left:18px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .tick{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:34px;font-weight:800;margin:0 auto 14px}
-@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps::before{display:none}.facts4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps::before{display:none}}
 @media(max-width:700px){.search{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.search select[name=field]{grid-column:1/-1}.two,.form{grid-template-columns:minmax(0,1fr)}nav.top .links{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}nav.top .links a{flex:none}}
-@media(max-width:480px){.steps,.facts4{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* ---- University and college page (institution.html), laid out like SD Education's institution pages ---- */
@@ -210,8 +204,6 @@ details p{margin:8px 0 0}
 /* ---- Programs page (programs.html): header band with a filter card, results bar ---- */
 .phero .pageh{margin:0 0 8px}
 .phero .lead{margin:0 0 20px;color:var(--soft);font-size:18px}
-
-
 
 /* ---- Home "Find your program": field of study tiles (no program list), then "Where you can study" ---- */
 .ftiles{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
@@ -450,7 +442,7 @@ details p{margin:8px 0 0}
 @media(max-width:700px){.fgrid{grid-template-columns:minmax(0,1fr)}.fset{padding:16px}.fsend .btn{width:100%;justify-content:center}}
 
 /* ---- International students (home) and the link card to the university's own page ---- */
-.intl-lead{margin:0 0 22px;color:var(--soft);font-size:17px}
+
 .intl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .intl-card{padding:22px 24px;background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 14px rgba(42,18,22,.04)}
 .intl-card h3{margin:12px 0 8px;font-size:20px}
@@ -504,8 +496,6 @@ details p{margin:8px 0 0}
 #why .facts{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 28px}
 @media(max-width:1000px){#why .facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#why .facts{grid-template-columns:minmax(0,1fr)}}
-/* Home page video beside the second row of Why choose Bhutan (two columns; full width under 1000px). Our cover and play
-   button until it is pressed; then Facebook's player (site.js data-fbvideo). */
 /* Home page video (redesigned, decided): one rounded frame, cover + saffron play button with a soft pulse, the title,
    line and length over the bottom of the picture; our own pause/end panel covers the player (nothing else suggested). */
 #why .facts .whyvid{grid-column:span 2;margin:0;align-self:center}
