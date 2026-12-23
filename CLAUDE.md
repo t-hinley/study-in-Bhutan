@@ -160,8 +160,18 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   stage don't take it on; an enquiry with a counsellor, or one the form gives to someone, keeps that person.
   Hand-overs (decided, like SD Education's; `core/handover.py`, `EnquiryAdmin.handover_view` at
   `<pk>/handover/` (url `core_enquiry_handover`), `Enquiry.handover_to`/`handover_note` and `EnquiryEvent`, migration
-  0009): only administrators choose the counsellor directly (a dropdown); counsellors see it as text, with "Take on
-  this enquiry" when nobody has it. Its counsellor, or an administrator, offers it in the side panel card "Hand over"
+  0009): counsellors see the counsellor as text, with "Take on this enquiry" when nobody has it.
+  Ownership (decided): once a counsellor works on an enquiry (took it on, changed its stage, accepted it), other
+  counsellors no longer see it: counsellors' lists and pages show only their own, ones nobody has yet and ones offered
+  to them (`EnquiryAdmin.get_queryset`; the hand-over, documents and download addresses look enquiries up through it,
+  so others get "not found"). Taking one is a single conditional update, so two counsellors can't both get it.
+  Administrators see every enquiry and who is working on it ("<name> is working on it. To move it, use Hand over
+  below."), but can't take it themselves or pick someone in the Counsellor box (`EnquiryAdmin.locked`: read-only); they
+  choose there (a dropdown) only for an enquiry nobody has, or when its counsellor is switched off ("Can sign in" off).
+  To move a counsellor's enquiry, e.g. when that counsellor is on leave (decided), an administrator uses the Hand over
+  card: "Offer hand-over" (the other counsellor accepts) or "Move now (no need to accept)" (action `move`,
+  administrators only, asks to confirm; goes to the chosen counsellor at once, never to the administrator themselves:
+  they are left out of the "Hand over to" list; the note is the reason; recorded in History, both counsellors emailed). Its counsellor, or an administrator, offers it in the side panel card "Hand over"
   (another active counsellor + an optional note; no explanation line above it, removed, decided; the "Hand over to" box
   has a person icon in a light circle on the left that fills maroon on hover or focus, `.eq-pick`); it stays theirs
   until the other person accepts. The offered

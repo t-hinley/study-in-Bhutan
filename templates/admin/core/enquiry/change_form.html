@@ -97,6 +97,7 @@ View-only users get the standard page.{% endcomment %}
         {% if "assigned_to" in f.fields %}{% include "admin/_ia_field.html" with f=f.assigned_to %}{% else %}
         <div class="ia-field"><span class="eq-flabel">Counsellor</span>
           <div class="eq-who-box">{% if e.assigned_to %}<span class="cd-av" aria-hidden="true">{{ e.assigned_to.get_full_name|default:e.assigned_to.username|slice:":1"|upper }}</span><b>{{ e.assigned_to.get_full_name|default:e.assigned_to.username }}</b>{% if e.assigned_to == request.user %}<span class="eq-you">You</span>{% endif %}{% else %}<span class="eq-none">Nobody yet</span>{% endif %}</div>
+          {% if request.user.is_superuser and e.assigned_to and e.assigned_to != request.user %}<p class="ia-hint">{{ e.assigned_to.get_full_name|default:e.assigned_to.username }} is working on it. To move it, use Hand over below.</p>{% endif %}
           {% if can_take %}<button type="submit" class="eq-qbtn eq-take" formaction="{{ ho_url }}" formnovalidate name="action" value="take">Take on this enquiry</button>{% endif %}
         </div>{% endif %}
         {% include "admin/_ia_field.html" with f=f.staff_notes %}
@@ -118,6 +119,8 @@ View-only users get the standard page.{% endcomment %}
         <div class="ia-field"><label for="ho_note">Note for them <span class="eq-opt">Optional</span></label>
           <textarea name="ho_note" id="ho_note" rows="2" maxlength="300" placeholder="For example Going on leave, or they speak Hindi"></textarea></div>
         <button type="submit" class="eq-qbtn eq-qbtn--fill eq-wide" formaction="{{ ho_url }}" formnovalidate name="action" value="offer">Offer hand-over</button>
+        {% if request.user.is_superuser %}<button type="submit" class="eq-qbtn eq-wide eq-move" formaction="{{ ho_url }}" formnovalidate name="action" value="move" data-confirm="Move this enquiry now? It goes to the counsellor you chose straight away, without them accepting.">Move now (no need to accept)</button>
+        <p class="ia-hint">Use Move now when {{ e.assigned_to.get_full_name|default:e.assigned_to.username }} can't, for example on leave. Both are emailed.</p>{% endif %}
       {% else %}<p class="ia-hint">There is no other counsellor to hand over to yet.</p>{% endif %}
     </section>{% endif %}
   </aside>

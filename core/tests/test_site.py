@@ -914,7 +914,7 @@ class HandoverTests(TestCase):
 
     def test_others_cannot_hand_over_or_accept(self):
         self.as_(self.x)
-        self.assertEqual(self.client.post(self.url, {"action": "offer", "ho_to": self.b.pk}).status_code, 403)
+        self.assertEqual(self.client.post(self.url, {"action": "offer", "ho_to": self.b.pk}).status_code, 404)  # not theirs: hidden
         self.as_(self.a)
         self.client.post(self.url, {"action": "offer", "ho_to": self.b.pk})
         self.as_(self.x)
@@ -938,6 +938,8 @@ class HandoverTests(TestCase):
     def test_admin_chooses_directly(self):
         from django.contrib.auth.models import User
         boss = User.objects.create_superuser("boss3", "b3@example.com", "a-long-password-123")
+        self.a.is_active = False  # only when its counsellor is switched off (decided)
+        self.a.save()
         self.as_(boss)
         r = self.client.get(reverse("admin:core_enquiry_change", args=[self.e.pk]))
         self.assertContains(r, 'name="assigned_to"')
@@ -1058,3 +1060,88 @@ class PasswordReuseTests(TestCase):
         self.assertContains(change(pwds[-1], pwds[-3]), "You have used this password before")  # a recent one
         self.assertEqual(change(pwds[-1], pwds[0]).status_code, 302)  # older than the last 5: allowed again
         self.assertEqual(u.password_history.count(), 4)
+
+
+class EnquiryOwnershipTests(TestCase):
+    """Once a counsellor works on an enquiry, other counsellors don't see it and administrators can't take it
+    (they see who has it and can offer a hand-over; a direct change only when that counsellor is switched off)."""
+
+    def setUp(self):
+        from django.contrib.auth.models import Permission, User
+        perms = Permission.objects.filter(codename__in=["view_enquiry", "change_enquiry"])
+        self.a = User.objects.create_user("own_a", "a@example.com", "a-long-password-123", is_staff=True, first_name="Pema")
+        self.b = User.objects.create_user("own_b", "b@example.com", "a-long-password-123", is_staff=True, first_name="Sonam")
+        for u in (self.a, self.b):
+            u.user_permissions.set(perms)
+        self.boss = User.objects.create_superuser("own_boss", "boss@example.com", "a-long-password-123")
+        self.e = Enquiry.objects.create(full_name="Una Student", email="u@example.com", phone="+61412345678", citizenship="India")
+        self.url = reverse("admin:core_enquiry_change", args=[self.e.pk])
+
+    def test_taken_enquiry_leaves_other_counsellors(self):
+        self.client.force_login(self.b)
+        self.assertContains(self.client.get(reverse("admin:core_enquiry_changelist")), "Una Student")  # nobody yet: visible
+        self.client.force_login(self.a)
+        self.client.post(self.url, {"status": "contacted", "staff_notes": ""})
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.a)
+        self.client.force_login(self.b)
+        from django.test import Client
+        self.client = Client()  # a fresh browser, without Pema's "changed" message
+        self.client.force_login(self.b)
+        self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist")), "Una Student")
+        self.assertNotEqual(self.client.get(self.url).status_code, 200)  # its page doesn't open for them
+        ho = reverse("admin:core_enquiry_handover", args=[self.e.pk])
+        self.assertEqual(self.client.post(ho, {"action": "take"}).status_code, 404)
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.a)
+
+    def test_admin_sees_who_but_cannot_take(self):
+        Enquiry.objects.filter(pk=self.e.pk).update(assigned_to=self.a)
+        self.client.force_login(self.boss)
+        r = self.client.get(self.url)
+        self.assertContains(r, "Pema is working on it")
+        self.assertNotContains(r, 'name="assigned_to"')  # no dropdown
+        self.assertNotContains(r, 'value="take"')
+        self.client.post(self.url, {"status": "contacted", "staff_notes": "", "assigned_to": self.boss.pk})
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.a)  # still Pema's
+        self.a.is_active = False
+        self.a.save()
+        self.assertContains(self.client.get(self.url), 'name="assigned_to"')  # switched off: admin can choose again
+
+
+class AdminMoveTests(TestCase):
+    """An administrator can move a counsellor's enquiry straight away (e.g. the counsellor is on leave); counsellors
+    can't, and the administrator can't move it to themselves."""
+
+    def setUp(self):
+        from django.contrib.auth.models import Permission, User
+        perms = Permission.objects.filter(codename__in=["view_enquiry", "change_enquiry"])
+        self.a = User.objects.create_user("mv_a", "a@example.com", "a-long-password-123", is_staff=True, first_name="Pema")
+        self.b = User.objects.create_user("mv_b", "b@example.com", "a-long-password-123", is_staff=True, first_name="Sonam")
+        for u in (self.a, self.b):
+            u.user_permissions.set(perms)
+        self.boss = User.objects.create_superuser("mv_boss", "boss@example.com", "a-long-password-123")
+        self.e = Enquiry.objects.create(full_name="Una Student", email="u@example.com", phone="+61412345678",
+                                        citizenship="India", assigned_to=self.a)
+        self.url = reverse("admin:core_enquiry_handover", args=[self.e.pk])
+
+    def test_admin_moves_now(self):
+        from django.core import mail
+        self.client.force_login(self.boss)
+        self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[self.e.pk])), 'value="move"')
+        self.client.post(self.url, {"action": "move", "ho_to": self.b.pk, "ho_note": "On leave"})
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.b)
+        self.assertTrue(self.e.events.filter(text__contains="moved this enquiry from Pema to Sonam: On leave").exists())
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["a@example.com", "b@example.com"])
+
+    def test_not_to_themselves_and_not_counsellors(self):
+        self.client.force_login(self.boss)
+        self.client.post(self.url, {"action": "move", "ho_to": self.boss.pk})
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.a)
+        self.client.force_login(self.a)
+        self.assertEqual(self.client.post(self.url, {"action": "move", "ho_to": self.b.pk}).status_code, 403)
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.a)

@@ -2,7 +2,7 @@ import os
 
 from django import forms
 from django.contrib import admin
-from django.db.models import Count
+from django.db.models import Q, Count
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.formats import date_format
@@ -90,7 +90,26 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
     def get_readonly_fields(self, request, obj=None):
         """Only administrators choose the counsellor directly; counsellors take on or hand over (core/handover.py)."""
         ro = super().get_readonly_fields(request, obj)
-        return ro if request.user.is_superuser else tuple(ro) + ("assigned_to",)
+        if not request.user.is_superuser or self.locked(obj):
+            return tuple(ro) + ("assigned_to",)
+        return ro
+
+    @staticmethod
+    def locked(obj):
+        """A counsellor who can still sign in is working on it: administrators see who, but don't take it or pick
+        someone else; they offer a hand-over instead (decided). If that counsellor is switched off, an administrator
+        can choose the counsellor directly, so no enquiry is stuck."""
+        return bool(obj and obj.assigned_to_id and obj.assigned_to.is_active)
+
+    def get_queryset(self, request):
+        """Counsellors see only their own enquiries, ones nobody has yet and ones offered to them (decided): once a
+        counsellor is working on an enquiry it disappears from the other counsellors' lists and pages. Administrators
+        see every enquiry and who is working on it."""
+        qs = super().get_queryset(request).select_related("assigned_to")
+        if request.user.is_superuser:
+            return qs
+        u = request.user
+        return qs.filter(Q(assigned_to=u) | Q(assigned_to__isnull=True) | Q(handover_to=u))
 
     def save_model(self, request, obj, form, change):
         """A counsellor who changes the stage of an enquiry that nobody looks after yet takes it on: it is assigned to
@@ -103,6 +122,12 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
             events.append(("stage", f"Stage changed to {obj.get_status_display()}."))
         if (change and not request.user.is_superuser and "status" in form.changed_data
                 and obj.assigned_to_id is None and "assigned_to" not in form.changed_data):
+            # Taken in one step, so two counsellors changing it at the same moment can't both get it.
+            if not Enquiry.objects.filter(pk=obj.pk, assigned_to__isnull=True).update(assigned_to=request.user):
+                from django.contrib import messages
+                self.message_user(request, f"{obj.full_name} has just been taken by another counsellor; your change "
+                                  "was not saved.", messages.ERROR)
+                return
             obj.assigned_to = request.user
             events.append(("assigned", f"{handover.person_name(request.user)} took on this enquiry."))
             self.message_user(request, "This enquiry is now assigned to you.")
@@ -133,7 +158,7 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
         from .models import validate_document
         if request.method != "POST":
             return HttpResponseNotAllowed(["POST"])
-        e = get_object_or_404(Enquiry, pk=object_id)
+        e = get_object_or_404(self.get_queryset(request), pk=object_id)
         if not self.has_change_permission(request, e):
             raise PermissionDenied
         back = redirect(reverse("admin:core_enquiry_change", args=[e.pk]) + "#documents")
@@ -169,6 +194,7 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
         from django.http import FileResponse, Http404
         from django.shortcuts import get_object_or_404
 
+        get_object_or_404(self.get_queryset(request), pk=object_id)  # counsellors: only enquiries they can see
         doc = get_object_or_404(Document.objects.select_related("enquiry"), pk=doc_id, enquiry_id=object_id)
         if not self.has_view_permission(request, doc.enquiry):
             raise PermissionDenied
@@ -191,13 +217,13 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
         from . import handover
         if request.method != "POST":
             return HttpResponseNotAllowed(["POST"])
-        e = get_object_or_404(Enquiry, pk=object_id)
+        e = get_object_or_404(self.get_queryset(request), pk=object_id)
         if not self.has_change_permission(request, e):
             raise PermissionDenied
         user, action, me = request.user, request.POST.get("action"), handover.person_name(request.user)
         back = redirect("admin:core_enquiry_change", e.pk)
         if action == "take":
-            if e.assigned_to_id:
+            if e.assigned_to_id or not Enquiry.objects.filter(pk=e.pk, assigned_to__isnull=True).update(assigned_to=user):
                 messages.error(request, "This enquiry already has a counsellor.")
                 return back
             e.assigned_to = user
@@ -239,6 +265,27 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
             if previous and previous.pk != user.pk:
                 handover.notify(previous, e, f"Hand-over {'accepted' if action == 'accept' else 'declined'}: {e.full_name}",
                                 f"{me} {'accepted' if action == 'accept' else 'declined'} the hand-over.", request)
+        elif action == "move":
+            # Administrators only (decided): move it straight away, without the counsellor accepting, e.g. when its
+            # counsellor is on leave. Not to themselves (administrators don't take enquiries); recorded and emailed.
+            if not user.is_superuser or not e.assigned_to_id:
+                raise PermissionDenied
+            people = {str(u.pk): u for u in handover.counsellors() if u.pk not in (e.assigned_to_id, user.pk)}
+            target = people.get(request.POST.get("ho_to", ""))
+            if not target:
+                messages.error(request, "Choose the counsellor to move this enquiry to.")
+                return back
+            previous, note = e.assigned_to, request.POST.get("ho_note", "").strip()[:300]
+            e.assigned_to, e.handover_to, e.handover_note = target, None, ""
+            e.save(update_fields=["assigned_to", "handover_to", "handover_note", "updated_at"])
+            handover.record(e, user, "assigned", f"{me} moved this enquiry from {handover.person_name(previous)} to "
+                            f"{handover.person_name(target)}" + (f": {note}" if note else "."))
+            handover.notify(target, e, f"New student for you: {e.full_name}",
+                            f"{me} has moved this student to you" + (f": {note}" if note else "."), request)
+            handover.notify(previous, e, f"Moved to {handover.person_name(target)}: {e.full_name}",
+                            f"{me} has moved this student to {handover.person_name(target)}"
+                            + (f": {note}" if note else "."), request)
+            messages.success(request, f"Moved to {handover.person_name(target)}.")
         elif action == "withdraw":
             if not e.handover_to_id or not handover.can_manage(user, e):
                 raise PermissionDenied
@@ -258,7 +305,8 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
                              "can_handover": bool(e.assigned_to_id) and handover.can_manage(request.user, e),
                              "can_take": not e.assigned_to_id,
                              "offered_to_me": e.handover_to_id == request.user.pk,
-                             "ho_people": [u for u in handover.counsellors() if u.pk != e.assigned_to_id],
+                             "ho_people": [u for u in handover.counsellors() if u.pk != e.assigned_to_id
+                                           and not (request.user.is_superuser and u.pk == request.user.pk)],
                              "events": e.events.select_related("user")[:30],
                              "ho_url": reverse("admin:core_enquiry_handover", args=[e.pk]),
                              "docs": e.documents.select_related("uploaded_by"),
