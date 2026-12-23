@@ -334,8 +334,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   it; `aria-expanded`/`aria-controls="topmenu"`. Without JavaScript the button stays hidden and the links are a row. Sign-in pages: design A "Warm cream"
   (decided from three mock-ups, December 2026; the last block of `auth.css`): light cream background with a saffron glow
   and, along the bottom, the mountains and dzong cut from the top-left logo of the owner's logo sheet (`login-dzong.webp`,
-  faded to 28%, its foot fading into the cream; decided from three mock-ups), the round mark only (`logo-mark.webp`, no tagline or white tile, 100px, 84px on phones), a softer
-  card, "Back to Website" a white pill (`logo-full.webp` removed). Admin sidebar and site name: the circle mark. Browser tab:
+  faded to 28%, its foot fading into the cream; decided from three mock-ups), the round mark only (`logo-mark.webp`, no tagline or white tile, 100px, 84px on phones), a card
+  with a crisp edge (clear border, tight shadow, 14px corners), "Back to Website" a white pill (`logo-full.webp` removed). Admin sidebar and site name: the circle mark. Browser tab:
   `favicon-64.png`, phones `apple-touch-icon.png` (the mark on white). The old mountain `logo.svg` was removed.
 - Footer (`base.html`, `.foot2*`, every public page): dark band with a saffron top edge; "STUDY IN BHUTAN" as text (no logo, decided) and a short line;
   "Explore" (Study areas, How to apply, Living here, Questions) and "Contact" (email, phone and address from

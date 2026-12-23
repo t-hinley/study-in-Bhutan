@@ -81,7 +81,8 @@ body.authpage::after{height:min(42vh,340px);opacity:.28;background:url("login-dz
 @media(max-width:600px){body.authpage::after{height:min(30vh,220px);background-size:min(140vw,700px) auto}}
 .authlogo{padding:0;border-radius:50%;background:none;box-shadow:none}
 .authlogo img{display:block;width:100px;height:auto;filter:drop-shadow(0 10px 22px rgba(122,30,44,.18))}
-.authcard{border-radius:18px;border:1px solid #F0DFD2;box-shadow:0 24px 60px rgba(74,16,25,.12)}
+/* A crisp card edge (decided): a clear border and a tight shadow instead of a wide soft glow. */
+.authcard{border-radius:14px;border:1px solid #DCC3B5;box-shadow:0 1px 2px rgba(74,16,25,.08),0 8px 22px rgba(74,16,25,.12)}
 .authback{color:#5E1621;border-color:#E4CDBF;background:#fff}
 .authback:hover{background:#5E1621;color:#fff;border-color:#5E1621}
 .authback:focus-visible{outline:2px solid #7A1E2C;outline-offset:3px}
