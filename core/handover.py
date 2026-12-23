@@ -24,6 +24,27 @@ def counsellors():
     return [u for u in users if u.is_superuser or u.has_perm("core.change_enquiry")]
 
 
+GROUP_MINUTES = 10  # stage changes by the same person this close together show as one line
+
+
+def history(enquiry):
+    """The enquiry's History for its page, newest first. Every change stays saved; only the display is shorter:
+    stage changes by the same person within GROUP_MINUTES of each other show as one line (the latest stage) with
+    `times`, the number of changes it stands for (decided)."""
+    out = []
+    for ev in enquiry.events.select_related("user"):
+        ev.times = 1
+        last = out[-1] if out else None
+        if (last is not None and ev.kind == "stage" and last.kind == "stage" and ev.user_id == last.user_id
+                and (last.first_at - ev.created_at).total_seconds() <= GROUP_MINUTES * 60):
+            last.times += 1
+            last.first_at = ev.created_at
+            continue
+        ev.first_at = ev.created_at
+        out.append(ev)
+    return out
+
+
 def without_enquiry_access():
     """Active staff (not administrators) who can't be handed enquiries because their Enquiries access isn't Edit.
     Shown to administrators in the Hand over card, so it's clear why someone isn't in the list."""
@@ -56,4 +77,4 @@ def notify(to_user, enquiry, subject, line, request=None):
         return False
 
 
-__all__ = ["counsellors", "without_enquiry_access", "can_manage", "record", "notify", "person_name"]
+__all__ = ["history", "counsellors", "without_enquiry_access", "can_manage", "record", "notify", "person_name"]
