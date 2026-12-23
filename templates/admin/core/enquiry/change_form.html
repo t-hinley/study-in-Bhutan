@@ -84,7 +84,11 @@ View-only users get the standard page.{% endcomment %}
     </section>
     <section class="ia-card">
       <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>History</h2>
-      {% if events %}<ol class="eq-tl">{% for ev in events %}<li class="eq-tl-{{ ev.kind }}"><span class="eq-dot" aria-hidden="true"></span><div><p>{{ ev.text }}</p><small>{{ ev.created_at|date:"j M Y, g:i a" }}{% if ev.user %} · {{ ev.user.get_full_name|default:ev.user.username }}{% endif %}</small></div></li>{% endfor %}</ol>
+      {% comment %}The latest 5 entries; older ones behind "Show N earlier changes" (works without JavaScript).
+        One line each: text, then date and person. Quick stage changes by one person are one line (handover.history).{% endcomment %}
+      {% if events %}<ol class="eq-tl">{% for ev in events|slice:":5" %}{% include "admin/core/enquiry/_event.html" %}{% endfor %}</ol>
+        {% if events|length > 5 %}<details class="eq-tl-more"><summary>Show {{ events|length|add:"-5" }} earlier change{{ events|length|add:"-5"|pluralize }}</summary>
+          <ol class="eq-tl">{% for ev in events|slice:"5:" %}{% include "admin/core/enquiry/_event.html" %}{% endfor %}</ol></details>{% endif %}
       {% else %}<p class="ia-empty">Nothing yet. Stage and counsellor changes, hand-overs and documents will show here.</p>{% endif %}
     </section>
   </div>

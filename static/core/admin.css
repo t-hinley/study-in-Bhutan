@@ -826,13 +826,25 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .eq-offer-txt span{color:#7D6066;font-size:14px;font-style:italic}
 .eq-offer-btns{flex:none;display:flex;gap:8px}
 #content ol.eq-tl{list-style:none;margin:0;padding:0}
-#content .eq-tl li{position:relative;display:flex;gap:12px;padding:0 0 14px;margin:0;list-style:none}
+#content .eq-tl li{position:relative;display:flex;gap:12px;padding:0 0 10px;margin:0;list-style:none}
 .eq-tl li::before{content:"";position:absolute;left:5px;top:14px;bottom:0;width:2px;background:#F2E8E1}
 .eq-tl li:last-child::before{display:none}
 .eq-dot{flex:none;width:12px;height:12px;margin-top:4px;border-radius:50%;background:#C9B5AA;box-shadow:0 0 0 3px #fff}
 .eq-tl-assigned .eq-dot{background:#16784F}.eq-tl-handover .eq-dot{background:#F2A81D}.eq-tl-stage .eq-dot{background:#7A1E2C}
 .eq-tl p{margin:0;font-size:14px;color:#3B2A2E}
-.eq-tl small{color:#7D6066;font-size:12.5px}
+.eq-tl small{color:#7D6066;font-size:12.5px;white-space:nowrap;margin-left:6px}
+.eq-tl p{line-height:1.45}
+.eq-tl-x{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:#F7EFE9;color:#7A1E2C;font-size:12px;font-weight:600;vertical-align:1px}
+/* "Show N earlier changes": the older History entries, closed at first */
+.eq-tl-more{margin-top:2px}
+.eq-tl-more>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;color:#7A1E2C;font-weight:600;font-size:13.5px;padding:6px 12px;border:1px solid #EADBD2;border-radius:999px;background:#fff}
+.eq-tl-more>summary::-webkit-details-marker{display:none}
+.eq-tl-more>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.eq-tl-more[open]>summary::before{transform:rotate(-135deg) translateY(-1px)}
+.eq-tl-more>summary:hover{background:#FDF6EE}
+.eq-tl-more>summary:focus-visible{outline:2px solid #7A1E2C;outline-offset:2px}
+.eq-tl-more[open]>summary{margin-bottom:12px}
+.eq-tl-more[open]>summary{font-size:0}.eq-tl-more[open]>summary::after{content:"Show fewer";font-size:13.5px}
 @media(max-width:700px){.eq-offer{flex-wrap:wrap}.eq-offer-btns{flex-basis:100%}.eq-offer-btns .eq-qbtn{flex:1;justify-content:center}}
 .cd-offers{margin-bottom:18px;border-left:5px solid #F2A81D!important}
 /* Enquiry page: "All enquiries" back button above the heading (decided): the arrow in a tinted circle that fills

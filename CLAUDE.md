@@ -181,7 +181,11 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   counsellor gets an email, a banner on the enquiry page (Accept / Decline) and "Offered to you" on their dashboard
   (list tab "Offered to me"). The offer can be withdrawn while it waits; the old counsellor is emailed when it is
   accepted or declined (mail failures never stop the change). Card "History" (main column): stage and counsellor
-  changes, take-ons and hand-overs, newest first, for staff only. Buttons post with `formaction` (no nested forms).
+  changes, take-ons and hand-overs, newest first, for staff only. Kept short (decided; every change stays saved):
+  the latest 5 entries, older ones behind a "Show N earlier changes" pill (`<details class="eq-tl-more">`, "Show fewer"
+  when open; no JavaScript); one line per entry (text, then date and person; `_event.html`); stage changes by the same
+  person within 10 minutes of each other show as one line, the latest stage with a "changed N times" pill
+  (`handover.history`, `GROUP_MINUTES`). Buttons post with `formaction` (no nested forms).
   An "All enquiries" back button sits above the "Change enquiry" heading (top left, `.eq-back`, decided): a white pill
   with a soft shadow, the arrow in a light circle that fills maroon and slides left on hover (no count, decided).
   Only administrators can delete enquiries (`EnquiryAdmin.has_delete_permission`; the users page's Enquiries Edit gives

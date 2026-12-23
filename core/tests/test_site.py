@@ -1168,3 +1168,40 @@ class HandoverListTests(TestCase):
         r = self.client.get(reverse("admin:core_enquiry_change", args=[e.pk]))
         self.assertContains(r, 'value="move"')
         self.assertNotContains(r, "Enquiries access isn't Edit")
+
+
+class HistoryDisplayTests(TestCase):
+    """History shows the latest 5 entries (older ones behind "Show N earlier changes") and joins quick stage changes
+    by one person into one line; every change stays saved."""
+
+    def setUp(self):
+        from django.contrib.auth.models import User
+        self.boss = User.objects.create_superuser("hd_boss", "boss@example.com", "a-long-password-123")
+        self.e = Enquiry.objects.create(full_name="Una Student", email="u@example.com", phone="+61412345678", citizenship="India")
+
+    def add(self, kind, text, minutes_ago, user=None):
+        from datetime import timedelta
+        from django.utils import timezone
+        from core.models import EnquiryEvent
+        ev = EnquiryEvent.objects.create(enquiry=self.e, user=user or self.boss, kind=kind, text=text)
+        EnquiryEvent.objects.filter(pk=ev.pk).update(created_at=timezone.now() - timedelta(minutes=minutes_ago))
+
+    def test_quick_stage_changes_join(self):
+        from core import handover
+        for i, st in enumerate(["Contacted", "New", "Contacted", "New"]):
+            self.add("stage", f"Stage changed to {st}.", 100 - i * 3)  # 3 minutes apart
+        self.add("stage", "Stage changed to Applied.", 10)  # much later: its own line
+        h = handover.history(self.e)
+        self.assertEqual([(ev.text, ev.times) for ev in h],
+                         [("Stage changed to Applied.", 1), ("Stage changed to New.", 4)])
+        self.assertEqual(self.e.events.count(), 5)
+
+    def test_latest_five_then_earlier(self):
+        for i in range(8):
+            self.add("handover", f"Note {i}.", 200 - i * 20)
+        self.client.force_login(self.boss)
+        r = self.client.get(reverse("admin:core_enquiry_change", args=[self.e.pk]))
+        self.assertContains(r, "Show 3 earlier changes")
+        html = r.content.decode()
+        self.assertLess(html.index("Note 7."), html.index("Show 3 earlier"))
+        self.assertGreater(html.index("Note 0."), html.index("Show 3 earlier"))

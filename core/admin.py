@@ -308,7 +308,7 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
                              "ho_people": [u for u in handover.counsellors() if u.pk != e.assigned_to_id
                                            and not (request.user.is_superuser and u.pk == request.user.pk)],
                              "ho_missing": handover.without_enquiry_access() if request.user.is_superuser else [],
-                             "events": e.events.select_related("user")[:30],
+                             "events": handover.history(e),
                              "ho_url": reverse("admin:core_enquiry_handover", args=[e.pk]),
                              "docs": e.documents.select_related("uploaded_by"),
                              "docs_url": reverse("admin:core_enquiry_documents", args=[e.pk]),
