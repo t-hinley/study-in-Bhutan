@@ -97,6 +97,7 @@ View-only users get the standard page.{% endcomment %}
         {% if "assigned_to" in f.fields %}{% include "admin/_ia_field.html" with f=f.assigned_to %}{% else %}
         <div class="ia-field"><span class="eq-flabel">Counsellor</span>
           <div class="eq-who-box">{% if e.assigned_to %}<span class="cd-av" aria-hidden="true">{{ e.assigned_to.get_full_name|default:e.assigned_to.username|slice:":1"|upper }}</span><b>{{ e.assigned_to.get_full_name|default:e.assigned_to.username }}</b>{% if e.assigned_to == request.user %}<span class="eq-you">You</span>{% endif %}{% else %}<span class="eq-none">Nobody yet</span>{% endif %}</div>
+          {% if request.user.is_superuser and e.assigned_to and e.assigned_to != request.user %}<p class="ia-hint">{{ e.assigned_to.get_full_name|default:e.assigned_to.username }} is working on it. To move it, offer a hand-over below.</p>{% endif %}
           {% if can_take %}<button type="submit" class="eq-qbtn eq-take" formaction="{{ ho_url }}" formnovalidate name="action" value="take">Take on this enquiry</button>{% endif %}
         </div>{% endif %}
         {% include "admin/_ia_field.html" with f=f.staff_notes %}

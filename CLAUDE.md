@@ -160,8 +160,15 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   stage don't take it on; an enquiry with a counsellor, or one the form gives to someone, keeps that person.
   Hand-overs (decided, like SD Education's; `core/handover.py`, `EnquiryAdmin.handover_view` at
   `<pk>/handover/` (url `core_enquiry_handover`), `Enquiry.handover_to`/`handover_note` and `EnquiryEvent`, migration
-  0009): only administrators choose the counsellor directly (a dropdown); counsellors see it as text, with "Take on
-  this enquiry" when nobody has it. Its counsellor, or an administrator, offers it in the side panel card "Hand over"
+  0009): counsellors see the counsellor as text, with "Take on this enquiry" when nobody has it.
+  Ownership (decided): once a counsellor works on an enquiry (took it on, changed its stage, accepted it), other
+  counsellors no longer see it: counsellors' lists and pages show only their own, ones nobody has yet and ones offered
+  to them (`EnquiryAdmin.get_queryset`; the hand-over, documents and download addresses look enquiries up through it,
+  so others get "not found"). Taking one is a single conditional update, so two counsellors can't both get it.
+  Administrators see every enquiry and who is working on it ("<name> is working on it. To move it, offer a hand-over
+  below."), but can't take it or pick someone else (`EnquiryAdmin.locked`: the Counsellor box is read-only); they choose
+  the counsellor directly (a dropdown) only for an enquiry nobody has, or when its counsellor is switched off ("Can sign
+  in" off), so no enquiry is stuck. Its counsellor, or an administrator, offers it in the side panel card "Hand over"
   (another active counsellor + an optional note; no explanation line above it, removed, decided; the "Hand over to" box
   has a person icon in a light circle on the left that fills maroon on hover or focus, `.eq-pick`); it stays theirs
   until the other person accepts. The offered

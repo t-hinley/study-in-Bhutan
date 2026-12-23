@@ -3,7 +3,7 @@
 A counsellor takes on an enquiry nobody looks after (the "Take on this enquiry" button, or by changing its stage).
 Only its counsellor, or an administrator, can hand it over: they offer it to another counsellor with a short note,
 and that counsellor accepts (it becomes theirs) or declines (it stays). The offer can be withdrawn while it waits.
-Administrators can also choose the counsellor directly. Every step is kept in the enquiry's history (`EnquiryEvent`),
+Administrators choose the counsellor directly only for an enquiry nobody has, or when its counsellor is switched off. Every step is kept in the enquiry's history (`EnquiryEvent`),
 and the other person gets an email (mail failures never stop the change)."""
 
 import logging
