@@ -70,3 +70,15 @@ body.authpage{position:relative;overflow-x:hidden}
 body.authpage::after{content:"";position:fixed;left:0;right:0;bottom:0;height:24vh;pointer-events:none;z-index:0;opacity:.1;
   background:linear-gradient(transparent,rgba(0,0,0,.25)),no-repeat bottom/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath fill='%23F2A81D' d='M0 200V120l120-60 110 50 150-90 140 80 120-50 160 90 130-70 140 60 130-40v110z'/%3E%3C/svg%3E")}
 .authwrap{position:relative;z-index:1}
+/* Sign-in pages, design A "Warm cream" (decided, December 2026): a light cream background with a soft saffron glow and
+   warm mountains along the bottom; the round logo only (no tagline, no white tile), about 100px; a softer card; "Back to
+   Website" a white pill. */
+body.authpage{color:#4A1019;background:radial-gradient(circle at 15% 10%,rgba(242,168,29,.22),transparent 40%),radial-gradient(circle at 90% 85%,rgba(122,30,44,.12),transparent 45%),linear-gradient(180deg,#fffaf2,#fbeede)}
+body.authpage::after{opacity:.35}
+.authlogo{padding:0;border-radius:50%;background:none;box-shadow:none}
+.authlogo img{display:block;width:100px;height:auto;filter:drop-shadow(0 10px 22px rgba(122,30,44,.18))}
+.authcard{border-radius:18px;border:1px solid #F0DFD2;box-shadow:0 24px 60px rgba(74,16,25,.12)}
+.authback{color:#5E1621;border-color:#E4CDBF;background:#fff}
+.authback:hover{background:#5E1621;color:#fff;border-color:#5E1621}
+.authback:focus-visible{outline:2px solid #7A1E2C;outline-offset:3px}
+@media(max-width:600px){.authlogo img{width:84px}}

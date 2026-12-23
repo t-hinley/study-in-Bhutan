@@ -24,7 +24,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 
 ## Rules to keep
 - Sign-in pages in SD Education's design (decided; `auth_base.html`, `static/core/auth.css` (a copy of SD Education's in
-  this site's maroon and saffron, plus faint mountains along the bottom), `auth.js`): admin login heading "Login", no line
+  this site's maroon and saffron, plus mountains along the bottom; background and logo now design A, see Logo), `auth.js`): admin login heading "Login", no line
   under it; boxes "Username or email" and "Password" (show/hide eye); a filled "Sign in" button with its arrow on the
   right; soft pill links ("Forgot your password?" with a key icon, "Back to log in" with a back arrow); an outlined
   "Back to Website" pill; messages with a close button (success fades after 6 seconds). The two-step and password reset
@@ -331,8 +331,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Top menu on small screens (900px and under, decided from the owner's sketch): logo on the left, then a menu button
   (three lines, a cross when open; `.menubtn`, `data-menubtn`) and Apply now on the right; the links open as a white
   panel under the header (`nav.top.has-menu.menu-open`, `site.js`): Escape, a click outside or choosing a link closes
-  it; `aria-expanded`/`aria-controls="topmenu"`. Without JavaScript the button stays hidden and the links are a row. Sign-in pages: the full logo with
-  its tagline `logo-full.webp` on a white tile (`.authlogo`). Admin sidebar and site name: the circle mark. Browser tab:
+  it; `aria-expanded`/`aria-controls="topmenu"`. Without JavaScript the button stays hidden and the links are a row. Sign-in pages: design A "Warm cream"
+  (decided from three mock-ups, December 2026; the last block of `auth.css`): light cream background with a saffron glow
+  and warm mountains, the round mark only (`logo-mark.webp`, no tagline or white tile, 100px, 84px on phones), a softer
+  card, "Back to Website" a white pill (`logo-full.webp` removed). Admin sidebar and site name: the circle mark. Browser tab:
   `favicon-64.png`, phones `apple-touch-icon.png` (the mark on white). The old mountain `logo.svg` was removed.
 - Footer (`base.html`, `.foot2*`, every public page): dark band with a saffron top edge; "STUDY IN BHUTAN" as text (no logo, decided) and a short line;
   "Explore" (Study areas, How to apply, Living here, Questions) and "Contact" (email, phone and address from
