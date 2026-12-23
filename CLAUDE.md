@@ -178,6 +178,11 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   deletes go into History. Nginx `client_max_body_size 12m`.
   Only the progress boxes can be changed (the student's details come from the form). On phones the student's
   details come first. View-only users get the standard page.
+- Change your own password (`/admin/password_change/`, admins and counsellors; `templates/registration/password_change_form.html`
+  and `password_change_done.html`, `.pwc-*` in `admin.css`, `data-pweye`/`data-pwcheck` in `admin_ui.js`; SD Education's
+  design in this site's colours, decided): one card with a lock icon, Current password / New password / Type the new
+  password again with show/hide buttons, a rules checklist that ticks as you type (the server still checks every rule),
+  Change password + Cancel; the done page has a tick and Back to dashboard.
 - Admin dashboard (`SiteAdmin.index`, `admin/index.html`): administrators, and staff with Programs or Colleges access,
   see the site overview (enquiry cards, programs, colleges, programs to check, Latest enquiries). Counsellors (enquiry
   access only) get their own (decided: no program or college cards): four cards with a coloured edge and a hint (My

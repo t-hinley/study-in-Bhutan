@@ -163,3 +163,32 @@ document.addEventListener("change", function (e) {
     if (b && !window.confirm(b.getAttribute("data-confirm"))) e.preventDefault();
   });
 })();
+
+
+// Change password page: show/hide buttons, and the rules checklist that ticks itself as you type (the server still checks).
+(function () {
+  document.querySelectorAll("[data-pweye]").forEach(function (btn) {
+    var input = btn.parentNode.querySelector("input");
+    btn.addEventListener("click", function () {
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.setAttribute("aria-pressed", show ? "true" : "false");
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    });
+  });
+  document.querySelectorAll("[data-pwcheck]").forEach(function (list) {
+    var pw = document.getElementById(list.getAttribute("data-pwcheck"));
+    var again = document.getElementById(list.getAttribute("data-pwagain"));
+    if (!pw) return;
+    function mark(rule, ok) { var li = list.querySelector('[data-rule="' + rule + '"]'); if (li) li.classList.toggle("is-ok", ok); }
+    function check() {
+      var v = pw.value;
+      mark("len", v.length >= 12);
+      mark("num", v.length > 0 && !/^\d+$/.test(v));
+      mark("same", v.length > 0 && again && again.value === v);
+    }
+    pw.addEventListener("input", check);
+    if (again) again.addEventListener("input", check);
+    check();
+  });
+})();

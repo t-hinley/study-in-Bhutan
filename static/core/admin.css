@@ -867,3 +867,38 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .eq-upload select{flex:0 0 200px;min-height:40px}
 .eq-upload .eq-qbtn{min-height:40px;padding:8px 22px}
 @media(max-width:700px){.eq-upload select,.eq-upload .eq-qbtn{flex:1 1 100%;justify-content:center}}
+
+/* Change password (SD Education's design in this site's colours, decided): one card, show/hide buttons, a rules checklist that ticks as you type. */
+.pwc { max-width: 560px; margin: 12px auto 40px; }
+.pwc-card { background: #fff; border: 1px solid #EADBD2; border-radius: 16px; padding: 28px 30px 26px; box-shadow: 0 10px 30px -18px rgba(74,16,25,.3); }
+.pwc-head { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+.pwc-ico { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: #FBEFE6; color: var(--primary); }
+.pwc-ico.is-ok { background: #E7F7EF; color: #16996B; width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 14px; }
+.pwc-head h1, .pwc-done h1 { margin: 0 0 3px !important; padding: 0 !important; font-size: 21px !important; color: var(--body-loud-color); }
+.pwc-head p, .pwc-done p { margin: 0; padding: 0; font-size: 14px; color: #6b5257; }
+.pwc-field { margin-top: 16px; }
+.pwc-field label { display: block; margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: var(--body-loud-color); }
+.pwc-box { position: relative; }
+.pwc-box input { width: 100% !important; box-sizing: border-box; height: 46px; padding: 0 46px 0 14px !important; border: 1px solid #E4D6CC !important; border-radius: 10px !important; font-size: 15px !important; background: #fff; }
+.pwc-box input:focus { outline: 3px solid rgba(122,30,44,.18); border-color: var(--primary) !important; }
+.pwc-field.has-err input { border-color: #D92D20 !important; }
+.pwc-eye { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: #7D6066; cursor: pointer; }
+.pwc-eye:hover, .pwc-eye[aria-pressed="true"] { background: #FBEFE6; color: var(--primary); }
+.pwc-err, .pwc-err ul { margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; color: #B42318; }
+.pwc-err li { list-style: none; }
+.pwc-rules { list-style: none; margin: 10px 0 0; padding: 12px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; background: #FBF6F1; border-radius: 10px; }
+.pwc-rules li { list-style: none; position: relative; padding: 0 0 0 22px; font-size: 13px; color: #6b5257; }
+.pwc-rules li::before { content: ""; position: absolute; left: 0; top: 2px; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #D9BFB2; box-sizing: border-box; }
+.pwc-rules li.is-ok { color: #11734F; }
+.pwc-rules li.is-ok::before { border-color: #16996B; background: #16996B url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/10px no-repeat; }
+.pwc-rules .pwc-note { grid-column: 1 / -1; padding-left: 22px; }
+.pwc-rules .pwc-note::before { border-style: dashed; }
+.pwc-actions { display: flex; align-items: center; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #F2E8E1; }
+.pwc-save { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: #7A1E2C; color: #fff !important; font-size: 15px; font-weight: 700; text-decoration: none !important; cursor: pointer; box-shadow: 0 8px 18px -8px rgba(122,30,44,.6); }
+.pwc-save:hover { background: #4A1019; }
+.pwc-save, .pwc-cancel { font-family: inherit; justify-content: center; }
+.pwc-cancel { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border: 1px solid #E4D6CC; border-radius: 10px; color: var(--body-loud-color) !important; font-weight: 600; text-decoration: none !important; }
+.pwc-cancel:hover { border-color: var(--primary); }
+.pwc-done { text-align: center; padding: 34px 30px; }
+.pwc-done .pwc-save { margin-top: 20px; }
+@media (max-width: 560px) { .pwc-card { padding: 22px 18px; } .pwc-rules { grid-template-columns: 1fr; } .pwc-actions { flex-direction: column-reverse; align-items: stretch; } }
