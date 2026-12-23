@@ -727,3 +727,77 @@ class HomeVideoTests(TestCase):
         self.assertEqual(r.status_code, 302)
         self.v.refresh_from_db()
         self.assertEqual(self.v.facebook_url, "https://www.facebook.com/studyinbhutan/videos/987/")
+
+
+class CounsellorDashboardTests(TestCase):
+    """Counsellors (staff with enquiry access only) get their own dashboard: no program or college cards."""
+
+    def setUp(self):
+        from django.contrib.auth.models import Permission, User
+        self.c = User.objects.create_user("coun", "coun@example.com", "a-long-password-123", is_staff=True,
+                                          first_name="Pema")
+        self.c.user_permissions.set(Permission.objects.filter(codename__in=["view_enquiry", "change_enquiry"]))
+        base = dict(email="s@example.com", phone="+61412345678", citizenship="India", field="Science", level="Diploma")
+        Enquiry.objects.create(full_name="Mine Student", assigned_to=self.c, status=Enquiry.CONTACTED, **base)
+        Enquiry.objects.create(full_name="Waiting Student", **base)
+        Enquiry.objects.create(full_name="Done Student", assigned_to=self.c, status=Enquiry.ENROLLED, **base)
+
+    def test_counsellor_sees_own_work(self):
+        self.client.login(username="coun", password="a-long-password-123")
+        r = self.client.get(reverse("admin:index"))
+        self.assertContains(r, "My students")
+        self.assertContains(r, "Waiting for a counsellor")
+        self.assertContains(r, "Mine Student")
+        self.assertContains(r, "Waiting Student")
+        self.assertNotContains(r, "Programs on the website")
+        self.assertNotContains(r, "Colleges</span>")
+        self.assertEqual(r.context["stages"][-2]["n"], 1)  # one enrolled
+
+    def test_admin_keeps_site_overview(self):
+        from django.contrib.auth.models import User
+        User.objects.create_superuser("boss", "boss@example.com", "a-long-password-123")
+        self.client.login(username="boss", password="a-long-password-123")
+        r = self.client.get(reverse("admin:index"))
+        self.assertContains(r, "Programs on the website")
+        self.assertNotContains(r, "My students")
+
+
+class StageTakesOnTests(TestCase):
+    """A counsellor who changes the stage of an unassigned enquiry takes it on; administrators don't."""
+
+    def setUp(self):
+        from django.contrib.auth.models import Permission, User
+        self.c = User.objects.create_user("coun2", "c2@example.com", "a-long-password-123", is_staff=True)
+        self.c.user_permissions.set(Permission.objects.filter(codename__in=["view_enquiry", "change_enquiry"]))
+        self.other = User.objects.create_user("other", "o@example.com", "a-long-password-123", is_staff=True)
+        User.objects.create_superuser("boss2", "b2@example.com", "a-long-password-123")
+        self.e = Enquiry.objects.create(full_name="Una Student", email="u@example.com", phone="+61412345678",
+                                        citizenship="India")
+
+    def post(self, user, **data):
+        self.client.login(username=user, password="a-long-password-123")
+        body = {"status": "new", "assigned_to": "", "staff_notes": ""}
+        body.update(data)
+        return self.client.post(reverse("admin:core_enquiry_change", args=[self.e.pk]), body)
+
+    def test_counsellor_takes_on(self):
+        self.post("coun2", status="contacted")
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.c)
+
+    def test_admin_does_not_take_on(self):
+        self.post("boss2", status="contacted")
+        self.e.refresh_from_db()
+        self.assertIsNone(self.e.assigned_to)
+
+    def test_existing_counsellor_kept(self):
+        self.e.assigned_to = self.other
+        self.e.save()
+        self.post("coun2", status="applied", assigned_to=str(self.other.pk))
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.other)
+
+    def test_notes_only_does_not_take_on(self):
+        self.post("coun2", staff_notes="Called, no answer")
+        self.e.refresh_from_db()
+        self.assertIsNone(self.e.assigned_to)

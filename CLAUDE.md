@@ -150,8 +150,18 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   study" (area, level, qualification, English; "From the old program pages" only when filled), "Their message";
   side panel "Progress": Stage, Counsellor (staff only, no add/edit icons, "Nobody yet"), Staff notes, Save. Email and
   Call buttons sit in the header card beside the name (`.eq-quick`, moved up from the side panel, decided; under the
-  name on phones). Counsellors (staff) use this same admin page. Only the progress boxes can be changed (the student's details come from the form). On phones the student's
+  name on phones). Counsellors (staff) use this same admin page. A counsellor (not an administrator) who changes the
+  stage of an enquiry nobody looks after yet takes it on: it is assigned to them, with the message "This enquiry is now
+  assigned to you." (`EnquiryAdmin.save_model`, also from the list's Stage box; decided). Administrators changing the
+  stage don't take it on; an enquiry with a counsellor, or one the form gives to someone, keeps that person.
+  Only the progress boxes can be changed (the student's details come from the form). On phones the student's
   details come first. View-only users get the standard page.
+- Admin dashboard (`SiteAdmin.index`, `admin/index.html`): administrators, and staff with Programs or Colleges access,
+  see the site overview (enquiry cards, programs, colleges, programs to check, Latest enquiries). Counsellors (enquiry
+  access only) get their own (decided: no program or college cards): four cards with a coloured edge and a hint (My
+  open enquiries, Waiting for a counsellor, Mine this month, Enrolled), then "My students" (open, latest changed first)
+  and "My progress" (a bar per stage, each linking to its list) beside "Waiting for a counsellor" (unassigned open
+  enquiries, oldest first). `.cd-*` in `admin.css`; two cards a row and one column on phones.
 - Admin living cost page (`CostItemAdmin`, `CostItemForm`, `admin/core/costitem/change_form.html`, `.cost-prev*` in
   `admin.css`): card "Living cost" (Item, Per month after a "US$" prefix; examples as placeholders, no help lines), card
   "How it looks on the website" (its row in "Rough monthly costs", updated as you type: `data-cost-preview` in

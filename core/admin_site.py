@@ -4,6 +4,7 @@ two-step sign-in with an authenticator app (core/two_step.py)."""
 from django.conf import settings
 from django.contrib import admin
 from django.urls import path, reverse
+from django.db.models import Count, Q
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
@@ -177,14 +178,39 @@ class SiteAdmin(admin.AdminSite):
         return {"main": main, "rest": rest}
 
     def index(self, request, extra_context=None):
+        """Dashboard. Administrators, and staff who look after programs or colleges, get the site overview; a
+        counsellor (staff with enquiry access only) gets their own work: their students, the enquiries waiting for a
+        counsellor and their progress by stage (decided: no program or college cards for counsellors)."""
         from .models import Enquiry, Institution, Program
         enquiries = Enquiry.objects.all()
         month_start = timezone.localdate().replace(day=1)
         url = reverse("admin:core_enquiry_changelist")
+        user = request.user
+        site_view = user.is_superuser or user.has_perm("core.view_program") or user.has_perm("core.view_institution")
+        open_q = ~Q(status__in=[Enquiry.ENROLLED, Enquiry.CLOSED])
+        if not site_view:
+            mine = enquiries.filter(assigned_to=user)
+            waiting = enquiries.filter(open_q, assigned_to__isnull=True)
+            counts = dict(mine.values_list("status").annotate(n=Count("pk")).values_list("status", "n"))
+            total = sum(counts.values())
+            stages = [{"key": k, "label": label, "n": counts.get(k, 0),
+                       "pct": round(100 * counts.get(k, 0) / total) if total else 0} for k, label in Enquiry.STATUSES]
+            cards = [
+                ("My open enquiries", mine.filter(open_q).count(), url + "?assigned=me", "user", "Students you are helping now"),
+                ("Waiting for a counsellor", waiting.count(), url + "?assigned=none", "enquiry", "Nobody is looking after them yet"),
+                ("Mine this month", mine.filter(created_at__date__gte=month_start).count(), url + "?assigned=me", "enquiry", "Your enquiries received this month"),
+                ("Enrolled", counts.get(Enquiry.ENROLLED, 0), url + "?assigned=me&status__exact=enrolled", "program", "Your students who enrolled"),
+            ]
+            extra_context = {**(extra_context or {}), "counsellor": True,
+                             "cards": [{"label": a, "n": n, "url": u, "icon": icon(i, 22), "hint": h} for a, n, u, i, h in cards],
+                             "my_open": mine.filter(open_q).order_by("-updated_at")[:8],
+                             "waiting": waiting.order_by("created_at")[:6],
+                             "stages": stages, "total": total,
+                             "my_url": url + "?assigned=me", "waiting_url": url + "?assigned=none"}
+            return super().index(request, extra_context)
         cards = [
             ("New enquiries", enquiries.filter(status=Enquiry.NEW).count(), url + "?status__exact=new", "enquiry"),
-            ("Assigned to you (open)", enquiries.filter(assigned_to=request.user).exclude(
-                status__in=[Enquiry.ENROLLED, Enquiry.CLOSED]).count(), url + "?assigned=me", "user"),
+            ("Assigned to you (open)", enquiries.filter(open_q, assigned_to=user).count(), url + "?assigned=me", "user"),
             ("Received this month", enquiries.filter(created_at__date__gte=month_start).count(), url, "enquiry"),
             ("Programs on the website", Program.objects.live().count(), reverse("admin:core_program_changelist"), "program"),
             ("Colleges", Institution.objects.filter(show_on_website=True).count(),

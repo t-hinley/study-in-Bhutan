@@ -80,6 +80,16 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
             sets = [s for s in sets if s[0] != "From the old program pages"]  # only older enquiries have these
         return sets
 
+    def save_model(self, request, obj, form, change):
+        """A counsellor who changes the stage of an enquiry that nobody looks after yet takes it on: it is assigned to
+        them (decided, as in SD Education). Administrators changing the stage don't take it on, and an enquiry that
+        already has a counsellor, or one the form gives to someone, keeps that person."""
+        if (change and not request.user.is_superuser and "status" in form.changed_data
+                and obj.assigned_to_id is None and "assigned_to" not in form.changed_data):
+            obj.assigned_to = request.user
+            self.message_user(request, "This enquiry is now assigned to you.")
+        super().save_model(request, obj, form, change)
+
     def has_add_permission(self, request):
         return False  # enquiries come from the website form
 
