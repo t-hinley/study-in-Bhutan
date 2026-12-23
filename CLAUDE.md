@@ -291,8 +291,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   page video address takes up to 1100 MB (its own Nginx location; Gunicorn `--timeout 180` to save it). While it uploads
   the admin's idle sign-out waits and keeps the session alive (`data-busy` on `<body>`, `admin_shell.js`), so a long upload is not lost. Facebook link: checked and tidied
   (`models.clean_facebook_video_url`). Also Title only (decided: no Length or Short line, migration 0015). The upload hint is only "MP4 or WebM, up to
-  1 GB." (decided). Side panel: Show on website + Save, then card "Cover picture" under it (decided: heading only, no
-  note, label or hint; 16:9 preview,
+  1 GB." (decided). "Cover picture" sits on the right of the Video file box (decided; `.hv-split`: heading only, no note or hint, not
+  dimmed when Facebook is chosen because both sources use it; stacked under 900px; 16:9 preview,
   `data-cover-editor`; PNG/JPG/WebP up to 2 MB, `validate_logo`, `covers/`, served by `/video-cover/` only while shown;
   none = the home page photo).
   On the home page (`core/_home_video.html`, `.whyvid*`; redesigned, decided) it spans two columns beside the second

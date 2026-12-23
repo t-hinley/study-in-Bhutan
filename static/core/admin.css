@@ -514,9 +514,11 @@ a .sd-person b{ text-decoration: none; }
 .hv-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:#F2A81D;display:grid;place-items:center;box-shadow:0 0 0 7px rgba(242,168,29,.3)}
 .hv-play svg{width:22px;height:22px;fill:#2a1216;margin-left:3px}
 @media(max-width:760px){.hv-cover{grid-template-columns:minmax(0,1fr)}}
-/* Cover picture in the side panel, under Save: one column, heading only (decided) */
-.ia-side{display:grid;gap:20px;align-content:start}
-.hv-covercard .hv-cover{grid-template-columns:minmax(0,1fr);gap:14px}
+/* Cover picture on the right of the Video file box (decided): heading only; not dimmed with the box (both sources use it) */
+.hv-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.hv-split .hv-coverside{grid-template-columns:minmax(0,1fr);gap:10px;max-width:420px}
+.hv-coverside .hv-lbl{margin:0}
+@media(max-width:900px){.hv-split{grid-template-columns:minmax(0,1fr)}}
 /* Counsellor dashboard (`admin/index.html` with `counsellor`): cards with a hint, then two columns. */
 .cd-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:6px 0 20px}
 .cd-card{display:flex;flex-direction:column;gap:3px;background:#fff;border:1px solid #EADBD2;border-left:4px solid #7A1E2C;border-radius:14px;padding:16px 18px;text-decoration:none!important;color:#4A1019;box-shadow:0 4px 14px rgba(74,16,25,.05);transition:transform .15s,box-shadow .15s}
@@ -711,7 +713,7 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .hv-opt:has(input:checked) .hv-opt-tick{border-color:#7A1E2C;background:#7A1E2C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/11px no-repeat}
 .hv-opt:has(input:focus-visible){outline:3px solid rgba(242,168,29,.5);outline-offset:2px}
 .hv-block{padding:14px 16px;margin-bottom:12px;border:1px solid #F2E8E1;border-radius:12px;background:#FCF9F6;transition:opacity .15s}
-.hv-block.is-off{opacity:.55}
+.hv-block.is-off:not(.hv-split),.hv-split.is-off>.hv-upmain{opacity:.55}
 .hv-block .ia-grid{margin:0}
 .hv-lbl{display:block;margin:0 0 6px;font-weight:700;font-size:13.5px;color:#3B2A2E}
 .hv-video{display:block;width:100%;max-width:420px;margin:12px 0 6px;border-radius:10px;background:#000;aspect-ratio:16/9}
