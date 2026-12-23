@@ -316,7 +316,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `content.INTL_URLS` (by university slug); check RUB's page each year and update the summary if it changes.
 - Home closing call to action (`.cta2*`): a full-width maroon strip (not a card, decided) with faint mountains along the bottom, "Ready to
   start your application?", a line, three ticked points (Free of charge, Documents checked, We apply with you) and one
-  saffron "Explore study areas" button (full width on phones).
+  saffron "Explore study areas" button (full width on phones). Kept compact (decided): `.band.cta2` padding 28-48px, the footer columns 28-40px above and 22-32px below.
 - Logo (decided: the site owner's logo, December 2026; transparent pictures in `static/core/`): header (`base.html`
   `.logo`): the circle mark `logo-mark.webp` (72px, 58px on phones; alt "Study in Bhutan") with the tagline "Where
   Knowledge Meets Happiness" under it, as on the printed logo (decided): navy (#0a2642) Cormorant Garamond italics, the printed logo's tagline font (self-hosted, OFL, 600 italic
