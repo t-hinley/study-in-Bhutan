@@ -20,7 +20,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Admin: `core/admin_site.py` (sidebar, dashboard, profile, two-step pages), `core/admin.py`, `core/two_step.py`,
   `totp.py`, `backup_codes.py`, `auth_backends.py` (username or email), `security.py` (login pause, form limit).
 - Templates in `templates/` (`base.html`, `core/*`, `admin/*`); CSS `static/css/site.css` (prototype colours),
-  JS `static/js/site.js`. Fonts self-hosted in `static/core/fonts/` (Alegreya Sans, OFL).
+  JS `static/js/site.js`. Fonts self-hosted in `static/core/fonts/` (Alegreya Sans, OFL; Cormorant Garamond italic only for the logo's tagline).
 
 ## Rules to keep
 - Sign-in pages in SD Education's design (decided; `auth_base.html`, `static/core/auth.css` (a copy of SD Education's in
@@ -318,9 +318,14 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   start your application?", a line, three ticked points (Free of charge, Documents checked, We apply with you) and one
   saffron "Explore study areas" button (full width on phones).
 - Logo (decided: the site owner's logo, December 2026; transparent pictures in `static/core/`): header (`base.html`
-  `.logo`): the circle mark `logo-mark.webp` (62px, 50px on phones; alt "Study in Bhutan") with the tagline "Where
-  Knowledge Meets Happiness" under it, as on the printed logo (decided): navy (#0a2642) Georgia italics between two
-  short saffron-to-orange lines; no "STUDY IN BHUTAN" text beside it (decided: the mark already says it). Sign-in pages: the full logo with
+  `.logo`): the circle mark `logo-mark.webp` (72px, 58px on phones; alt "Study in Bhutan") with the tagline "Where
+  Knowledge Meets Happiness" under it, as on the printed logo (decided): navy (#0a2642) Cormorant Garamond italics, the printed logo's tagline font (self-hosted, OFL, 600 italic
+  only, `fonts.css`; 11px, 10px on phones, decided) between two
+  short saffron-to-orange lines; no "STUDY IN BHUTAN" text beside it (decided: the mark already says it).
+- Top menu on small screens (900px and under, decided from the owner's sketch): logo on the left, then a menu button
+  (three lines, a cross when open; `.menubtn`, `data-menubtn`) and Apply now on the right; the links open as a white
+  panel under the header (`nav.top.has-menu.menu-open`, `site.js`): Escape, a click outside or choosing a link closes
+  it; `aria-expanded`/`aria-controls="topmenu"`. Without JavaScript the button stays hidden and the links are a row. Sign-in pages: the full logo with
   its tagline `logo-full.webp` on a white tile (`.authlogo`). Admin sidebar and site name: the circle mark. Browser tab:
   `favicon-64.png`, phones `apple-touch-icon.png` (the mark on white). The old mountain `logo.svg` was removed.
 - Footer (`base.html`, `.foot2*`, every public page): dark band with a saffron top edge; "STUDY IN BHUTAN" as text (no logo, decided) and a short line;

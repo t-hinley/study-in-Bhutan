@@ -45,16 +45,37 @@ nav.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdr
 nav.top .wrap{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:10px max(5vw,16px)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--maroon);text-decoration:none;margin-right:auto}
 /* The logo's circle mark (it already says "Study in Bhutan", so no name beside it, decided) with its tagline under it,
-   as on the printed logo: navy serif italics between two short orange lines (decided). Georgia is a system font. */
+   as on the printed logo: navy Cormorant Garamond italics (self-hosted, fonts.css) between two short orange lines (decided). */
 .logo{flex-direction:column;align-items:center;gap:3px}
-.logo img{display:block;width:auto;height:62px;flex:none}
-.logo-tag{display:flex;align-items:center;gap:6px;white-space:nowrap;font-family:Georgia,"Times New Roman",serif;font-size:11.5px;font-weight:400;font-style:italic;line-height:1;color:#0a2642;letter-spacing:.01em}
-.logo-tag::before,.logo-tag::after{content:"";width:14px;height:1.5px;background:linear-gradient(90deg,#f2a81d,#e8541c)}
-@media(max-width:700px){.logo img{height:50px}.logo-tag{font-size:10px;gap:5px}.logo-tag::before,.logo-tag::after{width:10px}}
+.logo img{display:block;width:auto;height:72px;flex:none}
+.logo-tag{display:flex;align-items:center;gap:6px;white-space:nowrap;font-family:'Cormorant Garamond',Georgia,serif;font-size:11px;font-weight:600;font-style:italic;line-height:1;color:#0a2642;letter-spacing:.01em}
+.logo-tag::before,.logo-tag::after{content:"";width:10px;height:1.5px;background:linear-gradient(90deg,#f2a81d,#e8541c)}
+@media(max-width:700px){.logo img{height:58px}.logo-tag{font-size:10px;gap:4px}.logo-tag::before,.logo-tag::after{width:8px}}
 nav.top .links{display:flex;gap:4px 16px;flex-wrap:wrap}
 nav.top .links a{color:var(--ink);text-decoration:none;font-weight:500;padding:6px 0}
 nav.top .links a:hover,nav.top .links a[aria-current]{color:var(--maroon)}
 nav.top .links a[aria-current]{box-shadow:inset 0 -2px var(--saf)}
+/* Menu button for small screens (decided): logo on the left, then the button and Apply now on the right; the links open
+   as a panel under the header. Only with JavaScript (nav.top.has-menu); without it the links stay a scrolling row. */
+.menubtn{display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-left:auto;padding:0;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--maroon);cursor:pointer}
+.menubtn:hover{background:var(--saf2)}
+.menubtn:focus-visible{outline:2px solid var(--maroon);outline-offset:2px}
+.menubtn-bars{position:relative;display:block;width:20px;height:14px}
+.menubtn-bars span{position:absolute;left:0;width:100%;height:2px;border-radius:2px;background:currentColor;transition:transform .2s,opacity .2s,top .2s}
+.menubtn-bars span:nth-child(1){top:0}.menubtn-bars span:nth-child(2){top:6px}.menubtn-bars span:nth-child(3){top:12px}
+.menubtn[aria-expanded="true"] .menubtn-bars span:nth-child(1){top:6px;transform:rotate(45deg)}
+.menubtn[aria-expanded="true"] .menubtn-bars span:nth-child(2){opacity:0}
+.menubtn[aria-expanded="true"] .menubtn-bars span:nth-child(3){top:6px;transform:rotate(-45deg)}
+@media(max-width:900px){
+  nav.top.has-menu .wrap{position:relative;flex-wrap:nowrap}
+  nav.top.has-menu .logo{margin-right:0}
+  nav.top.has-menu .menubtn{display:inline-flex}
+  nav.top.has-menu .links{display:none;position:absolute;left:max(5vw,16px);right:max(5vw,16px);top:calc(100% + 6px);flex-direction:column;gap:0;padding:8px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(42,18,22,.16);width:auto;overflow:visible}
+  nav.top.has-menu.menu-open .links{display:flex}
+  nav.top.has-menu .links a{padding:12px 14px;border-radius:10px;font-size:17px}
+  nav.top.has-menu .links a:hover{background:var(--saf2)}
+  nav.top.has-menu .links a[aria-current]{box-shadow:inset 3px 0 var(--saf);background:#fffaf4}
+}
 /* hero */
 .hero{position:relative;background:#3a1418;overflow:hidden}
 .hero .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;filter:saturate(1.15) contrast(1.05)}

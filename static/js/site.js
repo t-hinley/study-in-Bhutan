@@ -108,6 +108,24 @@ document.addEventListener("DOMContentLoaded", function () {
       }).catch(plainPlayer);
     });
   });
+  // Small screens: the top menu folds into a button (decided). Opens and closes the panel; Escape, a click outside or
+  // choosing a link closes it.
+  document.querySelectorAll("nav.top").forEach(function (nav) {
+    var btn = nav.querySelector("[data-menubtn]"), links = nav.querySelector(".links");
+    if (!btn || !links) return;
+    btn.hidden = false;
+    nav.classList.add("has-menu");
+    function set(open) {
+      nav.classList.toggle("menu-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    btn.addEventListener("click", function () { set(!nav.classList.contains("menu-open")); });
+    links.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+    document.addEventListener("click", function (e) { if (!nav.contains(e.target)) set(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("menu-open")) { set(false); btn.focus(); }
+    });
+  });
   // Rough monthly costs: currency buttons show each amount in the chosen currency (worked out on the server); the
   // choice is kept in this browser. Nu. (the first) needs no rate note.
   document.querySelectorAll("[data-costs]").forEach(function (box) {
