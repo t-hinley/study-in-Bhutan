@@ -196,7 +196,8 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
                              "offered_to_me": e.handover_to_id == request.user.pk,
                              "ho_people": [u for u in handover.counsellors() if u.pk != e.assigned_to_id],
                              "events": e.events.select_related("user")[:30],
-                             "ho_url": reverse("admin:core_enquiry_handover", args=[e.pk])}
+                             "ho_url": reverse("admin:core_enquiry_handover", args=[e.pk]),
+                             "enquiry_total": Enquiry.objects.count()}
         return super().change_view(request, object_id, form_url, extra_context)
 
     def has_add_permission(self, request):

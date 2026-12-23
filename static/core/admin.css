@@ -834,9 +834,15 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .eq-tl small{color:#7D6066;font-size:12.5px}
 @media(max-width:700px){.eq-offer{flex-wrap:wrap}.eq-offer-btns{flex-basis:100%}.eq-offer-btns .eq-qbtn{flex:1;justify-content:center}}
 .cd-offers{margin-bottom:18px;border-left:5px solid #F2A81D!important}
-/* Enquiry page: "All enquiries" back link above the heading; Delete only for administrators (has_delete_permission). */
-.eq-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:6px 12px 6px 9px;border:1px solid #EADBD2;border-radius:99px;background:#fff;color:#7A1E2C!important;font-size:13.5px;font-weight:700;text-decoration:none!important;transition:background .15s,border-color .15s}
-.eq-back:hover,.eq-back:focus-visible{background:#FBEFE6;border-color:#7A1E2C}
-.eq-back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
-.eq-back:hover svg{transform:translateX(-2px)}
+/* Enquiry page: "All enquiries" back button above the heading (decided): the arrow in a tinted circle that fills
+   maroon and slides left on hover, a soft card-like button; Delete only for administrators (has_delete_permission). */
+.eq-back{display:inline-flex;align-items:center;gap:10px;margin:0 0 12px;padding:5px 16px 5px 5px;border:1px solid #EADBD2;border-radius:99px;background:#fff;color:#4A1019!important;font-size:14px;font-weight:700;letter-spacing:.01em;text-decoration:none!important;box-shadow:0 1px 2px rgba(74,16,25,.06),0 4px 12px rgba(74,16,25,.05);transition:border-color .18s,box-shadow .18s,transform .18s}
+.eq-back-ico{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#FBEFE6;color:#7A1E2C;transition:background .18s,color .18s}
+.eq-back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.eq-back-n{margin-left:2px;padding:1px 8px;border-radius:99px;background:#F4ECE6;color:#7D6066;font-size:12px;font-weight:700}
+.eq-back:hover,.eq-back:focus-visible{border-color:#D9BFB2;box-shadow:0 2px 4px rgba(74,16,25,.08),0 10px 22px rgba(74,16,25,.09);transform:translateY(-1px)}
+.eq-back:hover .eq-back-ico,.eq-back:focus-visible .eq-back-ico{background:#7A1E2C;color:#fff}
+.eq-back:hover svg,.eq-back:focus-visible svg{transform:translateX(-2px)}
+.eq-back:focus-visible{outline:3px solid rgba(242,168,29,.45);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.eq-back,.eq-back svg,.eq-back-ico{transition:none}.eq-back:hover{transform:none}}
 .ia-links--end{justify-content:flex-end}
