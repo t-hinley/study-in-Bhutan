@@ -24,7 +24,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="top" aria-label="Main"><div class="wrap">
-  <a class="logo" href="{% url 'core:home' %}"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L10 9 L15 16 L19 11 L26 24Z" fill="#7a1e2c"/><path d="M10 9 L12.5 13.5 L8 13.5Z" fill="#fff"/><circle cx="21" cy="6" r="3" fill="#f2a81d"/></svg>STUDY IN Bhutan</a>
+  <a class="logo" href="{% url 'core:home' %}"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L10 9 L15 16 L19 11 L26 24Z" fill="#7a1e2c"/><path d="M10 9 L12.5 13.5 L8 13.5Z" fill="#fff"/><circle cx="21" cy="6" r="3" fill="#f2a81d"/></svg>STUDY IN BHUTAN</a>
   <div class="links">
     <a href="{% url 'core:home' %}#why">Why Bhutan</a>
     <a href="{% url 'core:programs' %}"{% if request.resolver_match.url_name == 'programs' or request.resolver_match.url_name == 'area' %} aria-current="page"{% endif %}>Study areas</a>
@@ -40,7 +40,7 @@
   {% comment %}Footer: brand and a short line, Explore links, Contact with icons; a bottom bar with the copyright and the "not official" note.{% endcomment %}
   <div class="wrap foot2-cols">
     <div class="foot2-brand">
-      <a class="foot2-logo" href="{% url 'core:home' %}">STUDY IN Bhutan</a>
+      <a class="foot2-logo" href="{% url 'core:home' %}">STUDY IN BHUTAN</a>
       <p>Help for international students who want to study at a college in Bhutan.{% if contact.operator %} Run by {{ contact.operator }}.{% endif %}</p>
       {% include "core/_social.html" %}
     </div>
