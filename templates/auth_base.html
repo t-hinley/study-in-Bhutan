@@ -9,13 +9,14 @@
 <link rel="preload" href="{% static 'core/fonts/source-sans-3-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{% static 'core/fonts/alegreya-sans-latin-800-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'core/fonts.css' %}?v={{ asset_v }}">
-<link rel="icon" type="image/svg+xml" href="{% static 'core/logo.svg' %}">
+<link rel="icon" type="image/png" sizes="64x64" href="{% static 'core/favicon-64.png' %}">
+<link rel="apple-touch-icon" href="{% static 'core/apple-touch-icon.png' %}">
 <link rel="stylesheet" href="{% static 'core/auth.css' %}?v={{ asset_v }}">
 <link rel="stylesheet" href="{% static 'core/checkbox.css' %}?v={{ asset_v }}">
 </head>
 <body class="authpage">
 <main class="authwrap">
-  <a class="authlogo" href="{% url 'core:home' %}" aria-label="Study in Bhutan home"><img src="{% static 'core/logo.svg' %}" alt="" width="64" height="64"></a>
+  <a class="authlogo" href="{% url 'core:home' %}" title="Study in Bhutan home"><img src="{% static 'core/logo-full.webp' %}" alt="Study in Bhutan: Where Knowledge Meets Happiness" width="170" height="159"></a>
   <section class="authcard">
     <h1>{% block heading %}Log in{% endblock %}</h1>
     <p class="authsub">{% block subheading %}{% endblock %}</p>

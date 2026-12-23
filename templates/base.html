@@ -8,7 +8,8 @@
 <link rel="canonical" href="{{ site_url }}{{ request.path }}">
 <meta property="og:title" content="{% block og_title %}Study in Bhutan{% endblock %}">
 <meta property="og:image" content="{{ site_url }}{% static 'images/bhutan-campus.jpg' %}">
-<link rel="icon" type="image/svg+xml" href="{% static 'core/logo.svg' %}">
+<link rel="icon" type="image/png" sizes="64x64" href="{% static 'core/favicon-64.png' %}">
+<link rel="apple-touch-icon" href="{% static 'core/apple-touch-icon.png' %}">
 <link rel="preload" href="{% static 'core/fonts/alegreya-sans-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{% static 'core/fonts/alegreya-sans-latin-800-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'core/fonts.css' %}?v={{ asset_v }}">
@@ -24,7 +25,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="top" aria-label="Main"><div class="wrap">
-  <a class="logo" href="{% url 'core:home' %}"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L10 9 L15 16 L19 11 L26 24Z" fill="#7a1e2c"/><path d="M10 9 L12.5 13.5 L8 13.5Z" fill="#fff"/><circle cx="21" cy="6" r="3" fill="#f2a81d"/></svg>STUDY IN BHUTAN</a>
+  <a class="logo" href="{% url 'core:home' %}"><img src="{% static 'core/logo-mark.webp' %}" alt="" width="53" height="56"><span class="logo-t"><span class="logo-n">STUDY IN BHUTAN</span><span class="logo-tag">Where Knowledge Meets Happiness</span></span></a>
   <div class="links">
     <a href="{% url 'core:home' %}#why">Why Bhutan</a>
     <a href="{% url 'core:programs' %}"{% if request.resolver_match.url_name == 'programs' or request.resolver_match.url_name == 'area' %} aria-current="page"{% endif %}>Study areas</a>

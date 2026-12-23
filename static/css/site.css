@@ -43,7 +43,13 @@ label{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
 /* nav */
 nav.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav.top .wrap{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:10px max(5vw,16px)}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:var(--maroon);text-decoration:none;margin-right:auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--maroon);text-decoration:none;margin-right:auto}
+/* The logo's circle mark, then the name and its tagline (decided: the site owner's logo) */
+.logo img{display:block;width:auto;height:56px;flex:none}
+.logo-t{display:flex;flex-direction:column;line-height:1.05}
+.logo-n{color:#0a2642;letter-spacing:.02em}
+.logo-tag{margin-top:3px;font-size:13px;font-weight:500;font-style:italic;color:var(--maroon);letter-spacing:.01em}
+@media(max-width:700px){.logo img{height:46px}.logo{font-size:18px}.logo-tag{font-size:12px}}
 nav.top .links{display:flex;gap:4px 16px;flex-wrap:wrap}
 nav.top .links a{color:var(--ink);text-decoration:none;font-weight:500;padding:6px 0}
 nav.top .links a:hover,nav.top .links a[aria-current]{color:var(--maroon)}
