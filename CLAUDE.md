@@ -164,8 +164,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   accepted or declined (mail failures never stop the change). Card "History" (main column): stage and counsellor
   changes, take-ons and hand-overs, newest first, for staff only. Buttons post with `formaction` (no nested forms).
   An "All enquiries" back button sits above the "Change enquiry" heading (top left, `.eq-back`, decided): a white pill
-  with a soft shadow, the arrow in a light circle that fills maroon and slides left on hover, and the number of
-  enquiries as a small grey count.
+  with a soft shadow, the arrow in a light circle that fills maroon and slides left on hover (no count, decided).
   Only administrators can delete enquiries (`EnquiryAdmin.has_delete_permission`; the users page's Enquiries Edit gives
   view + change only, decided): "Delete enquiry" under Save and the list's delete action show for them only.
   Only the progress boxes can be changed (the student's details come from the form). On phones the student's
