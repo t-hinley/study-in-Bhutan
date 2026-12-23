@@ -524,16 +524,16 @@ def cover_path(instance, filename):
     return f"covers/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
 
 
-VIDEO_MAX_BYTES = 200 * 1024 * 1024
+VIDEO_MAX_BYTES = 1024 * 1024 * 1024  # 1 GB (Nginx: client_max_body_size 1100m on the Home page video address)
 
 
 def validate_video(f):
-    """Home page video file: MP4 or WebM up to 200 MB, and the file really is one."""
+    """Home page video file: MP4 or WebM up to 1 GB, and the file really is one."""
     ext = os.path.splitext(f.name)[1].lower()
     if ext not in (".mp4", ".webm"):
         raise ValidationError("Use an MP4 or WebM video.")
     if f.size > VIDEO_MAX_BYTES:
-        raise ValidationError("The video is larger than 200 MB. Please use a shorter or smaller video.")
+        raise ValidationError("The video is larger than 1 GB. Please use a shorter or smaller video.")
     f.seek(0)
     head = f.read(12)
     f.seek(0)
@@ -555,8 +555,6 @@ class HomeVideo(models.Model):
     video_file = models.FileField(upload_to=video_path, blank=True, validators=[validate_video], verbose_name="Video file")
     facebook_url = models.URLField(max_length=500, blank=True, verbose_name="Facebook video link")
     title = models.CharField(max_length=80, blank=True, default="See student life in Bhutan")
-    line = models.CharField(max_length=140, blank=True, verbose_name="Short line")
-    length = models.CharField(max_length=8, blank=True, verbose_name="Length", help_text="For example 2:15.")
     cover = models.ImageField(upload_to=cover_path, blank=True, validators=[validate_logo], verbose_name="Cover picture")
     show_on_website = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
@@ -574,8 +572,6 @@ class HomeVideo(models.Model):
                 self.facebook_url = clean_facebook_video_url(self.facebook_url)
             except ValueError as e:
                 raise ValidationError({"facebook_url": str(e)})
-        if self.length and not re.fullmatch(r"\d{1,2}(:\d{2}){1,2}", self.length):
-            raise ValidationError({"length": "Write it like 2:15."})
         if self.show_on_website and self.source == "facebook" and not self.facebook_url:
             raise ValidationError({"facebook_url": "Paste the video link before showing it on the website."})
         if self.show_on_website and self.source == "upload" and not self.video_file:

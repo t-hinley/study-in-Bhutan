@@ -1,7 +1,7 @@
 {% load static %}{% comment %}Home page video (admin "Home page video"; spans two columns beside the second row of Why choose Bhutan).
-Design (decided): it must read as a video at first glance: a rounded frame with our cover, a "Video · length" badge
-(red dot) top left, a saffron play button with "Play video" under it, the title and line, and a player-style bar
-along the bottom (play icon, track, 0:00 / length, sound and full-screen icons; decoration only). Two sources (both kept, decided):
+Design (decided): it must read as a video at first glance: a rounded frame with our cover, a "Video" badge
+(red dot) top left, a saffron play button with "Play video" under it, the title, and a player-style bar
+along the bottom (play icon, track, 0:00, sound and full-screen icons; decoration only). Two sources (both kept, decided):
 - Uploaded video: our own player (site.js data-vplayer). Without JavaScript the browser's own player shows.
 - Facebook link: nothing loads from Facebook until play is pressed; site.js then loads Facebook's video player
   (data-fbvideo) and covers Facebook's suggestions with our own panel when it is paused or ends. Without JavaScript
@@ -20,17 +20,17 @@ Pause and end panels (both sources): Resume / Watch from the start, or Watch aga
       <img src="{% if video.cover_url %}{{ video.cover_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="" loading="lazy" width="1280" height="720">
       <span class="whyvid-shade" aria-hidden="true"></span>
       <span class="whyvid-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-      <span class="whyvid-badge" aria-hidden="true"><i></i>Video{% if video.length %} · {{ video.length }}{% endif %}</span>
+      <span class="whyvid-badge" aria-hidden="true"><i></i>Video</span>
       <span class="whyvid-cta" aria-hidden="true">Play video</span>
-      <span class="whyvid-info" aria-hidden="true">{% if video.title %}<b>{{ video.title }}</b>{% endif %}{% if video.line %}<span>{{ video.line }}</span>{% endif %}</span>
+      <span class="whyvid-info" aria-hidden="true">{% if video.title %}<b>{{ video.title }}</b>{% endif %}</span>
       <span class="whyvid-bar" aria-hidden="true">
         <svg class="whyvid-bi" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
         <span class="whyvid-track"><i></i></span>
-        <span class="whyvid-clock">0:00{% if video.length %} / {{ video.length }}{% endif %}</span>
+        <span class="whyvid-clock">0:00</span>
         <svg class="whyvid-bi whyvid-bo" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
         <svg class="whyvid-bi whyvid-bo" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       </span>
-      <span class="sr">Play the video{% if video.title %}: {{ video.title }}{% endif %}{% if video.length %} ({{ video.length }}){% endif %}{% if video.source != "upload" %}, plays from Facebook{% endif %}</span>
+      <span class="sr">Play the video{% if video.title %}: {{ video.title }}{% endif %}{% if video.source != "upload" %}, plays from Facebook{% endif %}</span>
   {% if video.source == "upload" %}</button>{% else %}</a>{% endif %}
     <div class="whyvid-panel" data-vpanel hidden>
       <p class="whyvid-ptitle" data-vpanel-title>Paused</p>

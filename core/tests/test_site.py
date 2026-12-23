@@ -748,12 +748,11 @@ class HomeVideoTests(TestCase):
 
     def test_shown_with_cover_and_link(self):
         self.v.facebook_url = "https://www.facebook.com/studyinbhutan/videos/1234567890"
-        self.v.length, self.v.line, self.v.show_on_website = "2:15", "Campus and culture", True
+        self.v.title, self.v.show_on_website = "Campus and culture", True
         self.v.save()
         r = self.client.get("/")
         self.assertContains(r, 'href="https://www.facebook.com/studyinbhutan/videos/1234567890"')
         self.assertContains(r, 'data-fbvideo="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fstudyinbhutan%2Fvideos%2F1234567890')
-        self.assertContains(r, "2:15")
         self.assertContains(r, "Campus and culture")
         self.assertNotContains(r, "<iframe")  # nothing from Facebook until play is pressed
         self.assertIn("frame-src https://www.facebook.com", r["Content-Security-Policy"])
@@ -784,13 +783,13 @@ class HomeVideoTests(TestCase):
         self.assertContains(r, "data-cover-editor")
         r = self.client.post(reverse("admin:core_homevideo_change", args=[self.v.pk]), {
             "source": "facebook",
-            "facebook_url": "https://www.facebook.com/studyinbhutan", "title": "T", "line": "", "length": "",
+            "facebook_url": "https://www.facebook.com/studyinbhutan", "title": "T",
             "show_on_website": "on"})
         self.assertContains(r, "This is not a video link")
         r = self.client.post(reverse("admin:core_homevideo_change", args=[self.v.pk]), {
             "source": "facebook",
-            "facebook_url": "https://web.facebook.com/studyinbhutan/videos/987/", "title": "T", "line": "",
-            "length": "1:05", "show_on_website": "on"})
+            "facebook_url": "https://web.facebook.com/studyinbhutan/videos/987/", "title": "T",
+            "show_on_website": "on"})
         self.assertEqual(r.status_code, 302)
         self.v.refresh_from_db()
         self.assertEqual(self.v.facebook_url, "https://www.facebook.com/studyinbhutan/videos/987/")
@@ -812,6 +811,17 @@ class HomeVideoUploadTests(TestCase):
         self.media.disable()
         shutil.rmtree(self.tmp, ignore_errors=True)
 
+    def test_size_limit_is_1_gb(self):
+        from django.core.exceptions import ValidationError
+        from core.models import VIDEO_MAX_BYTES, validate_video
+        self.assertEqual(VIDEO_MAX_BYTES, 1024 ** 3)
+        f = self.mp4()
+        f.size = 900 * 1024 ** 2  # 900 MB: allowed
+        validate_video(f)
+        f.size = 1024 ** 3 + 1
+        with self.assertRaisesMessage(ValidationError, "larger than 1 GB"):
+            validate_video(f)
+
     def mp4(self, body=None):
         from django.core.files.uploadedfile import SimpleUploadedFile
         return SimpleUploadedFile("clip.mp4", body or (b"\x00\x00\x00\x18ftypmp42" + b"x" * 1000), content_type="video/mp4")
@@ -820,7 +830,7 @@ class HomeVideoUploadTests(TestCase):
         from django.contrib.auth.models import User
         User.objects.get_or_create(username="boss", defaults={"is_staff": True, "is_superuser": True})
         self.client.force_login(User.objects.get(username="boss"))
-        data = {"source": "upload", "title": "T", "line": "", "length": "", "show_on_website": "on"}
+        data = {"source": "upload", "title": "T", "show_on_website": "on"}
         data.update(extra)
         return self.client.post(reverse("admin:core_homevideo_change", args=[self.v.pk]), data)
 

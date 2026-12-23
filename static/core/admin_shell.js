@@ -74,6 +74,11 @@
   window.addEventListener('focus', function () { if (!done && Date.now() - lastSeen() <= idle) active(); });
   function check() {
     if (done) return;
+    if (body.hasAttribute('data-busy')) {   // a big upload is on its way (admin_ui.js): count it as activity and
+      hideWarn(); mark(Date.now());          // keep the server's session alive, so it can't sign you out half-way
+      if (Date.now() - lastPing > Math.min(60000, idle / 3)) ping();
+      return;
+    }
     var idleFor = Date.now() - lastSeen();
     if (idleFor > idle) { expired(); return; }
     if (idleFor > idle - WARN) warn(idle - idleFor);
