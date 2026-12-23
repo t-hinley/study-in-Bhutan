@@ -1,7 +1,11 @@
 {% extends "admin/change_form.html" %}
 {% comment %}Enquiry page in the admin, in cards like the college and program pages: a header with the student's name,
 what they want to study and the stage; "Contact details", "What they want to study", "Their message" (all from the
-website form, read only); side panel "Progress" (Stage, Counsellor, Staff notes, Save). Email and Call sit in the header beside the name.
+website form, read only); "History" (stage and counsellor changes, hand-overs); side panel "Progress" (Stage,
+Counsellor, Staff notes, Save; counsellors see the counsellor as text with "Take on this enquiry" when nobody has it)
+and "Hand over" (its counsellor or an administrator: offer to another counsellor with a note, or withdraw a waiting
+offer). The counsellor it is offered to gets a banner with Accept / Decline. Hand-over buttons post to
+core_enquiry_handover (formaction, core/handover.py). Email and Call sit in the header beside the name.
 View-only users get the standard page.{% endcomment %}
 
 {% block field_sets %}{% if not has_change_permission %}{{ block.super }}{% else %}
@@ -9,6 +13,15 @@ View-only users get the standard page.{% endcomment %}
 {% if f.non_field_errors %}<div class="ia-err ia-err-top">{{ f.non_field_errors|join:" " }}</div>{% endif %}
 <div class="ia-page eq-page">
   <div class="ia-main">
+    {% if offered_to_me %}<section class="ia-card eq-offer" role="status">
+      <span class="eq-offer-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span>
+      <div class="eq-offer-txt"><b>{{ e.assigned_to.get_full_name|default:e.assigned_to.username|default:"An administrator" }} would like you to look after this student.</b>
+        {% if e.handover_note %}<span>“{{ e.handover_note }}”</span>{% endif %}</div>
+      <div class="eq-offer-btns">
+        <button type="submit" class="eq-qbtn eq-qbtn--fill" formaction="{{ ho_url }}" formnovalidate name="action" value="accept">Accept</button>
+        <button type="submit" class="eq-qbtn" formaction="{{ ho_url }}" formnovalidate name="action" value="decline">Decline</button>
+      </div>
+    </section>{% endif %}
     <section class="ia-card eq-head">
       <span class="eq-av" aria-hidden="true">{{ e.full_name|slice:":1"|upper }}</span>
       <div class="eq-who">
@@ -50,6 +63,11 @@ View-only users get the standard page.{% endcomment %}
       <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/></svg></span>Their message</h2>
       {% if e.message %}<blockquote class="eq-msg">{{ e.message|linebreaksbr }}</blockquote>{% else %}<p class="ia-empty">They didn't write a message.</p>{% endif %}
     </section>
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>History</h2>
+      {% if events %}<ol class="eq-tl">{% for ev in events %}<li class="eq-tl-{{ ev.kind }}"><span class="eq-dot" aria-hidden="true"></span><div><p>{{ ev.text }}</p><small>{{ ev.created_at|date:"j M Y, g:i a" }}{% if ev.user %} · {{ ev.user.get_full_name|default:ev.user.username }}{% endif %}</small></div></li>{% endfor %}</ol>
+      {% else %}<p class="ia-empty">Nothing yet. Stage and counsellor changes and hand-overs will show here.</p>{% endif %}
+    </section>
   </div>
 
   <aside class="ia-side">
@@ -57,13 +75,32 @@ View-only users get the standard page.{% endcomment %}
       <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h4l3-7 4 14 3-7h2"/></svg></span>Progress</h2>
       <div class="eq-prog">
         {% include "admin/_ia_field.html" with f=f.status %}
-        {% include "admin/_ia_field.html" with f=f.assigned_to %}
+        {% if "assigned_to" in f.fields %}{% include "admin/_ia_field.html" with f=f.assigned_to %}{% else %}
+        <div class="ia-field"><span class="eq-flabel">Counsellor</span>
+          <div class="eq-who-box">{% if e.assigned_to %}<span class="cd-av" aria-hidden="true">{{ e.assigned_to.get_full_name|default:e.assigned_to.username|slice:":1"|upper }}</span><b>{{ e.assigned_to.get_full_name|default:e.assigned_to.username }}</b>{% if e.assigned_to == request.user %}<span class="eq-you">You</span>{% endif %}{% else %}<span class="eq-none">Nobody yet</span>{% endif %}</div>
+          {% if can_take %}<button type="submit" class="eq-qbtn eq-take" formaction="{{ ho_url }}" formnovalidate name="action" value="take">Take on this enquiry</button>{% endif %}
+        </div>{% endif %}
         {% include "admin/_ia_field.html" with f=f.staff_notes %}
       </div>
       <p class="ia-hint ia-sidehint">Staff notes are only for staff; the student never sees them.</p>
       <button type="submit" name="_save" class="ia-btn">Save</button>
       {% if has_delete_permission %}<div class="ia-links"><a href="{% url 'admin:core_enquiry_changelist' %}">All enquiries</a><a class="ia-del" href="{% url 'admin:core_enquiry_delete' e.pk %}">Delete</a></div>{% endif %}
     </section>
+    {% if can_handover %}<section class="ia-card eq-ho">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span>Hand over</h2>
+      {% if e.handover_to %}
+        <div class="eq-ho-wait"><span class="eq-pill-wait">Waiting</span><p>Offered to <b>{{ e.handover_to.get_full_name|default:e.handover_to.username }}</b>. It stays with {% if e.assigned_to == request.user %}you{% else %}{{ e.assigned_to.get_full_name|default:e.assigned_to.username }}{% endif %} until they accept.</p>
+          {% if e.handover_note %}<p class="eq-ho-note">“{{ e.handover_note }}”</p>{% endif %}</div>
+        <button type="submit" class="eq-qbtn eq-wide" formaction="{{ ho_url }}" formnovalidate name="action" value="withdraw">Withdraw the offer</button>
+      {% elif ho_people %}
+        <p class="ia-hint">Offer this student to another counsellor. They accept or decline; it stays {% if e.assigned_to == request.user %}yours{% else %}with its counsellor{% endif %} until then.</p>
+        <div class="ia-field"><label for="ho_to">Hand over to</label>
+          <select name="ho_to" id="ho_to"><option value="">Select counsellor</option>{% for u in ho_people %}<option value="{{ u.pk }}">{{ u.get_full_name|default:u.username }}</option>{% endfor %}</select></div>
+        <div class="ia-field"><label for="ho_note">Note for them <span class="eq-opt">Optional</span></label>
+          <textarea name="ho_note" id="ho_note" rows="2" maxlength="300" placeholder="For example Going on leave, or they speak Hindi"></textarea></div>
+        <button type="submit" class="eq-qbtn eq-qbtn--fill eq-wide" formaction="{{ ho_url }}" formnovalidate name="action" value="offer">Offer hand-over</button>
+      {% else %}<p class="ia-hint">There is no other counsellor to hand over to yet.</p>{% endif %}
+    </section>{% endif %}
   </aside>
 </div>
 {% endwith %}
