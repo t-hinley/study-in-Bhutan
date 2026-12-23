@@ -4,7 +4,8 @@
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:"Study in Bhutan admin" }}{% endblock %}
 
 {% block extrastyle %}{{ block.super }}
-<link rel="icon" type="image/svg+xml" href="{% static 'core/logo.svg' %}">
+<link rel="icon" type="image/png" sizes="64x64" href="{% static 'core/favicon-64.png' %}">
+<link rel="apple-touch-icon" href="{% static 'core/apple-touch-icon.png' %}">
 <link rel="stylesheet" href="{% static 'core/fonts.css' %}?v={{ asset_v }}">
 <link rel="stylesheet" href="{% static 'core/admin.css' %}?v={{ asset_v }}">
 <link rel="stylesheet" href="{% static 'core/shell.css' %}?v={{ asset_v }}">
@@ -16,7 +17,7 @@
 {% endblock %}
 
 {% block branding %}
-<div id="site-name"><a href="{% url 'admin:index' %}"><img class="adm-logo" src="{% static 'core/logo.svg' %}" width="40" height="40" alt=""><span>Study in Bhutan</span></a></div>
+<div id="site-name"><a href="{% url 'admin:index' %}"><img class="adm-logo" src="{% static 'core/logo-mark.webp' %}" width="38" height="40" alt=""><span>Study in Bhutan</span></a></div>
 {% endblock %}
 
 {% block nav-global %}{% endblock %}

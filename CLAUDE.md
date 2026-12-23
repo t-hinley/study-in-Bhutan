@@ -317,7 +317,12 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Home closing call to action (`.cta2*`): a full-width maroon strip (not a card, decided) with faint mountains along the bottom, "Ready to
   start your application?", a line, three ticked points (Free of charge, Documents checked, We apply with you) and one
   saffron "Explore study areas" button (full width on phones).
-- Header logo: the mountain mark and "STUDY IN BHUTAN" in capitals (decided; `base.html` `.logo`).
+- Logo (decided: the site owner's logo, December 2026; transparent pictures in `static/core/`): header (`base.html`
+  `.logo`): the circle mark `logo-mark.webp` (62px, 50px on phones; alt "Study in Bhutan") with the tagline "Where
+  Knowledge Meets Happiness" under it, as on the printed logo (decided): navy (#0a2642) Georgia italics between two
+  short saffron-to-orange lines; no "STUDY IN BHUTAN" text beside it (decided: the mark already says it). Sign-in pages: the full logo with
+  its tagline `logo-full.webp` on a white tile (`.authlogo`). Admin sidebar and site name: the circle mark. Browser tab:
+  `favicon-64.png`, phones `apple-touch-icon.png` (the mark on white). The old mountain `logo.svg` was removed.
 - Footer (`base.html`, `.foot2*`, every public page): dark band with a saffron top edge; "STUDY IN BHUTAN" as text (no logo, decided) and a short line;
   "Explore" (Study areas, How to apply, Living here, Questions) and "Contact" (email, phone and address from
   `content.CONTACT`: `.env` BUSINESS_EMAIL / BUSINESS_PHONE / BUSINESS_ADDRESS, empty = the office's details from the
