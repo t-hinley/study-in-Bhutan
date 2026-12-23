@@ -833,11 +833,20 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .eq-offer-txt span{color:#7D6066;font-size:14px;font-style:italic}
 .eq-offer-btns{flex:none;display:flex;gap:8px}
 #content ol.eq-tl{list-style:none;margin:0;padding:0}
-#content .eq-tl li{position:relative;display:flex;gap:12px;padding:0 0 10px;margin:0;list-style:none}
-.eq-tl li::before{content:"";position:absolute;left:5px;top:14px;bottom:0;width:2px;background:#F2E8E1}
+#content .eq-tl li{position:relative;display:flex;align-items:flex-start;gap:12px;padding:0 0 14px;margin:0;list-style:none}
+/* History timeline (finished design, decided): a round icon per kind of change (person = took on / accepted / moved,
+   arrows = hand-over offered / declined / withdrawn, page = document, flag = stage), each in its colour on a light tint,
+   joined by one continuous line. */
+.eq-tl li::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:#EADBD2;border-radius:2px}
 .eq-tl li:last-child::before{display:none}
-.eq-dot{flex:none;width:12px;height:12px;margin-top:4px;border-radius:50%;background:#C9B5AA;box-shadow:0 0 0 3px #fff}
-.eq-tl-assigned .eq-dot{background:#16784F}.eq-tl-handover .eq-dot{background:#F2A81D}.eq-tl-stage .eq-dot{background:#7A1E2C}
+.eq-tl-more>.eq-tl li:first-child{padding-top:0}
+.eq-dot{--dot:#7A1E2C;--dotbg:#F7EBEC;flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--dotbg);color:var(--dot);box-shadow:0 0 0 3px #fff,inset 0 0 0 1.5px color-mix(in srgb,var(--dot) 28%,transparent)}
+.eq-dot svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.eq-tl-assigned .eq-dot{--dot:#16784F;--dotbg:#E6F4EC}
+.eq-tl-handover .eq-dot{--dot:#B7700A;--dotbg:#FFF3DC}
+.eq-tl-document .eq-dot{--dot:#1D5FA8;--dotbg:#E8F0FA}
+.eq-tl-stage .eq-dot{--dot:#7A1E2C;--dotbg:#F7EBEC}
+.eq-tl p{padding-top:4px}
 .eq-tl p{margin:0;font-size:14px;color:#3B2A2E}
 .eq-tl small{color:#7D6066;font-size:12.5px;white-space:nowrap;margin-left:6px}
 .eq-tl p{line-height:1.45}
