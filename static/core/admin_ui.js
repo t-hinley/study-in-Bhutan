@@ -234,3 +234,12 @@ document.addEventListener("change", function (e) {
     if (input.files && input.files.length) { note.hidden = false; var b = form.querySelector("[data-hv-save]"); if (b) { b.textContent = "Uploading…"; } }
   });
 })();
+
+// Header greeting (decided): Good morning / afternoon / evening from the person's own clock (the server's guess, by the
+// site's time zone, stays without JavaScript). Same hours as core/templatetags/greeting.py.
+(function () {
+  var el = document.querySelector("[data-greet]");
+  if (!el) return;
+  var h = new Date().getHours();
+  el.textContent = h >= 5 && h < 12 ? "Good morning" : h >= 12 && h < 17 ? "Good afternoon" : "Good evening";
+})();

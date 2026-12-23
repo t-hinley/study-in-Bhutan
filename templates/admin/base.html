@@ -1,4 +1,4 @@
-{% load i18n static %}<!DOCTYPE html>
+{% load i18n static greeting %}<!DOCTYPE html>
 {% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}
 <html lang="{{ LANGUAGE_CODE|default:"en-us" }}" dir="{{ LANGUAGE_BIDI|yesno:'rtl,ltr,auto' }}">
 <head>
@@ -47,7 +47,7 @@
       {% if has_permission %}
       <header id="sdtop">
         <button type="button" class="sdburger" id="sdburger" aria-label="Open menu">&#9776;</button>
-        <h2 class="sdwelcome">Welcome back, {% firstof user.get_full_name user.get_username %}</h2>
+        <h2 class="sdwelcome"><span data-greet>{% greeting %}</span>, {% firstof user.get_full_name user.get_username %}</h2>
         <details class="sduser">
           <summary>
             <span class="sdav">{{ user.get_username|slice:":1"|upper }}</span>
