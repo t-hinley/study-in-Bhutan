@@ -98,7 +98,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   the college deleted (signals in `models.py`). Served by Django at `/colleges/<slug>/logo/` (`views.institution_logo`,
   `Institution.logo_url` with a version for caching; hidden colleges' logos only for staff), not by Nginx. Shown in the
   round logo (`core/_logo.html`: the picture on white inside the coloured ring; without a logo the short name on the
-  colour) on college/university pages, college cards and "Where you can study". Nginx `client_max_body_size 3m`.
+  colour) on college/university pages, college cards and "Where you can study". Nginx `client_max_body_size 12m` (documents).
 - Admin college page (`InstitutionAdmin`, `InstitutionForm`, `admin/core/institution/change_form.html` + `admin/_ia_field.html`,
   `.ia-*` in `admin.css`): cards "Institution" (Name, Short name and Website, Description), "Where it is" (Part of: only
   universities, no add/edit icons, "Not part of a university"; Town; Dzongkhag), "Logo" (round preview "How it looks on
@@ -167,6 +167,15 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   with a soft shadow, the arrow in a light circle that fills maroon and slides left on hover (no count, decided).
   Only administrators can delete enquiries (`EnquiryAdmin.has_delete_permission`; the users page's Enquiries Edit gives
   view + change only, decided): "Delete enquiry" under Save and the list's delete action show for them only.
+  Card "Documents" (decided: on the enquiry page, staff upload; students don't upload on the website for now): a list
+  (type badge PDF/PNG/..., file name = download, Type pill, size, date, who uploaded; a download button; a delete
+  button for administrators only) and one upload row (Choose file, Type: Passport / Academic transcript / English test
+  result / Offer letter / Visa / Other, Upload). `Document` (migration 0010), `models.validate_document` (PDF, JPG,
+  PNG, DOC, DOCX up to 10 MB, checked that the file really is that type), saved under a random name in
+  `private_media/documents/` (`original_name` keeps the name), file removed when deleted. Upload/delete post to
+  `<pk>/documents/` (`EnquiryAdmin.documents_view`, staff who can change the enquiry; delete administrators only);
+  download `<pk>/documents/<id>/` (`document_download`: staff who can view enquiries, attachment, no-store). Uploads and
+  deletes go into History. Nginx `client_max_body_size 12m`.
   Only the progress boxes can be changed (the student's details come from the form). On phones the student's
   details come first. View-only users get the standard page.
 - Admin dashboard (`SiteAdmin.index`, `admin/index.html`): administrators, and staff with Programs or Colleges access,

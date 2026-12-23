@@ -175,8 +175,10 @@ costs (safe to run again). Then check every program's fee, intakes and deadline 
 
 College logos uploaded in the admin are saved in `/srv/studyinbhutan/private_media/logos/` (made automatically;
 another folder can be set with `DJANGO_MEDIA_ROOT` in `.env`). Django shows them itself, so Nginx needs no extra
-setting for them, only `client_max_body_size 3m` (in `deploy/nginx-studyinbhutan.conf`) so a 2 MB logo can be sent.
-Back this folder up together with the database.
+setting for them, only `client_max_body_size 12m` (in `deploy/nginx-studyinbhutan.conf`) so a 2 MB logo or a 10 MB
+student document can be sent. Student documents (admin enquiry page, "Documents") are saved in
+`/srv/studyinbhutan/private_media/documents/` under random names and downloaded only through the admin.
+Back this folder up together with the database (it holds students' passports and transcripts: keep backups private).
 
 ## Step 7 – Run the app as a service (starts automatically after reboots)
 

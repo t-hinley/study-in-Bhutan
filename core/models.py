@@ -293,6 +293,71 @@ class EnquiryEvent(models.Model):
         return self.text
 
 
+DOC_TYPES = {".pdf": "PDF", ".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".doc": "DOC", ".docx": "DOCX"}
+DOC_MAX_BYTES = 10 * 1024 * 1024
+
+
+def validate_document(f):
+    """Student documents: PDF, JPG, PNG or Word up to 10 MB, and the file really is what its extension says."""
+    ext = os.path.splitext(f.name)[1].lower()
+    if ext not in DOC_TYPES:
+        raise ValidationError("Use a PDF, JPG, PNG or Word file.")
+    if f.size > DOC_MAX_BYTES:
+        raise ValidationError("The file is larger than 10 MB. Please use a smaller file.")
+    f.seek(0)
+    head = f.read(8)
+    f.seek(0)
+    kind = DOC_TYPES[ext]
+    ok = {"PDF": head.startswith(b"%PDF-"), "DOCX": head.startswith(b"PK\x03\x04"),
+          "DOC": head.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1")}.get(kind)
+    if kind in ("JPEG", "PNG"):
+        from PIL import Image
+        try:
+            with Image.open(f) as im:
+                ok = im.format == kind
+                im.verify()
+        except Exception:
+            ok = False
+        finally:
+            f.seek(0)
+    if not ok:
+        raise ValidationError("This file does not look like a real " + ext.lstrip(".").upper() + " file.")
+
+
+def document_path(instance, filename):
+    # A random name: the original name is kept only in original_name.
+    return f"documents/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
+class Document(models.Model):
+    """A student's document kept with their enquiry (admin enquiry page, "Documents" card). Private: saved under a
+    random name in MEDIA_ROOT and downloaded only through the admin by staff who can open the enquiry."""
+    KINDS = [("passport", "Passport"), ("transcript", "Academic transcript"), ("english", "English test result"),
+             ("offer", "Offer letter"), ("visa", "Visa"), ("other", "Other")]
+    enquiry = models.ForeignKey(Enquiry, on_delete=models.CASCADE, related_name="documents")
+    file = models.FileField(upload_to=document_path, validators=[validate_document])
+    original_name = models.CharField(max_length=200)
+    kind = models.CharField(max_length=20, choices=KINDS, default="other", verbose_name="Type")
+    size = models.PositiveIntegerField(default=0)
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Uploaded")
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self):
+        return self.original_name
+
+    @property
+    def ext(self):
+        return os.path.splitext(self.original_name)[1].lstrip(".").upper() or "FILE"
+
+
+@receiver(models.signals.post_delete, sender="core.Document")
+def _remove_deleted_document(sender, instance, **kwargs):
+    _delete_file(instance.file)
+
+
 def person_name(user):
     return (user.get_full_name() or user.username) if user else "Nobody"
 

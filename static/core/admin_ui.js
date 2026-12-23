@@ -150,3 +150,16 @@ document.addEventListener("change", function (e) {
     else { name.textContent = savedText; img.src = saved; }
   });
 })();
+
+/* Enquiry page, Documents: show the chosen file's name and size; buttons with data-confirm ask first. */
+(function () {
+  var input = document.querySelector("[data-doc-input]"), name = document.querySelector("[data-doc-name]");
+  if (input && name) input.addEventListener("change", function () {
+    var f = input.files && input.files[0];
+    name.textContent = f ? f.name + " (" + Math.max(1, Math.round(f.size / 1024)) + " KB)" + (f.size > 10 * 1024 * 1024 ? ": larger than 10 MB" : "") : "No file chosen";
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-confirm]");
+    if (b && !window.confirm(b.getAttribute("data-confirm"))) e.preventDefault();
+  });
+})();
