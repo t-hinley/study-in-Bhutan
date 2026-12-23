@@ -237,6 +237,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   browser supports it. No buttons or links in this section (decided). One column under 900px.
 - Home "Why choose Bhutan" (`#why`, `.facts`/`.fact`, points from `content.WHY`): 4 a row on wide screens (decided;
   6 points = 4 + 2, leaving room beside the second row, e.g. for a promotional video), 2 under 1000px, 1 under 560px.
+  On wide screens the two points beside the video sit in the middle of its height (decided), not at its top.
 - Home page video: `HomeVideo` (one row, migration 0008; admin "Home page video" under Settings opens it straight away,
   `HomeVideoAdmin`, `admin/core/homevideo/change_form.html`). Two sources, both kept (decided; `source`, migration 0012):
   "Play from" as two option cards (Uploaded video / Facebook link, the chosen one maroon with a tick, the other's boxes
@@ -250,8 +251,11 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `data-cover-editor`; PNG/JPG/WebP up to 2 MB, `validate_logo`, `covers/`, served by `/video-cover/` only while shown;
   none = the home page photo); side panel Show on website + Save.
   On the home page (`core/_home_video.html`, `.whyvid*`; redesigned, decided) it spans two columns beside the second
-  row of Why choose Bhutan (full width under 1000px): one rounded frame with our cover, a saffron play button with a
-  soft pulse, the title, line and length (clock chip) over the bottom of the picture (the line hidden on phones);
+  row of Why choose Bhutan (full width under 1000px). It must read as a video at first glance (decided): one rounded
+  frame with our cover, a "Video · <length>" badge with a red dot top left, a saffron play button with a soft pulse and
+  "Play video" under it, the title and line, and a player-style bar along the bottom (play icon, track with a saffron
+  dot, 0:00 / length, sound and full-screen icons; decoration only, `.whyvid-bar`). On phones the line, "Play video"
+  and the full-screen icon are hidden;
   "Plays from Facebook, which may set its own cookies." under it only for Facebook. Pause and end show our own panel
   over the player (decided: nothing else is suggested): "Paused" with Resume and Watch from the start, or "Thanks for
   watching" with Watch again (`site.js` `videoPanel`). Uploaded: our cover starts the `<video>` (`data-vplayer`;
