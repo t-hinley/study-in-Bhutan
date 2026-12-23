@@ -797,3 +797,40 @@ a .sd-person b { text-decoration: none; }
 @media(max-width:520px){.cd-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cd-card{padding:12px 14px}.cd-card b{font-size:24px}.cd-card small{display:none}.cd-who b,.cd-who small{white-space:normal}.cd-list a{flex-wrap:wrap;row-gap:6px}.cd-who{flex-basis:calc(100% - 48px)}.cd-list .eq-stage,.cd-when{margin-left:48px}.cd-stages a{grid-template-columns:110px minmax(0,1fr) 26px}}
 #content ul.cd-list,#content ul.cd-stages{margin:0;padding:0}
 #content .cd-list li,#content .cd-stages li{list-style:none;padding:0;margin:0}
+/* Hand-overs on the enquiry page (core/handover.py): Counsellor as text for counsellors, Take on, the Hand over card,
+   the banner for the counsellor it is offered to, and the History timeline. */
+.eq-flabel{display:block;margin:0 0 6px;font-size:13.5px;font-weight:700;color:var(--body-loud-color)}
+.eq-who-box{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid #E4D6CC;border-radius:10px;background:#FBF6F1}
+.eq-who-box .cd-av{width:28px;height:28px;font-size:13px}
+.eq-who-box b{color:#3B2A2E;font-size:14.5px}
+.eq-you{margin-left:auto;padding:2px 9px;border-radius:99px;background:#DDF6EC;color:#16784F;font-size:12px;font-weight:800}
+.eq-take{width:100%;justify-content:center;margin-top:10px}
+button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.eq-qbtn--fill{background:var(--primary);color:#fff!important}
+.eq-qbtn--fill:hover{background:var(--secondary)}
+.eq-wide{width:100%;justify-content:center;min-height:42px}
+.eq-ho{display:grid;gap:14px}
+.eq-ho .ia-h{margin-bottom:0}
+.eq-opt{margin-left:4px;padding:1px 7px;border-radius:99px;background:#F2E8E1;color:#7D6066;font-size:11px;font-weight:700}
+.eq-ho textarea{min-height:64px}
+.eq-ho-wait{padding:12px 14px;border-radius:12px;background:#FFF8EC;border:1px solid #F5DDB0}
+.eq-ho-wait p{margin:6px 0 0;font-size:14px;color:#3B2A2E}
+.eq-ho-note{color:#7D6066!important;font-style:italic}
+.eq-pill-wait{display:inline-block;padding:2px 10px;border-radius:99px;background:#FFF1D6;color:#8A5A00;font-size:12px;font-weight:800}
+.eq-offer{display:flex;align-items:center;gap:14px;border:1px solid #F5DDB0;background:#FFF8EC;border-left:5px solid #F2A81D}
+.eq-offer-ico{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#FFF1D6;color:#8A5A00}
+.eq-offer-ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.eq-offer-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.eq-offer-txt b{color:#3B2A2E;font-size:15px}
+.eq-offer-txt span{color:#7D6066;font-size:14px;font-style:italic}
+.eq-offer-btns{flex:none;display:flex;gap:8px}
+#content ol.eq-tl{list-style:none;margin:0;padding:0}
+#content .eq-tl li{position:relative;display:flex;gap:12px;padding:0 0 14px;margin:0;list-style:none}
+.eq-tl li::before{content:"";position:absolute;left:5px;top:14px;bottom:0;width:2px;background:#F2E8E1}
+.eq-tl li:last-child::before{display:none}
+.eq-dot{flex:none;width:12px;height:12px;margin-top:4px;border-radius:50%;background:#C9B5AA;box-shadow:0 0 0 3px #fff}
+.eq-tl-assigned .eq-dot{background:#16784F}.eq-tl-handover .eq-dot{background:#F2A81D}.eq-tl-stage .eq-dot{background:#7A1E2C}
+.eq-tl p{margin:0;font-size:14px;color:#3B2A2E}
+.eq-tl small{color:#7D6066;font-size:12.5px}
+@media(max-width:700px){.eq-offer{flex-wrap:wrap}.eq-offer-btns{flex-basis:100%}.eq-offer-btns .eq-qbtn{flex:1;justify-content:center}}
+.cd-offers{margin-bottom:18px;border-left:5px solid #F2A81D!important}

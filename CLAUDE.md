@@ -154,6 +154,15 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   stage of an enquiry nobody looks after yet takes it on: it is assigned to them, with the message "This enquiry is now
   assigned to you." (`EnquiryAdmin.save_model`, also from the list's Stage box; decided). Administrators changing the
   stage don't take it on; an enquiry with a counsellor, or one the form gives to someone, keeps that person.
+  Hand-overs (decided, like SD Education's; `core/handover.py`, `EnquiryAdmin.handover_view` at
+  `<pk>/handover/` (url `core_enquiry_handover`), `Enquiry.handover_to`/`handover_note` and `EnquiryEvent`, migration
+  0009): only administrators choose the counsellor directly (a dropdown); counsellors see it as text, with "Take on
+  this enquiry" when nobody has it. Its counsellor, or an administrator, offers it in the side panel card "Hand over"
+  (another active counsellor + an optional note); it stays theirs until the other person accepts. The offered
+  counsellor gets an email, a banner on the enquiry page (Accept / Decline) and "Offered to you" on their dashboard
+  (list tab "Offered to me"). The offer can be withdrawn while it waits; the old counsellor is emailed when it is
+  accepted or declined (mail failures never stop the change). Card "History" (main column): stage and counsellor
+  changes, take-ons and hand-overs, newest first, for staff only. Buttons post with `formaction` (no nested forms).
   Only the progress boxes can be changed (the student's details come from the form). On phones the student's
   details come first. View-only users get the standard page.
 - Admin dashboard (`SiteAdmin.index`, `admin/index.html`): administrators, and staff with Programs or Colleges access,

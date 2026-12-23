@@ -8,6 +8,13 @@ progress on the left, Waiting for a counsellor on the right (stacked on small sc
 <div class="cd-cards">
   {% for c in cards %}<a class="cd-card" href="{{ c.url }}"><span class="sib-ico">{{ c.icon|safe }}</span><b>{{ c.n }}</b><span class="cd-l">{{ c.label }}</span><small>{{ c.hint }}</small></a>{% endfor %}
 </div>
+{% if offers %}<section class="sib-panel cd-offers">
+  <div class="cd-hd"><h2>Offered to you</h2><span class="cd-total">Accept or decline on the enquiry page</span></div>
+  <ul class="cd-list">{% for e in offers %}<li>
+    <a href="{% url 'admin:core_enquiry_change' e.pk %}"><span class="cd-av cd-av--new" aria-hidden="true">{{ e.full_name|slice:":1"|upper }}</span>
+    <span class="cd-who"><b>{{ e.full_name }}</b><small>From {{ e.assigned_to.get_full_name|default:e.assigned_to.username|default:"an administrator" }}{% if e.handover_note %} · “{{ e.handover_note }}”{% endif %}</small></span>
+    <span class="eq-pill-wait">Waiting for you</span></a></li>{% endfor %}</ul>
+</section>{% endif %}
 <div class="cd-cols">
   <div class="cd-col">
     <section class="sib-panel">

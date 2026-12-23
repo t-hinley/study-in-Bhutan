@@ -253,6 +253,10 @@ class Enquiry(models.Model):
     assigned_to = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                     related_name="enquiries", limit_choices_to={"is_staff": True})
     staff_notes = models.TextField(blank=True, help_text="Only staff see these.")
+    handover_to = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                    related_name="handover_offers", verbose_name="Offered to",
+                                    help_text="A hand-over waiting for this counsellor to accept.")
+    handover_note = models.CharField(max_length=300, blank=True, verbose_name="Hand-over note")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Received")
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -271,6 +275,26 @@ class Enquiry(models.Model):
         if self.level:
             return self.get_level_display()
         return self.program_name or "General enquiry"
+
+
+class EnquiryEvent(models.Model):
+    """History of an enquiry for staff: counsellor and stage changes, hand-overs (offered, accepted, declined,
+    withdrawn). Shown on the admin enquiry page; never to the student."""
+    enquiry = models.ForeignKey(Enquiry, on_delete=models.CASCADE, related_name="events")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    kind = models.CharField(max_length=20, default="note")
+    text = models.CharField(max_length=400)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self):
+        return self.text
+
+
+def person_name(user):
+    return (user.get_full_name() or user.username) if user else "Nobody"
 
 
 # ---- Page content -----------------------------------------------------------------------------------------------

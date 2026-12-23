@@ -203,6 +203,7 @@ class SiteAdmin(admin.AdminSite):
             ]
             extra_context = {**(extra_context or {}), "counsellor": True,
                              "cards": [{"label": a, "n": n, "url": u, "icon": icon(i, 22), "hint": h} for a, n, u, i, h in cards],
+                             "offers": enquiries.filter(handover_to=user).select_related("assigned_to"),
                              "my_open": mine.filter(open_q).order_by("-updated_at")[:8],
                              "waiting": waiting.order_by("created_at")[:6],
                              "stages": stages, "total": total,

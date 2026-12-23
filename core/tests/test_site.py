@@ -801,3 +801,89 @@ class StageTakesOnTests(TestCase):
         self.post("coun2", staff_notes="Called, no answer")
         self.e.refresh_from_db()
         self.assertIsNone(self.e.assigned_to)
+
+
+class HandoverTests(TestCase):
+    """A counsellor offers their enquiry to another counsellor, who accepts or declines; history is kept."""
+
+    def setUp(self):
+        from django.contrib.auth.models import Permission, User
+        perms = Permission.objects.filter(codename__in=["view_enquiry", "change_enquiry"])
+        self.a = User.objects.create_user("pema", "pema@example.com", "a-long-password-123", is_staff=True, first_name="Pema")
+        self.b = User.objects.create_user("sonam", "sonam@example.com", "a-long-password-123", is_staff=True, first_name="Sonam")
+        self.x = User.objects.create_user("tashi", "tashi@example.com", "a-long-password-123", is_staff=True, first_name="Tashi")
+        for u in (self.a, self.b, self.x):
+            u.user_permissions.set(perms)
+        self.e = Enquiry.objects.create(full_name="Una Student", email="u@example.com", phone="+61412345678",
+                                        citizenship="India", assigned_to=self.a)
+        self.url = reverse("admin:core_enquiry_handover", args=[self.e.pk])
+
+    def as_(self, user):
+        self.client.force_login(user)
+
+    def test_offer_accept(self):
+        self.as_(self.a)
+        r = self.client.get(reverse("admin:core_enquiry_change", args=[self.e.pk]))
+        self.assertContains(r, "Offer hand-over")
+        self.assertNotContains(r, 'name="assigned_to"')  # counsellors don't pick the counsellor directly
+        self.client.post(self.url, {"action": "offer", "ho_to": self.b.pk, "ho_note": "Going on leave"})
+        self.e.refresh_from_db()
+        self.assertEqual((self.e.assigned_to, self.e.handover_to), (self.a, self.b))  # still Pema's until accepted
+        self.assertEqual(len(mail.outbox), 1)
+        self.as_(self.b)
+        self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[self.e.pk])), "would like you to look after")
+        self.assertContains(self.client.get(reverse("admin:index")), "Offered to you")
+        self.client.post(self.url, {"action": "accept"})
+        self.e.refresh_from_db()
+        self.assertEqual((self.e.assigned_to, self.e.handover_to), (self.b, None))
+        texts = list(self.e.events.values_list("text", flat=True))
+        self.assertTrue(any("accepted the hand-over from Pema" in t for t in texts))
+        self.assertTrue(any("offered this enquiry to Sonam: Going on leave" in t for t in texts))
+
+    def test_decline_and_withdraw(self):
+        self.as_(self.a)
+        self.client.post(self.url, {"action": "offer", "ho_to": self.b.pk})
+        self.as_(self.b)
+        self.client.post(self.url, {"action": "decline"})
+        self.e.refresh_from_db()
+        self.assertEqual((self.e.assigned_to, self.e.handover_to), (self.a, None))
+        self.as_(self.a)
+        self.client.post(self.url, {"action": "offer", "ho_to": self.b.pk})
+        self.client.post(self.url, {"action": "withdraw"})
+        self.e.refresh_from_db()
+        self.assertIsNone(self.e.handover_to)
+
+    def test_others_cannot_hand_over_or_accept(self):
+        self.as_(self.x)
+        self.assertEqual(self.client.post(self.url, {"action": "offer", "ho_to": self.b.pk}).status_code, 403)
+        self.as_(self.a)
+        self.client.post(self.url, {"action": "offer", "ho_to": self.b.pk})
+        self.as_(self.x)
+        self.client.post(self.url, {"action": "accept"})  # not offered to Tashi
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.a)
+
+    def test_take_on_unassigned(self):
+        self.e.assigned_to = None
+        self.e.save()
+        self.as_(self.x)
+        self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[self.e.pk])), "Take on this enquiry")
+        self.client.post(self.url, {"action": "take"})
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.x)
+        self.as_(self.b)
+        self.client.post(self.url, {"action": "take"})  # already taken
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.x)
+
+    def test_admin_chooses_directly(self):
+        from django.contrib.auth.models import User
+        boss = User.objects.create_superuser("boss3", "b3@example.com", "a-long-password-123")
+        self.as_(boss)
+        r = self.client.get(reverse("admin:core_enquiry_change", args=[self.e.pk]))
+        self.assertContains(r, 'name="assigned_to"')
+        self.client.post(reverse("admin:core_enquiry_change", args=[self.e.pk]),
+                         {"status": "new", "assigned_to": self.b.pk, "staff_notes": ""})
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.assigned_to, self.b)
+        self.assertTrue(self.e.events.filter(text__contains="Counsellor changed to Sonam").exists())
