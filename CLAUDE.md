@@ -266,10 +266,13 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   seconds, Facebook's plain player iframe is used (no panel). CSP: `script-src https://connect.facebook.net` and
   `frame-src https://www.facebook.com https://web.facebook.com` for it (agreed with the site owner). The privacy page
   mentions it. Facebook can't be reached from the development environment, so the Facebook panel is untested there.
-- Home "International students" (`#intl`, `.intl-*`, right after the study areas and before How applying works, on
-  white (How applying works on cream, so the colours alternate); "International students" in the top menu between Study
-  areas and How to apply, and in the footer, the same order as the page, decided). Top menu: Why Bhutan, Study areas,
-  International students, How to apply, then Apply now (no Living here or FAQ, removed, decided; both stay in the footer): a short summary of RUB's international students page (read December 2026, FY 2026-27:
+- International students: its own page `/international-students/` (decided; was a home page section; `views.international`,
+  `core/international.html`, url `core:international`, in the sitemap; 404 while the university is hidden). Header panel
+  like the study area pages (globe icon, "International students", a line, chips Taught in English / IELTS 5.5 /
+  Applications usually March to May, "Ask a counsellor" and "Explore study areas"), then the four cards (`#intl`,
+  `.intl-*`) and the link card. "International students" in the top menu between Study areas and How to apply, and in
+  the footer, both linking to this page (decided). Top menu: Why Bhutan, Study areas,
+  International students, How to apply, then Apply now (no Living here or FAQ, removed, decided; both stay in the footer). The page is a short summary of RUB's international students page (read December 2026, FY 2026-27:
   ways to study, entry requirements (IELTS 5.5), how to apply (March to May, US$100 fee, documents, insurance),
   tuition fees as rules only (SAARC 1.5 times, others three times the government scholarship rate; no amounts, decided:
   amounts change yearly)), then a maroon link card to that page (`_intl_link.html`, the university's round logo, new

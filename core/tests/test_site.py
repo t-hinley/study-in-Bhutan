@@ -499,19 +499,23 @@ class InternationalStudentsTests(TestCase):
         self.college = Institution.objects.create(name="Gedu College of Business Studies", short_name="GCBS",
                                                   slug="gcbs", parent=self.rub)
 
-    def test_home_summary_links_to_rub_in_a_new_tab(self):
-        html = self.client.get("/").content.decode()
+    def test_own_page_links_to_rub_in_a_new_tab(self):
+        r = self.client.get(reverse("core:international"))
+        html = r.content.decode()
         self.assertIn('id="intl"', html)
         self.assertIn('href="https://www.rub.edu.bt/international-students/" target="_blank" rel="noopener"', html)
         self.assertIn("IELTS 5.5", html)
+        home = self.client.get("/").content.decode()
+        self.assertNotIn('id="intl"', home)  # its own page now, not a home page section (decided)
+        self.assertIn('href="/international-students/"', home)  # top menu and footer
 
     def test_rub_page_has_the_link_and_colleges_do_not(self):
         self.assertContains(self.client.get("/colleges/rub/"), "www.rub.edu.bt/international-students/")
         self.assertNotContains(self.client.get("/colleges/gcbs/"), "www.rub.edu.bt/international-students/")
 
-    def test_hidden_university_hides_the_section(self):
+    def test_hidden_university_hides_the_page(self):
         Institution.objects.filter(pk=self.rub.pk).update(show_on_website=False)
-        self.assertNotContains(self.client.get("/"), 'id="intl"')
+        self.assertEqual(self.client.get(reverse("core:international")).status_code, 404)
 
 
 class ClcsWebsiteMigrationTests(TestCase):

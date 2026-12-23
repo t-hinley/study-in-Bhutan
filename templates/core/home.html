@@ -26,35 +26,6 @@
   {% include "core/_field_tiles.html" %}
 </div></section>
 
-{% if intl %}<section class="band intl" id="intl"><div class="wrap">
-  {% comment %}International students: a short summary of {{ intl.uni.name }}'s page for international students (core/content.py INTL_URLS; check it each year, fees change), then a card linking to that page. No buttons (decided).{% endcomment %}
-  <h2>International students</h2>
-  <p class="intl-lead">What the {{ intl.uni.name }} asks of international students, in brief. All programmes are taught in English.</p>
-  <div class="intl-grid">
-    <div class="intl-card">
-      <span class="intl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/></svg></span>
-      <h3>Ways to study</h3>
-      <ul><li>Full programmes: diploma, bachelor's, postgraduate certificate or diploma, master's and PhD</li><li>A semester abroad (at least two modules)</li><li>Short study abroad of one to six weeks, for groups of five or more</li><li>A visiting research stay, from two weeks to over a year</li></ul>
-    </div>
-    <div class="intl-card">
-      <span class="intl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 12.5l2 2 4-4.5"/><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg></span>
-      <h3>Entry requirements</h3>
-      <ul><li>Undergraduate: a higher secondary school certificate or equivalent</li><li>Postgraduate: a bachelor's degree</li><li>English: IELTS 5.5 overall or an equivalent test. If you studied in English you may not need it, though a college can test you</li><li>Without either, a paid English for Academic Purposes bridge course comes first</li></ul>
-    </div>
-    <div class="intl-card">
-      <span class="intl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
-      <h3>How to apply</h3>
-      <ul><li>Applications for full-time programmes usually open from March to May (dates vary by college)</li><li>Application fee: US$100, not refundable</li><li>Send academic transcripts (in English), a statement of purpose, letters of recommendation, your passport and a photo, proof of English, and travel and medical insurance</li><li>Keep health insurance for your whole stay; basic public health care in Bhutan is free</li></ul>
-    </div>
-    <div class="intl-card">
-      <span class="intl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v12"/></svg></span>
-      <h3>Tuition fees</h3>
-      <ul><li>Fees depend on the level and the subject (arts and humanities, or science and engineering)</li><li>Students from SAARC countries pay 1.5 times the government scholarship rate</li><li>Students from other countries pay three times that rate</li></ul>
-    </div>
-  </div>
-  {% include "core/_intl_link.html" %}
-</div></section>{% endif %}
-
 <section class="band soft how" id="how"><div class="wrap">
   <h2>How applying works</h2>
   {% comment %}Step cards with an icon each (by position), joined by arrows on wide screens (no buttons under them, decided).{% endcomment %}

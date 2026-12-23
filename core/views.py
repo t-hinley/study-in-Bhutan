@@ -26,8 +26,16 @@ def home(request):
         "why": content.WHY, "steps": content.STEPS, "visa_url": content.VISA_GUIDE_URL,
         "faqs": Faq.objects.filter(is_active=True), "costs": CostItem.objects.all(),
         "field_tiles": tiles, "universities": _top_institutions(),
-        "levels_offered": _levels_offered(programs), "intl": _intl(), "video": HomeVideo.current(),
+        "levels_offered": _levels_offered(programs), "video": HomeVideo.current(),
     })
+
+
+def international(request):
+    """International students: a summary of the university's international students page, with a link to it."""
+    intl = _intl()
+    if not intl:
+        raise Http404
+    return render(request, "core/international.html", {**_common(), "intl": intl})
 
 
 def _intl(inst=None):
