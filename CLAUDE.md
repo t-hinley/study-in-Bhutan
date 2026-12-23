@@ -171,7 +171,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   To move a counsellor's enquiry, e.g. when that counsellor is on leave (decided), an administrator uses the Hand over
   card: "Offer hand-over" (the other counsellor accepts) or "Move now (no need to accept)" (action `move`,
   administrators only, asks to confirm; goes to the chosen counsellor at once, never to the administrator themselves:
-  they are left out of the "Hand over to" list; the note is the reason; recorded in History, both counsellors emailed). Its counsellor, or an administrator, offers it in the side panel card "Hand over"
+  they are left out of the "Hand over to" list; the note is the reason; recorded in History, both counsellors emailed).
+  The "Hand over to" list has active staff with Enquiries access Edit (and administrators); staff with View or None
+  aren't in it (they couldn't work on it). Administrators see a line under the card naming them, each a link to their
+  user page ("Not in the list because their Enquiries access isn't Edit: ..."; `handover.without_enquiry_access`). Its counsellor, or an administrator, offers it in the side panel card "Hand over"
   (another active counsellor + an optional note; no explanation line above it, removed, decided; the "Hand over to" box
   has a person icon in a light circle on the left that fills maroon on hover or focus, `.eq-pick`); it stays theirs
   until the other person accepts. The offered

@@ -122,6 +122,7 @@ View-only users get the standard page.{% endcomment %}
         {% if request.user.is_superuser %}<button type="submit" class="eq-qbtn eq-wide eq-move" formaction="{{ ho_url }}" formnovalidate name="action" value="move" data-confirm="Move this enquiry now? It goes to the counsellor you chose straight away, without them accepting.">Move now (no need to accept)</button>
         <p class="ia-hint">Use Move now when {{ e.assigned_to.get_full_name|default:e.assigned_to.username }} can't, for example on leave. Both are emailed.</p>{% endif %}
       {% else %}<p class="ia-hint">There is no other counsellor to hand over to yet.</p>{% endif %}
+      {% if ho_missing %}<p class="ia-hint eq-ho-missing">Not in the list because their Enquiries access isn't Edit: {% for u in ho_missing %}<a href="{% url 'admin:auth_user_change' u.pk %}">{{ u.get_full_name|default:u.username }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}. Open their user page, set Admin access, Enquiries to Edit and save.</p>{% endif %}
     </section>{% endif %}
   </aside>
 </div>
