@@ -452,7 +452,9 @@ details p{margin:8px 0 0}
    button until it is pressed; then Facebook's player (site.js data-fbvideo). */
 /* Home page video (redesigned, decided): one rounded frame, cover + saffron play button with a soft pulse, the title,
    line and length over the bottom of the picture; our own pause/end panel covers the player (nothing else suggested). */
-#why .facts .whyvid{grid-column:span 2;margin:0;align-self:start}
+#why .facts .whyvid{grid-column:span 2;margin:0;align-self:center}
+/* The two points beside the video sit in the middle of its height (decided), not at its top. */
+@media(min-width:1001px){#why .facts:has(.whyvid) .fact:nth-child(n+5){align-self:center}}
 .whyvid-frame{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#1d0b0e;box-shadow:0 22px 48px -14px rgba(42,18,22,.45),0 0 0 1px rgba(122,30,44,.08)}
 .whyvid-frame>video,.whyvid-frame iframe,.whyvid-frame .whyvid-fb{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .whyvid-frame .whyvid-fb span,.whyvid-frame .whyvid-fb iframe{width:100%!important;height:100%!important}

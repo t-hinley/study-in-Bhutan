@@ -237,6 +237,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   browser supports it. No buttons or links in this section (decided). One column under 900px.
 - Home "Why choose Bhutan" (`#why`, `.facts`/`.fact`, points from `content.WHY`): 4 a row on wide screens (decided;
   6 points = 4 + 2, leaving room beside the second row, e.g. for a promotional video), 2 under 1000px, 1 under 560px.
+  On wide screens the two points beside the video sit in the middle of its height (decided), not at its top.
 - Home page video: `HomeVideo` (one row, migration 0008; admin "Home page video" under Settings opens it straight away,
   `HomeVideoAdmin`, `admin/core/homevideo/change_form.html`). Two sources, both kept (decided; `source`, migration 0012):
   "Play from" as two option cards (Uploaded video / Facebook link, the chosen one maroon with a tick, the other's boxes
