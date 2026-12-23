@@ -834,3 +834,9 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .eq-tl small{color:#7D6066;font-size:12.5px}
 @media(max-width:700px){.eq-offer{flex-wrap:wrap}.eq-offer-btns{flex-basis:100%}.eq-offer-btns .eq-qbtn{flex:1;justify-content:center}}
 .cd-offers{margin-bottom:18px;border-left:5px solid #F2A81D!important}
+/* Enquiry page: "All enquiries" back link above the heading; Delete only for administrators (has_delete_permission). */
+.eq-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:6px 12px 6px 9px;border:1px solid #EADBD2;border-radius:99px;background:#fff;color:#7A1E2C!important;font-size:13.5px;font-weight:700;text-decoration:none!important;transition:background .15s,border-color .15s}
+.eq-back:hover,.eq-back:focus-visible{background:#FBEFE6;border-color:#7A1E2C}
+.eq-back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.eq-back:hover svg{transform:translateX(-2px)}
+.ia-links--end{justify-content:flex-end}

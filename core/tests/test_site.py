@@ -887,3 +887,22 @@ class HandoverTests(TestCase):
         self.e.refresh_from_db()
         self.assertEqual(self.e.assigned_to, self.b)
         self.assertTrue(self.e.events.filter(text__contains="Counsellor changed to Sonam").exists())
+
+
+class EnquiryDeleteTests(TestCase):
+    """Only administrators can delete enquiries, even if a counsellor has every enquiry permission."""
+
+    def test_counsellor_cannot_delete(self):
+        from django.contrib.auth.models import Permission, User
+        c = User.objects.create_user("delc", "d@example.com", "a-long-password-123", is_staff=True)
+        c.user_permissions.set(Permission.objects.filter(codename__endswith="_enquiry"))
+        e = Enquiry.objects.create(full_name="Una Student", email="u@example.com", phone="+61412345678", citizenship="India")
+        self.client.force_login(c)
+        r = self.client.get(reverse("admin:core_enquiry_change", args=[e.pk]))
+        self.assertContains(r, "All enquiries")
+        self.assertNotContains(r, "Delete enquiry")
+        self.assertEqual(self.client.get(reverse("admin:core_enquiry_delete", args=[e.pk])).status_code, 403)
+        self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist")), "delete_selected")
+        boss = User.objects.create_superuser("bossd", "bd@example.com", "a-long-password-123")
+        self.client.force_login(boss)
+        self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])), "Delete enquiry")

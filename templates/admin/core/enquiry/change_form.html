@@ -84,7 +84,7 @@ View-only users get the standard page.{% endcomment %}
       </div>
       <p class="ia-hint ia-sidehint">Staff notes are only for staff; the student never sees them.</p>
       <button type="submit" name="_save" class="ia-btn">Save</button>
-      {% if has_delete_permission %}<div class="ia-links"><a href="{% url 'admin:core_enquiry_changelist' %}">All enquiries</a><a class="ia-del" href="{% url 'admin:core_enquiry_delete' e.pk %}">Delete</a></div>{% endif %}
+      {% if has_delete_permission %}<div class="ia-links ia-links--end"><a class="ia-del" href="{% url 'admin:core_enquiry_delete' e.pk %}">Delete enquiry</a></div>{% endif %}
     </section>
     {% if can_handover %}<section class="ia-card eq-ho">
       <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span>Hand over</h2>
@@ -110,3 +110,4 @@ View-only users get the standard page.{% endcomment %}
 {% block submit_buttons_bottom %}{% if not has_change_permission %}{{ block.super }}{% endif %}{% endblock %}
 {% block object-tools %}{% endblock %}
 {% block content_subtitle %}{% endblock %}
+{% block content_title %}<a class="eq-back" href="{% url 'admin:core_enquiry_changelist' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All enquiries</a>{{ block.super }}{% endblock %}
