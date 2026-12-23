@@ -455,7 +455,10 @@ details p{margin:8px 0 0}
 #why .facts .whyvid{grid-column:span 2;margin:0;align-self:center}
 /* The two points beside the video sit in the middle of its height (decided), not at its top. */
 @media(min-width:1001px){#why .facts:has(.whyvid) .fact:nth-child(n+5){align-self:center}}
-.whyvid-frame{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#1d0b0e;box-shadow:0 22px 48px -14px rgba(42,18,22,.45),0 0 0 1px rgba(122,30,44,.08)}
+.whyvid-frame{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#1d0b0e;box-shadow:0 22px 48px -14px rgba(42,18,22,.45)}
+/* Double line around the video (decided): a saffron line close to the frame, then a thin maroon line further out,
+   with the page colour between them; drawn by .whyvid-ring so the frame keeps its overflow clipping. */
+.whyvid-ring{position:relative;border-radius:20px;box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--saf),0 0 0 11px var(--bg),0 0 0 12px rgba(122,30,44,.45);margin:12px}
 .whyvid-frame>video,.whyvid-frame iframe,.whyvid-frame .whyvid-fb{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .whyvid-frame .whyvid-fb span,.whyvid-frame .whyvid-fb iframe{width:100%!important;height:100%!important}
 .whyvid-frame[data-vplayer]:not(.is-js) .whyvid-cover{display:none}
@@ -494,8 +497,8 @@ details p{margin:8px 0 0}
 .whyvid-plink:hover{background:rgba(255,255,255,.12);color:#fff}
 .whyvid-plink svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .whyvid-pbtn:focus-visible,.whyvid-plink:focus-visible{outline:3px solid var(--saf);outline-offset:3px}
-.whyvid-note{display:flex;align-items:center;gap:6px;margin:10px 2px 0;font-size:13px;color:var(--soft)}
+.whyvid-note{display:flex;align-items:center;gap:6px;margin:14px 12px 0;font-size:13px;color:var(--soft)}
 .whyvid-note svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media(max-width:1000px){#why .facts .whyvid{grid-column:1 / -1}}
-@media(max-width:560px){.whyvid-frame{border-radius:16px}.whyvid-play{width:52px;height:52px}.whyvid-play svg{width:20px;height:20px}.whyvid-info{left:14px;right:14px;bottom:44px}.whyvid-info b{font-size:16px}.whyvid-info span{display:none}.whyvid-badge{left:10px;top:10px;font-size:12px;padding:4px 10px 4px 8px}.whyvid-cta{display:none}.whyvid-bar{height:36px;gap:9px;padding:0 12px}.whyvid-bo:last-child{display:none}.whyvid-pbtn{font-size:15px}}
+@media(max-width:560px){.whyvid-frame,.whyvid-ring{border-radius:16px}.whyvid-ring{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--saf),0 0 0 8px var(--bg),0 0 0 9px rgba(122,30,44,.45);margin:9px}.whyvid-play{width:52px;height:52px}.whyvid-play svg{width:20px;height:20px}.whyvid-info{left:14px;right:14px;bottom:44px}.whyvid-info b{font-size:16px}.whyvid-info span{display:none}.whyvid-badge{left:10px;top:10px;font-size:12px;padding:4px 10px 4px 8px}.whyvid-cta{display:none}.whyvid-bar{height:36px;gap:9px;padding:0 12px}.whyvid-bo:last-child{display:none}.whyvid-pbtn{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.whyvid-cover img,.whyvid-play,.whyvid-pbtn{transition:none}.whyvid-play::before{animation:none}}
