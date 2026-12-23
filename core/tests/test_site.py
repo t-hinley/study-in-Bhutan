@@ -725,7 +725,7 @@ class PhdLevelTests(TestCase):
 
     def test_phd_program_shows(self):
         cnr = Institution.objects.create(name="College of Natural Resources", short_name="CNR", town="Lobesa")
-        Program.objects.create(institution=cnr, name="Doctor of Philosophy in Natural Resources", level="PhD",
+        Program.objects.create(institution=cnr, name="Doctor of Philosophy in Climate Studies", level="PhD",
                                field="Environment & agriculture")
         r = self.client.get(cnr.get_absolute_url())
         self.assertContains(r, "PhD")
