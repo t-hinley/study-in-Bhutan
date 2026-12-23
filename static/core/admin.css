@@ -902,3 +902,12 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .pwc-done { text-align: center; padding: 34px 30px; }
 .pwc-done .pwc-save { margin-top: 20px; }
 @media (max-width: 560px) { .pwc-card { padding: 22px 18px; } .pwc-rules { grid-template-columns: 1fr; } .pwc-actions { flex-direction: column-reverse; align-items: stretch; } }
+/* Admin dropdowns (decided): no browser arrow; one maroon chevron 14px in from the right, as on the website. */
+.ia-card select:not([multiple]):not([size]),#changelist #result_list td select,#changelist #changelist-form .actions select,.fb-per select,.fb-field select{-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%237A1E2C' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:16px 16px;padding-right:42px!important;cursor:pointer}
+.ia-card select:not([multiple]):not([size]):hover{border-color:#D9BFB2;background-color:#FFFCF9}
+/* Hand over to: the box with a person icon in a light circle on the left. */
+.eq-pick{position:relative}
+.eq-pick-ico{position:absolute;left:7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#FBEFE6;color:#7A1E2C;pointer-events:none;transition:background .15s,color .15s}
+.eq-pick-ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ia-card .eq-pick select{min-height:46px;padding-left:46px!important;font-weight:600;border-radius:12px}
+.eq-pick:has(select:focus) .eq-pick-ico,.eq-pick:hover .eq-pick-ico{background:#7A1E2C;color:#fff}

@@ -112,9 +112,9 @@ View-only users get the standard page.{% endcomment %}
           {% if e.handover_note %}<p class="eq-ho-note">“{{ e.handover_note }}”</p>{% endif %}</div>
         <button type="submit" class="eq-qbtn eq-wide" formaction="{{ ho_url }}" formnovalidate name="action" value="withdraw">Withdraw the offer</button>
       {% elif ho_people %}
-        <p class="ia-hint">Offer this student to another counsellor. They accept or decline; it stays {% if e.assigned_to == request.user %}yours{% else %}with its counsellor{% endif %} until then.</p>
         <div class="ia-field"><label for="ho_to">Hand over to</label>
-          <select name="ho_to" id="ho_to"><option value="">Select counsellor</option>{% for u in ho_people %}<option value="{{ u.pk }}">{{ u.get_full_name|default:u.username }}</option>{% endfor %}</select></div>
+          <div class="eq-pick"><span class="eq-pick-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg></span>
+          <select name="ho_to" id="ho_to"><option value="">Select counsellor</option>{% for u in ho_people %}<option value="{{ u.pk }}">{{ u.get_full_name|default:u.username }}</option>{% endfor %}</select></div></div>
         <div class="ia-field"><label for="ho_note">Note for them <span class="eq-opt">Optional</span></label>
           <textarea name="ho_note" id="ho_note" rows="2" maxlength="300" placeholder="For example Going on leave, or they speak Hindi"></textarea></div>
         <button type="submit" class="eq-qbtn eq-qbtn--fill eq-wide" formaction="{{ ho_url }}" formnovalidate name="action" value="offer">Offer hand-over</button>
