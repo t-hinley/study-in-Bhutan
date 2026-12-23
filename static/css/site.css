@@ -484,6 +484,14 @@ details p{margin:8px 0 0}
 .whyvid-track{position:relative;flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.35)}
 .whyvid-track i{position:absolute;left:0;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--saf);box-shadow:0 0 0 3px rgba(242,168,29,.3)}
 .whyvid-clock{flex:none;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;opacity:.95}
+/* While Facebook's player loads (our cover stays on top until it is ready): the play icon turns into a spinner, so it's
+   clear the click worked and there is no need to click again. */
+.whyvid-cover[aria-busy] .whyvid-play svg{display:none}
+.whyvid-cover[aria-busy] .whyvid-play::after{content:"";width:24px;height:24px;border-radius:50%;border:3px solid rgba(42,18,22,.25);border-top-color:#2a1216;animation:whyvid-spin .8s linear infinite}
+.whyvid-cover[aria-busy] .whyvid-cta{font-size:0}
+.whyvid-cover[aria-busy] .whyvid-cta::after{content:"Loading video…";font-size:14px}
+@keyframes whyvid-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.whyvid-cover[aria-busy] .whyvid-play::after{animation-duration:2s}}
 .whyvid-panel{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:rgba(29,11,14,.78);backdrop-filter:blur(3px);color:#fff;text-align:center}
 .whyvid-panel[hidden],.whyvid-plink[hidden]{display:none}
 .whyvid-ptitle{margin:0;font-size:17px;font-weight:700;color:rgba(255,255,255,.9)}

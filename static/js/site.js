@@ -74,7 +74,21 @@ document.addEventListener("DOMContentLoaded", function () {
         box.setAttribute("data-href", href); box.setAttribute("data-autoplay", "true");
         box.setAttribute("data-allowfullscreen", "true"); box.setAttribute("data-show-text", "false");
         box.setAttribute("data-width", String(Math.round(frame.clientWidth)));
-        var ready = false, done = setTimeout(function () { if (!ready) { box.remove(); plainPlayer(); } }, 8000);
+        var ready = false, started = false, done = setTimeout(function () { if (!ready) { box.remove(); plainPlayer(); } }, 8000);
+        // One click, not two: the browser lets Facebook's frame start with sound only if the frame is allowed to
+        // autoplay (our click counts for it). Facebook's script makes its frame without that, so we add it and load
+        // the frame again straight away, before anything has played.
+        var watch = new MutationObserver(function () {
+          var f = box.querySelector("iframe");
+          if (!f || f.getAttribute("data-sd-allow")) return;
+          f.setAttribute("data-sd-allow", "1");
+          if (!/autoplay/.test(f.getAttribute("allow") || "")) {
+            f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+            if (f.src) f.src = f.src;
+          }
+          watch.disconnect();
+        });
+        watch.observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
         FB.Event.subscribe("xfbml.ready", function (msg) {
           if (msg.type !== "video" || msg.id !== id || ready) return;
           ready = true; clearTimeout(done);
@@ -85,8 +99,9 @@ document.addEventListener("DOMContentLoaded", function () {
           });
           player.subscribe("paused", function () { panel.show(false); });
           player.subscribe("finishedPlaying", function () { panel.show(true); });
-          player.subscribe("startedPlaying", function () { panel.hide(); });
+          player.subscribe("startedPlaying", function () { started = true; panel.hide(); });
           link.remove();
+          setTimeout(function () { if (!started) player.play(); }, 300);   // in case autoplay didn't start it
         });
         frame.insertBefore(box, link);
         FB.XFBML.parse(frame);

@@ -262,7 +262,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   watching" with Watch again (`site.js` `videoPanel`). Uploaded: our cover starts the `<video>` (`data-vplayer`;
   without JavaScript the browser's own player shows). Facebook: nothing loads from Facebook until play is pressed;
   then `site.js` loads Facebook's video script (`connect.facebook.net`, `fb-video`) and its player events (paused,
-  finishedPlaying) show our panel over Facebook's "More in Video" suggestions; if the script can't load within 8
+  finishedPlaying) show our panel over Facebook's "More in Video" suggestions. One click plays it: our cover stays on
+  top with a spinner and "Loading video..." until Facebook's player is ready; Facebook's frame is given
+  `allow="autoplay"` (and loaded again at once) so the browser lets it start with sound, then `player.play()` as a
+  back-up. If the script can't load within 8
   seconds, Facebook's plain player iframe is used (no panel). CSP: `script-src https://connect.facebook.net` and
   `frame-src https://www.facebook.com https://web.facebook.com` for it (agreed with the site owner). The privacy page
   mentions it. Facebook can't be reached from the development environment, so the Facebook panel is untested there.
