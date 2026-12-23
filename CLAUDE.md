@@ -251,8 +251,11 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `data-cover-editor`; PNG/JPG/WebP up to 2 MB, `validate_logo`, `covers/`, served by `/video-cover/` only while shown;
   none = the home page photo); side panel Show on website + Save.
   On the home page (`core/_home_video.html`, `.whyvid*`; redesigned, decided) it spans two columns beside the second
-  row of Why choose Bhutan (full width under 1000px): one rounded frame with our cover, a saffron play button with a
-  soft pulse, the title, line and length (clock chip) over the bottom of the picture (the line hidden on phones);
+  row of Why choose Bhutan (full width under 1000px). It must read as a video at first glance (decided): one rounded
+  frame with our cover, a "Video · <length>" badge with a red dot top left, a saffron play button with a soft pulse and
+  "Play video" under it, the title and line, and a player-style bar along the bottom (play icon, track with a saffron
+  dot, 0:00 / length, sound and full-screen icons; decoration only, `.whyvid-bar`). On phones the line, "Play video"
+  and the full-screen icon are hidden;
   "Plays from Facebook, which may set its own cookies." under it only for Facebook. Pause and end show our own panel
   over the player (decided: nothing else is suggested): "Paused" with Resume and Watch from the start, or "Thanks for
   watching" with Watch again (`site.js` `videoPanel`). Uploaded: our cover starts the `<video>` (`data-vplayer`;

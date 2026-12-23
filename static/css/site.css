@@ -463,17 +463,24 @@ details p{margin:8px 0 0}
 .whyvid-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
 .whyvid-cover:hover img{transform:scale(1.04)}
 .whyvid-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,11,14,.05) 30%,rgba(29,11,14,.82));pointer-events:none}
-.whyvid-play{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:80px;height:80px;border-radius:50%;background:var(--saf);display:grid;place-items:center;box-shadow:0 12px 26px rgba(0,0,0,.35);transition:transform .2s}
+.whyvid-play{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:80px;height:80px;border-radius:50%;background:var(--saf);display:grid;place-items:center;box-shadow:0 12px 26px rgba(0,0,0,.35);transition:transform .2s}
 .whyvid-play::before{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(242,168,29,.55);animation:whyvid-pulse 2.2s ease-out infinite}
 @keyframes whyvid-pulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.35);opacity:0}}
 .whyvid-cover:hover .whyvid-play,.whyvid-cover:focus-visible .whyvid-play{transform:translate(-50%,-50%) scale(1.08)}
 .whyvid-cover:focus-visible{outline:3px solid var(--saf);outline-offset:-3px}
 .whyvid-play svg{width:32px;height:32px;fill:#2a1216;margin-left:4px}
-.whyvid-info{position:absolute;left:22px;right:110px;bottom:18px;display:flex;flex-direction:column;gap:3px;pointer-events:none}
+.whyvid-badge{position:absolute;left:16px;top:16px;display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:99px;background:rgba(20,8,10,.62);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:800;letter-spacing:.02em;pointer-events:none}
+.whyvid-badge i{width:8px;height:8px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.3)}
+.whyvid-cta{position:absolute;left:50%;top:calc(40% + 54px);transform:translateX(-50%);padding:4px 12px;border-radius:99px;background:rgba(20,8,10,.5);color:#fff;font-size:14px;font-weight:800;letter-spacing:.02em;white-space:nowrap;pointer-events:none}
+.whyvid-info{position:absolute;left:20px;right:20px;bottom:54px;display:flex;flex-direction:column;gap:2px;pointer-events:none}
 .whyvid-info b{font-size:21px;line-height:1.2;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .whyvid-info span{font-size:14.5px;color:rgba(255,255,255,.86)}
-.whyvid-time{position:absolute;right:18px;bottom:20px;display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:700;pointer-events:none}
-.whyvid-time svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.whyvid-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;height:42px;padding:0 16px;background:linear-gradient(0deg,rgba(10,4,5,.8),rgba(10,4,5,.35));color:#fff;pointer-events:none}
+.whyvid-bi{flex:none;width:18px;height:18px;fill:#fff}
+.whyvid-bo{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.whyvid-track{position:relative;flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.35)}
+.whyvid-track i{position:absolute;left:0;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--saf);box-shadow:0 0 0 3px rgba(242,168,29,.3)}
+.whyvid-clock{flex:none;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;opacity:.95}
 .whyvid-panel{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:rgba(29,11,14,.78);backdrop-filter:blur(3px);color:#fff;text-align:center}
 .whyvid-panel[hidden],.whyvid-plink[hidden]{display:none}
 .whyvid-ptitle{margin:0;font-size:17px;font-weight:700;color:rgba(255,255,255,.9)}
@@ -490,5 +497,5 @@ details p{margin:8px 0 0}
 .whyvid-note{display:flex;align-items:center;gap:6px;margin:10px 2px 0;font-size:13px;color:var(--soft)}
 .whyvid-note svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media(max-width:1000px){#why .facts .whyvid{grid-column:1 / -1}}
-@media(max-width:560px){.whyvid-frame{border-radius:16px}.whyvid-play{width:62px;height:62px}.whyvid-play svg{width:24px;height:24px}.whyvid-info{left:14px;right:84px;bottom:12px}.whyvid-info b{font-size:16px}.whyvid-info span{display:none}.whyvid-time{right:12px;bottom:12px;padding:4px 9px;font-size:12px}.whyvid-pbtn{font-size:15px}}
+@media(max-width:560px){.whyvid-frame{border-radius:16px}.whyvid-play{width:62px;height:62px}.whyvid-play svg{width:24px;height:24px}.whyvid-info{left:14px;right:14px;bottom:44px}.whyvid-info b{font-size:16px}.whyvid-info span{display:none}.whyvid-badge{left:10px;top:10px;font-size:12px;padding:4px 10px 4px 8px}.whyvid-cta{display:none}.whyvid-bar{height:36px;gap:9px;padding:0 12px}.whyvid-bo:last-child{display:none}.whyvid-pbtn{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.whyvid-cover img,.whyvid-play,.whyvid-pbtn{transition:none}.whyvid-play::before{animation:none}}
