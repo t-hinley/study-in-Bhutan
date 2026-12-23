@@ -13,7 +13,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 ## Layout
 - `config/settings.py` (reads `.env`), `config/urls.py`.
 - `core/models.py`: `Institution` (`parent` = "Part of", one level), `Program` (`objects.live()`, `intake_list` from
-  `parse_intakes`: months repeat yearly), `Enquiry`, `Faq`, `CostItem`, `AuthenticatorDevice`, `BackupCode`.
+  `parse_intakes`: months repeat yearly), `Enquiry`, `Faq`, `CostItem` (+ `CurrencyRates`, `core/currency.py`), `AuthenticatorDevice`, `BackupCode`.
 - `core/views.py`: home, programs (study areas), area (one study area + enquiry form), institution, apply
   (general enquiry), thanks, privacy. `core/forms.py` `EnquiryForm` (honeypot `website`,
   phone with country code; `area` fixed on an area page, else optional study area and level). `core/notifications.py` team + student emails.
@@ -219,9 +219,18 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   and "My progress" (a bar per stage, each linking to its list) beside "Waiting for a counsellor" (unassigned open
   enquiries, oldest first). `.cd-*` in `admin.css`; two cards a row and one column on phones.
 - Admin living cost page (`CostItemAdmin`, `CostItemForm`, `admin/core/costitem/change_form.html`, `.cost-prev*` in
-  `admin.css`): card "Living cost" (Item, Per month after a "US$" prefix; examples as placeholders, no help lines), card
-  "How it looks on the website" (its row in "Rough monthly costs", updated as you type: `data-cost-preview` in
-  `admin_ui.js`), side panel Order in lists, Save, All living costs, Delete.
+  `admin.css`): card "Living cost" (Item; From (required) and To (optional) after a "Nu." prefix, `CostItem.nu_from`/
+  `nu_to`, migration 0013 converted the old US$ text at about Nu. 85 to the dollar; To can't be less than From;
+  examples as placeholders), card "How it looks on the website" (its row in every currency visitors can choose, at
+  today's rates, updated as you type: `data-cost-preview` in `admin_ui.js`, the same rounding as `currency.nice`, and
+  the rates' date), side panel Order in lists, Save, All living costs, Delete. List: Item, Per month (Nu.), About (US$).
+- Living costs in the visitor's currency (decided): staff enter Nu.; `core/currency.py` gets the day's rates for 1 Nu.
+  from ExchangeRate-API's free open service (`CURRENCY_RATES_URL`, default https://open.er-api.com/v6/latest/BTN, no
+  key; empty in tests, which use a fake) on the server, at most every 12 hours (a failed try waits an hour, 4 second
+  timeout), kept in `CurrencyRates` (one row, migration 0013); the last rates stay if the service is down; with none at
+  all only Nu. and Indian rupees (pegged 1:1) are shown. Visitors' browsers never contact it (no CSP change).
+  Currencies (`currency.CURRENCIES`): BTN (Nu.), INR (₹), BDT (Tk), NPR (Rs), USD (US$), AUD (A$). Amounts are rounded
+  for a guide (`nice`: to 1 under 20, 5 under 100, 10 under 1,000, 50 under 10,000, then 100 / 1,000).
 - Reports (`/admin/reports/`, `SiteAdmin.reports_view`, `core/reports.py`, `admin/reports.html`, `static/core/reports.js`,
   `.rp-*` in `admin.css`; copied from SD Education, decided): administrators only (403 for other staff; "Reports" in the
   sidebar only for them; no "Download reports" button on the dashboard, removed, decided). Report cards with icon and name only (the
@@ -244,8 +253,12 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   (`content.STEPS`; icon by position, no "Step N" pill (removed, decided; the `<ol>` keeps the order), the last icon filled maroon) joined by arrows on wide screens; no buttons
   or text under the steps (decided: "Choose a study area" and "Not sure yet? Ask us" removed). Stacks on phones.
 - Home "Living in Bhutan" (`#living`, `.lv-*`): kicker "Before you arrive", three info cards with icons (Where you
-  live, Student visa, Money) beside a "Rough monthly costs" card (maroon header, each `CostItem` with its amount as a
-  "US$ ..." pill, the guide note at the bottom). The Department of Immigration guideline link opens in a new tab
+  live, Student visa, Money) beside a "Rough monthly costs" card (maroon header "Per month, in <currency name>"; "Show in"
+  currency buttons BTN INR BDT NPR USD AUD (`.lv-cur`, the chosen one maroon; no "Show in" label on phones), each
+  `CostItem` with its amount as a pill in the chosen currency (every currency is in the page, `views._costs`; `site.js`
+  shows one and keeps the choice in localStorage `sib-currency`; without JavaScript Nu. and no buttons); the guide note at
+  the bottom, plus for converted currencies "Converted from Nu. at the rates of <date>, rounded." and the "Rates By
+  Exchange Rate API" link its terms ask for). The Department of Immigration guideline link opens in a new tab
   (`target="_blank" rel="noopener"`, an external-link icon and screen-reader text "(opens in a new tab)").
 - Home FAQ "Questions students ask" (`#faq`, `.faqx*`; a layout common on education sites, decided): heading and a
   short line on the left (sticky on wide screens); on the right one white panel of questions (no numbers, decided),

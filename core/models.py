@@ -379,8 +379,11 @@ class Faq(models.Model):
 
 
 class CostItem(models.Model):
+    """A row in the home page's "Rough monthly costs": entered in ngultrum (Nu.); the website converts it to the
+    visitor's chosen currency at the day's rates (`core/currency.py`)."""
     item = models.CharField(max_length=80)
-    per_month = models.CharField(max_length=40, verbose_name="Per month (US$)", help_text="For example: 60 to 120")
+    nu_from = models.PositiveIntegerField("From (Nu.)")
+    nu_to = models.PositiveIntegerField("To (Nu.)", null=True, blank=True)
     sort_order = models.PositiveIntegerField(default=100)
 
     class Meta:
@@ -390,6 +393,27 @@ class CostItem(models.Model):
 
     def __str__(self):
         return self.item
+
+    def clean(self):
+        if self.nu_to is not None and self.nu_from is not None and self.nu_to < self.nu_from:
+            raise ValidationError({"nu_to": "Make this the same as From or more."})
+
+    @property
+    def amounts(self):
+        """{currency code: "60 to 120"} at the latest rates (Nu. always)."""
+        from . import currency
+        return currency.amounts(self.nu_from, self.nu_to)
+
+
+class CurrencyRates(models.Model):
+    """One row: the latest exchange rates for 1 Nu. (`core/currency.py`), fetched by the server at most once a day."""
+    rates = models.JSONField(default=dict)
+    rates_date = models.DateTimeField(null=True, blank=True)   # when the rate service last updated them
+    fetched_at = models.DateTimeField(null=True, blank=True)   # when we last got them
+    tried_at = models.DateTimeField(null=True, blank=True)     # last attempt, successful or not
+
+    class Meta:
+        verbose_name = verbose_name_plural = "currency rates"
 
 
 # ---- Two-step admin sign-in ---------------------------------------------------------------------------------------

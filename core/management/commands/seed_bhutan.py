@@ -114,8 +114,9 @@ FAQS = [
     ("Are there scholarships?", "Some government and partner scholarships exist for students from specific countries. "
      "Ask your counsellor what you may be eligible for."),
 ]
-COSTS = [("Hostel room on campus", "60 to 120"), ("Shared flat in Thimphu", "150 to 300"), ("Food", "120 to 200"),
-         ("Local transport", "15 to 40"), ("Phone and data", "10 to 20"), ("Books and supplies", "20 to 40")]
+# Rough monthly guides in Nu. (the earlier US$ guides at about Nu. 85 to the dollar, rounded); check with colleges.
+COSTS = [("Hostel room on campus", 5000, 10000), ("Shared flat in Thimphu", 12500, 25000), ("Food", 10000, 17000),
+         ("Local transport", 1300, 3400), ("Phone and data", 850, 1700), ("Books and supplies", 1700, 3400)]
 
 
 class Command(BaseCommand):
@@ -151,7 +152,8 @@ class Command(BaseCommand):
                 added += created
         for n, (q, a) in enumerate(FAQS):
             Faq.objects.get_or_create(question=q, defaults={"answer": a, "sort_order": 10 * (n + 1)})
-        for n, (item, amount) in enumerate(COSTS):
-            CostItem.objects.get_or_create(item=item, defaults={"per_month": amount, "sort_order": 10 * (n + 1)})
+        for n, (item, nu_from, nu_to) in enumerate(COSTS):
+            CostItem.objects.get_or_create(item=item, defaults={"nu_from": nu_from, "nu_to": nu_to,
+                                                                "sort_order": 10 * (n + 1)})
         self.stdout.write(self.style.SUCCESS(
             f"Added {added} programs. Check fees, intakes and deadlines in Admin > Programs before going live."))

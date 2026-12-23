@@ -122,11 +122,28 @@ document.addEventListener("change", function (e) {
 (function () {
   var prev = document.querySelector("[data-cost-preview]");
   if (!prev) return;
-  [["[data-cost-item]", "[data-cost-item-out]", "Item"], ["[data-cost-amount]", "[data-cost-amount-out]", "0 to 0"]].forEach(function (p) {
-    var box = document.querySelector(p[0]), out = prev.querySelector(p[1]);
-    if (!box || !out) return;
-    box.addEventListener("input", function () { out.textContent = box.value.trim() || p[2]; });
-  });
+  var item = document.querySelector("[data-cost-item]"), from = document.querySelector("[data-cost-from]"),
+      to = document.querySelector("[data-cost-to]");
+  // The same rounding as core/currency.py nice(), so the preview matches the website.
+  function nice(v) {
+    var steps = [[20, 1], [100, 5], [1000, 10], [10000, 50], [100000, 100]];
+    for (var i = 0; i < steps.length; i++) if (v < steps[i][0]) return Math.max(1, Math.round(v / steps[i][1]) * steps[i][1]);
+    return Math.round(v / 1000) * 1000;
+  }
+  function fmt(n) { return n.toLocaleString("en-AU"); }
+  function update() {
+    prev.querySelectorAll("[data-cost-item-out]").forEach(function (o) { o.textContent = (item && item.value.trim()) || "Item"; });
+    var a = from && from.value !== "" ? Math.max(0, Number(from.value)) : 0,
+        b = to && to.value !== "" ? Math.max(0, Number(to.value)) : null;
+    prev.querySelectorAll("[data-cost-out]").forEach(function (o) {
+      var r = Number(o.getAttribute("data-rate")), exact = o.getAttribute("data-exact");
+      var conv = function (v) { return exact ? Math.round(v) : nice(v * r); };
+      var x = conv(a), y = b === null ? null : conv(b);
+      o.textContent = y === null || y === x ? fmt(x) : fmt(x) + " to " + fmt(y);
+    });
+  }
+  [item, from, to].forEach(function (b) { if (b) b.addEventListener("input", update); });
+  update();
 })();
 
 /* Home page video: choosing a cover picture shows it in the preview straight away (a data: picture, which the

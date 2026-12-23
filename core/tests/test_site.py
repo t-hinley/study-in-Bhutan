@@ -564,23 +564,83 @@ class EnquiryAdminTests(TestCase):
 
 
 class CostItemAdminTests(TestCase):
-    """Living cost page in cards with a preview of its row on the home page."""
+    """Living cost page in cards (amounts in Nu.) with a preview of its row on the home page in each currency."""
 
     def setUp(self):
         from django.contrib.auth.models import User
         self.client.force_login(User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1"))
-        self.c = CostItem.objects.create(item="Food", per_month="120 to 200", sort_order=10)
+        self.c = CostItem.objects.create(item="Food", nu_from=10000, nu_to=17000, sort_order=10)
 
     def test_page_and_save(self):
         url = reverse("admin:core_costitem_change", args=[self.c.pk])
         r = self.client.get(url)
-        for text in ("How it looks on the website", "Rough monthly costs", "data-cost-preview", "<span>US$</span>"):
+        for text in ("How it looks on the website", "Rough monthly costs", "data-cost-preview", "<span>Nu.</span>",
+                     "Nu. and Indian rupees only"):
             self.assertContains(r, text)
-        r = self.client.post(url, {"item": "Food and groceries", "per_month": "130 to 210", "sort_order": 5, "_save": "Save"})
+        r = self.client.post(url, {"item": "Food and groceries", "nu_from": 11000, "nu_to": 18000, "sort_order": 5,
+                                   "_save": "Save"})
         self.assertEqual(r.status_code, 302)
         self.c.refresh_from_db()
-        self.assertEqual((self.c.item, self.c.per_month, self.c.sort_order), ("Food and groceries", "130 to 210", 5))
+        self.assertEqual((self.c.item, self.c.nu_from, self.c.nu_to, self.c.sort_order), ("Food and groceries", 11000, 18000, 5))
+        r = self.client.post(url, {"item": "Food", "nu_from": 5000, "nu_to": 4000, "sort_order": 5, "_save": "Save"})
+        self.assertContains(r, "Make this the same as From or more.")
         self.assertEqual(self.client.get(reverse("admin:core_costitem_add")).status_code, 200)
+
+
+class CurrencyTests(TestCase):
+    """Living costs in the visitor's currency: rates from the rate service (a fake here), kept, and rounded."""
+
+    ANSWER = {"result": "success", "base_code": "BTN", "time_last_update_unix": 1766448000,
+              "rates": {"BTN": 1, "INR": 1, "USD": 0.01176, "AUD": 0.0178, "BDT": 1.43, "NPR": 1.6, "EUR": 0.011}}
+
+    def fake(self, answer=None, fail=False):
+        import io
+        import json
+        from unittest import mock
+        calls = []
+
+        def urlopen(req, timeout=None):
+            calls.append(req.full_url)
+            if fail:
+                raise OSError("down")
+            return io.BytesIO(json.dumps(answer or self.ANSWER).encode())
+        return mock.patch("core.currency.urllib.request.urlopen", urlopen), calls
+
+    def test_amounts_and_rounding(self):
+        from core import currency
+        rates = {**currency.PEGGED, "USD": 0.01176, "AUD": 0.0178, "BDT": 1.43}
+        a = currency.amounts(5000, 10000, rates)
+        self.assertEqual(a["BTN"], "5,000 to 10,000")
+        self.assertEqual(a["INR"], "5,000 to 10,000")
+        self.assertEqual(a["USD"], "60 to 120")      # 58.8 -> 60, 117.6 -> 120
+        self.assertEqual(a["BDT"], "7,150 to 14,300")
+        self.assertEqual(currency.amounts(850, None, rates)["USD"], "10")
+        self.assertNotIn("NPR", a)                    # no rate, not offered
+
+    def test_fetch_keep_and_fallback(self):
+        from django.test import override_settings
+        from core import currency
+        from core.models import CostItem as C, CurrencyRates
+        C.objects.create(item="Hostel room on campus", nu_from=5000, nu_to=10000)
+        self.assertNotContains(self.client.get(reverse("core:home")), 'data-cur="USD"')  # no rates: Nu. and INR only
+        patch, calls = self.fake()
+        with override_settings(CURRENCY_RATES_URL="https://rates.example/BTN"), patch:
+            r = self.client.get(reverse("core:home"))
+            self.client.get(reverse("core:home"))
+        self.assertEqual(len(calls), 1)               # fetched once, then kept
+        for text in ('data-cur="USD"', "US$ 60 to 120", "Nu. 5,000 to 10,000", "Rates By Exchange Rate API"):
+            self.assertContains(r, text)
+        self.assertNotIn("EUR", CurrencyRates.objects.get().rates)
+        CurrencyRates.objects.update(fetched_at=None, tried_at=None)
+        patch, calls = self.fake(fail=True)
+        with override_settings(CURRENCY_RATES_URL="https://rates.example/BTN"), patch:
+            r = self.client.get(reverse("core:home"))
+        self.assertEqual(len(calls), 1)
+        self.assertContains(r, "US$ 60 to 120")       # the service is down: the last rates are kept
+        patch, calls = self.fake(answer={"result": "error"})
+        with override_settings(CURRENCY_RATES_URL="https://rates.example/BTN"), patch:
+            currency.refresh(force=True)
+        self.assertIn("USD", CurrencyRates.objects.get().rates)
 
 
 class ReportsTests(TestCase):
