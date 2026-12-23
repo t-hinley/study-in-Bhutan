@@ -15,7 +15,7 @@ standard page.{% endcomment %}
       <div class="hv-src" role="radiogroup" aria-label="Play from">
         {% for r in f.source %}<label class="hv-opt" for="{{ r.id_for_label }}">{{ r.tag }}
           <span class="hv-opt-ico" aria-hidden="true">{% if r.data.value == "upload" %}<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>{% else %}<svg viewBox="0 0 24 24"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H7v3.5h2V21h3.5v-8.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H16V3z"/></svg>{% endif %}</span>
-          <span class="hv-opt-t"><b>{{ r.choice_label }}</b><small>{% if r.data.value == "upload" %}Plays in our own player. Nothing else is suggested when paused; nothing loads from Facebook.{% else %}Plays from your Facebook Page. Our own panel covers Facebook's suggestions when paused.{% endif %}</small></span>
+          <span class="hv-opt-t"><b>{{ r.choice_label }}</b></span>
           <i class="hv-opt-tick" aria-hidden="true"></i></label>{% endfor %}
       </div>
       {% if f.source.errors %}<div class="ia-err">{{ f.source.errors|join:" " }}</div>{% endif %}

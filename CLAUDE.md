@@ -282,7 +282,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   On wide screens the two points beside the video sit in the middle of its height (decided), not at its top.
 - Home page video: `HomeVideo` (one row, migration 0008; admin "Home page video" under Settings opens it straight away,
   `HomeVideoAdmin`, `admin/core/homevideo/change_form.html`). Two sources, both kept (decided; `source`, migration 0012):
-  "Play from" as two option cards (Uploaded video / Facebook link, the chosen one maroon with a tick, the other's boxes
+  "Play from" as two option cards (Uploaded video / Facebook link: icon and title only, no line under them (decided); the chosen one maroon with a tick, the other's boxes
   dimmed, `.hv-*`, `data-hv-source` in `admin_ui.js`). Uploaded video: `video_file`, MP4 or WebM up to 1 GB (decided, December 2026)
   (`models.validate_video` checks it really is one), random name in `videos/`, old file removed when replaced; preview
   in the admin; "Uploading the video..." note while it sends. Served at `/video/` (`views.home_video_file`) only while

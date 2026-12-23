@@ -699,15 +699,14 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 /* Home page video, "Play from": two option cards (Uploaded video / Facebook link), the chosen one maroon-edged with a
    tick; the boxes of the other one are dimmed but stay usable (both are kept, decided). */
 .hv-src{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 18px}
-.hv-opt{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px 44px 14px 14px;border:1.5px solid #EADBD2;border-radius:14px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.hv-opt{position:relative;display:flex;gap:12px;align-items:center;padding:14px 44px 14px 14px;border:1.5px solid #EADBD2;border-radius:14px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
 .hv-opt:hover{border-color:#D9BFB2}
 .hv-opt input{position:absolute;opacity:0;pointer-events:none}
 .hv-opt-ico{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#FBEFE6;color:#7A1E2C}
 .hv-opt-ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hv-opt-t{display:flex;flex-direction:column;gap:3px}
 .hv-opt-t b{color:#3B2A2E;font-size:15px}
-.hv-opt-t small{color:#7D6066;font-size:12.5px;line-height:1.4}
-.hv-opt-tick{position:absolute;right:14px;top:14px;width:20px;height:20px;border-radius:50%;border:1.5px solid #D9BFB2;box-sizing:border-box}
+.hv-opt-tick{position:absolute;right:14px;top:calc(50% - 10px);width:20px;height:20px;border-radius:50%;border:1.5px solid #D9BFB2;box-sizing:border-box}
 .hv-opt:has(input:checked){border-color:#7A1E2C;background:#FFF8F1;box-shadow:0 0 0 3px rgba(122,30,44,.08)}
 .hv-opt:has(input:checked) .hv-opt-ico{background:#7A1E2C;color:#fff}
 .hv-opt:has(input:checked) .hv-opt-tick{border-color:#7A1E2C;background:#7A1E2C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/11px no-repeat}
