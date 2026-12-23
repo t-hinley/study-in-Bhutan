@@ -283,20 +283,23 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Home page video: `HomeVideo` (one row, migration 0008; admin "Home page video" under Settings opens it straight away,
   `HomeVideoAdmin`, `admin/core/homevideo/change_form.html`). Two sources, both kept (decided; `source`, migration 0012):
   "Play from" as two option cards (Uploaded video / Facebook link, the chosen one maroon with a tick, the other's boxes
-  dimmed, `.hv-*`, `data-hv-source` in `admin_ui.js`). Uploaded video: `video_file`, MP4 or WebM up to 200 MB
+  dimmed, `.hv-*`, `data-hv-source` in `admin_ui.js`). Uploaded video: `video_file`, MP4 or WebM up to 1 GB (decided, December 2026)
   (`models.validate_video` checks it really is one), random name in `videos/`, old file removed when replaced; preview
   in the admin; "Uploading the video..." note while it sends. Served at `/video/` (`views.home_video_file`) only while
   shown (staff always), in parts (Range) for seeking; on the live site Nginx sends it (`VIDEO_X_ACCEL`, default =
   `DJANGO_BEHIND_PROXY`; X-Accel-Redirect to the internal `/protected-media/videos/` location), and the admin's Home
-  page video address takes up to 210 MB (its own Nginx location). Facebook link: checked and tidied
-  (`models.clean_facebook_video_url`). Also Title, Length, Short line; card "Cover picture" (16:9 preview,
+  page video address takes up to 1100 MB (its own Nginx location; Gunicorn `--timeout 180` to save it). While it uploads
+  the admin's idle sign-out waits and keeps the session alive (`data-busy` on `<body>`, `admin_shell.js`), so a long upload is not lost. Facebook link: checked and tidied
+  (`models.clean_facebook_video_url`). Also Title only (decided: no Length or Short line, migration 0015). The upload hint is only "MP4 or WebM, up to
+  1 GB." (decided). Side panel: Show on website + Save, then card "Cover picture" under it (decided: heading only, no
+  note, label or hint; 16:9 preview,
   `data-cover-editor`; PNG/JPG/WebP up to 2 MB, `validate_logo`, `covers/`, served by `/video-cover/` only while shown;
-  none = the home page photo); side panel Show on website + Save.
+  none = the home page photo).
   On the home page (`core/_home_video.html`, `.whyvid*`; redesigned, decided) it spans two columns beside the second
   row of Why choose Bhutan (full width under 1000px). It must read as a video at first glance (decided): one rounded
-  frame with our cover, a "Video · <length>" badge with a red dot top left, a saffron play button (64px, 52px on phones, decided) with a soft pulse and
-  "Play video" under it, the title and line, and a player-style bar along the bottom (play icon, track with a saffron
-  dot, 0:00 / length, sound and full-screen icons; decoration only, `.whyvid-bar`). On phones the line, "Play video"
+  frame with our cover, a "Video" badge with a red dot top left, a saffron play button (64px, 52px on phones, decided) with a soft pulse and
+  "Play video" under it, the title, and a player-style bar along the bottom (play icon, track with a saffron
+  dot, 0:00, sound and full-screen icons; decoration only, `.whyvid-bar`). On phones "Play video"
   and the full-screen icon are hidden. A double line around the frame (decided, `.whyvid-ring`): a saffron line close
   to it, then a thin maroon line further out, the page colour between;
   "Plays from Facebook, which may set its own cookies." under it only for Facebook. Pause and end show our own panel

@@ -227,11 +227,15 @@ document.addEventListener("change", function (e) {
   var input = box.querySelector("[data-video-input]"), name = box.querySelector("[data-video-name]");
   if (input && name) input.addEventListener("change", function () {
     var f = input.files && input.files[0];
-    name.textContent = f ? f.name + " (" + Math.max(1, Math.round(f.size / 1048576)) + " MB)" + (f.size > 200 * 1048576 ? ": larger than 200 MB" : "") : "No video chosen";
+    var mb = f ? f.size / 1048576 : 0, size = mb >= 1000 ? (mb / 1024).toFixed(1) + " GB" : Math.max(1, Math.round(mb)) + " MB";
+    name.textContent = f ? f.name + " (" + size + ")" + (f.size > 1024 * 1048576 ? ": larger than 1 GB" : "") : "No video chosen";
   });
   var form = box.closest("form"), note = document.querySelector("[data-hv-uploading]");
   if (form && note && input) form.addEventListener("submit", function () {
-    if (input.files && input.files.length) { note.hidden = false; var b = form.querySelector("[data-hv-save]"); if (b) { b.textContent = "Uploading…"; } }
+    if (input.files && input.files.length) {
+      note.hidden = false; var b = form.querySelector("[data-hv-save]"); if (b) { b.textContent = "Uploading…"; }
+      document.body.setAttribute("data-busy", "");  // admin_shell.js: no idle sign-out while the video uploads
+    }
   });
 })();
 

@@ -568,13 +568,11 @@ class HomeVideoForm(forms.ModelForm):
 
     class Meta:
         model = HomeVideo
-        fields = ("source", "video_file", "facebook_url", "title", "line", "length", "cover", "show_on_website")
+        fields = ("source", "video_file", "facebook_url", "title", "cover", "show_on_website")
         widgets = {
             "source": forms.RadioSelect,
             "facebook_url": forms.URLInput(attrs={"placeholder": "https://www.facebook.com/<page>/videos/1234567890"}),
             "title": forms.TextInput(attrs={"placeholder": "For example See student life in Bhutan"}),
-            "line": forms.TextInput(attrs={"placeholder": "For example Campus, culture and the mountains, in two minutes"}),
-            "length": forms.TextInput(attrs={"placeholder": "For example 2:15"}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -586,8 +584,8 @@ class HomeVideoForm(forms.ModelForm):
 @admin.register(HomeVideo)
 class HomeVideoAdmin(admin.ModelAdmin):
     """One row (migration 0008): the sidebar opens it straight away. Cards page
-    (`admin/core/homevideo/change_form.html`): "Video" (Facebook link, title, short line, length), "Cover picture"
-    (16:9 preview, Choose picture, Remove), side panel Show on website, Save, See it on the website."""
+    (`admin/core/homevideo/change_form.html`): "Video" (Play from, video file or Facebook link, title only), side panel
+    Show on website, Save, See it on the website, then "Cover picture" (16:9 preview, Choose picture, Remove)."""
     form = HomeVideoForm
     change_form_template = "admin/core/homevideo/change_form.html"
 

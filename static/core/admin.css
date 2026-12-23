@@ -514,6 +514,9 @@ a .sd-person b{ text-decoration: none; }
 .hv-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:#F2A81D;display:grid;place-items:center;box-shadow:0 0 0 7px rgba(242,168,29,.3)}
 .hv-play svg{width:22px;height:22px;fill:#2a1216;margin-left:3px}
 @media(max-width:760px){.hv-cover{grid-template-columns:minmax(0,1fr)}}
+/* Cover picture in the side panel, under Save: one column, heading only (decided) */
+.ia-side{display:grid;gap:20px;align-content:start}
+.hv-covercard .hv-cover{grid-template-columns:minmax(0,1fr);gap:14px}
 /* Counsellor dashboard (`admin/index.html` with `counsellor`): cards with a hint, then two columns. */
 .cd-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:6px 0 20px}
 .cd-card{display:flex;flex-direction:column;gap:3px;background:#fff;border:1px solid #EADBD2;border-left:4px solid #7A1E2C;border-radius:14px;padding:16px 18px;text-decoration:none!important;color:#4A1019;box-shadow:0 4px 14px rgba(74,16,25,.05);transition:transform .15s,box-shadow .15s}

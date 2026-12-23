@@ -57,7 +57,7 @@ tried against the running site (with live settings: DJANGO_DEBUG=False).
 ## A06 Insecure design
 - Enquiry form: CSRF token (a post without one gets 403), a hidden honeypot box, at most 10 a hour per address.
 - Uploads are checked by content, not only by name: a script renamed `.png` or `.pdf`, an SVG and an HTML file were
-  all refused. Saved under random names. Logos 2 MB, documents 10 MB, video 200 MB.
+  all refused. Saved under random names. Logos 2 MB, documents 10 MB, video 1 GB.
 - The thank-you page only goes back to an address on this site.
 
 ## A07 Authentication failures
