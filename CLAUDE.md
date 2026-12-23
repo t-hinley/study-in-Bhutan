@@ -19,7 +19,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   phone with country code; `area` fixed on an area page, else optional study area and level). `core/notifications.py` team + student emails.
 - Admin: `core/admin_site.py` (sidebar, dashboard, profile, two-step pages), `core/admin.py`, `core/two_step.py`,
   `totp.py`, `backup_codes.py`, `auth_backends.py` (username or email), `security.py` (login pause, form limit).
-- Templates in `templates/` (`base.html`, `core/*`, `admin/*`); CSS `static/css/site.css` (prototype colours),
+- Templates in `templates/` (`base.html`, `core/*`, `admin/*`); CSS `static/css/site.css`,
   JS `static/js/site.js`. Fonts self-hosted in `static/core/fonts/` (Alegreya Sans, OFL; Cormorant Garamond italic only for the logo's tagline).
 
 ## Rules to keep

@@ -153,12 +153,6 @@ document.addEventListener("DOMContentLoaded", function () {
     bar.hidden = false;
     show(saved || first);
   });
-  // Programs page: choosing a level, college or sort order updates the list straight away.
-  document.querySelectorAll("form[data-autosubmit]").forEach(function (form) {
-    form.querySelectorAll("select").forEach(function (sel) {
-      sel.addEventListener("change", function () { form.submit(); });
-    });
-  });
   // Enquiry form: the country of residence puts its code in front of the mobile box (+61 for Australia), so the
   // student types only their own number; "Other country" asks for the number with its code.
   document.querySelectorAll("select[data-residence]").forEach(function (sel) {
