@@ -1,7 +1,8 @@
 {% extends "admin/change_form.html" %}
 {% comment %}Enquiry page in the admin, in cards like the college and program pages: a header with the student's name,
 what they want to study and the stage; "Contact details", "What they want to study", "Their message" (all from the
-website form, read only); "History" (stage and counsellor changes, hand-overs); side panel "Progress" (Stage,
+website form, read only); "Documents" (list with download, administrators delete; one upload row: Choose file,
+Type, Upload, posted to core_enquiry_documents with formenctype multipart); "History" (stage and counsellor changes, hand-overs); side panel "Progress" (Stage,
 Counsellor, Staff notes, Save; counsellors see the counsellor as text with "Take on this enquiry" when nobody has it)
 and "Hand over" (its counsellor or an administrator: offer to another counsellor with a note, or withdraw a waiting
 offer). The counsellor it is offered to gets a banner with Accept / Decline. Hand-over buttons post to
@@ -63,10 +64,28 @@ View-only users get the standard page.{% endcomment %}
       <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/></svg></span>Their message</h2>
       {% if e.message %}<blockquote class="eq-msg">{{ e.message|linebreaksbr }}</blockquote>{% else %}<p class="ia-empty">They didn't write a message.</p>{% endif %}
     </section>
+    <section class="ia-card" id="documents">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 17h4"/></svg></span>Documents{% if docs %} <span class="ia-count">{{ docs|length }}</span>{% endif %}</h2>
+      {% if docs %}<ul class="eq-docs">{% for d in docs %}<li>
+        <span class="eq-doc-ext eq-doc-{{ d.ext|lower }}" aria-hidden="true">{{ d.ext }}</span>
+        <div class="eq-doc-info"><a href="{% url 'admin:core_enquiry_document' e.pk d.pk %}">{{ d.original_name }}</a>
+          <small><span class="eq-doc-kind">{{ d.get_kind_display }}</span> {{ d.size|filesizeformat }} · {{ d.created_at|date:"j M Y" }}{% if d.uploaded_by %} · {{ d.uploaded_by.get_full_name|default:d.uploaded_by.username }}{% endif %}</small></div>
+        <a class="eq-doc-dl" href="{% url 'admin:core_enquiry_document' e.pk d.pk %}" title="Download" aria-label="Download {{ d.original_name }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+        {% if request.user.is_superuser %}<button type="submit" class="eq-doc-del" formaction="{{ docs_url }}" formnovalidate name="delete" value="{{ d.pk }}" data-confirm="Delete {{ d.original_name }}? This can't be undone." title="Delete" aria-label="Delete {{ d.original_name }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>{% endif %}
+      </li>{% endfor %}</ul>{% else %}<p class="ia-empty">No documents yet. Upload the student's passport, transcripts, test results and letters here.</p>{% endif %}
+      <div class="eq-upload" data-doc-upload>
+        <div class="ia-file"><input type="file" name="doc_file" id="doc_file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" data-doc-input>
+          <label class="ia-filebtn" for="doc_file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Choose file</label>
+          <span class="ia-filename" data-doc-name>No file chosen</span></div>
+        <select name="doc_kind" aria-label="Type of document">{% for v, l in doc_kinds %}<option value="{{ v }}"{% if v == "other" %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        <button type="submit" class="eq-qbtn eq-qbtn--fill" formaction="{{ docs_url }}" formenctype="multipart/form-data" formnovalidate name="upload" value="1">Upload</button>
+      </div>
+      <p class="ia-hint">PDF, JPG, PNG or Word, up to 10 MB. Only staff can open them{% if not request.user.is_superuser %}; only administrators can delete them{% endif %}.</p>
+    </section>
     <section class="ia-card">
       <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>History</h2>
       {% if events %}<ol class="eq-tl">{% for ev in events %}<li class="eq-tl-{{ ev.kind }}"><span class="eq-dot" aria-hidden="true"></span><div><p>{{ ev.text }}</p><small>{{ ev.created_at|date:"j M Y, g:i a" }}{% if ev.user %} · {{ ev.user.get_full_name|default:ev.user.username }}{% endif %}</small></div></li>{% endfor %}</ol>
-      {% else %}<p class="ia-empty">Nothing yet. Stage and counsellor changes and hand-overs will show here.</p>{% endif %}
+      {% else %}<p class="ia-empty">Nothing yet. Stage and counsellor changes, hand-overs and documents will show here.</p>{% endif %}
     </section>
   </div>
 
@@ -110,4 +129,4 @@ View-only users get the standard page.{% endcomment %}
 {% block submit_buttons_bottom %}{% if not has_change_permission %}{{ block.super }}{% endif %}{% endblock %}
 {% block object-tools %}{% endblock %}
 {% block content_subtitle %}{% endblock %}
-{% block content_title %}<a class="eq-back" href="{% url 'admin:core_enquiry_changelist' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All enquiries</a>{{ block.super }}{% endblock %}
+{% block content_title %}<a class="eq-back" href="{% url 'admin:core_enquiry_changelist' %}"><span class="eq-back-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>All enquiries</a>{{ block.super }}{% endblock %}

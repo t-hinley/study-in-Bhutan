@@ -1,3 +1,5 @@
+import os
+
 from django import forms
 from django.contrib import admin
 from django.db.models import Count
@@ -6,7 +8,7 @@ from django.utils.html import format_html
 from django.utils.formats import date_format
 
 from .admin_lists import FilterBarMixin
-from .models import AuthenticatorDevice, CostItem, Enquiry, Faq, HomeVideo, Institution, Program, ReportDownload
+from .models import AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomeVideo, Institution, Program, ReportDownload
 
 
 class AssignedFilter(admin.SimpleListFilter):
@@ -114,7 +116,69 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
     def get_urls(self):
         from django.urls import path
         return [path("<path:object_id>/handover/", self.admin_site.admin_view(self.handover_view),
-                     name="core_enquiry_handover")] + super().get_urls()
+                     name="core_enquiry_handover"),
+                path("<path:object_id>/documents/<int:doc_id>/", self.admin_site.admin_view(self.document_download),
+                     name="core_enquiry_document"),
+                path("<path:object_id>/documents/", self.admin_site.admin_view(self.documents_view),
+                     name="core_enquiry_documents")] + super().get_urls()
+
+    def documents_view(self, request, object_id):
+        """POST only: upload a document (staff who can change the enquiry), or delete one (administrators only)."""
+        from django.contrib import messages
+        from django.core.exceptions import PermissionDenied, ValidationError
+        from django.http import HttpResponseNotAllowed
+        from django.shortcuts import get_object_or_404, redirect
+
+        from . import handover
+        from .models import validate_document
+        if request.method != "POST":
+            return HttpResponseNotAllowed(["POST"])
+        e = get_object_or_404(Enquiry, pk=object_id)
+        if not self.has_change_permission(request, e):
+            raise PermissionDenied
+        back = redirect(reverse("admin:core_enquiry_change", args=[e.pk]) + "#documents")
+        if request.POST.get("delete"):
+            if not request.user.is_superuser:
+                raise PermissionDenied
+            doc = get_object_or_404(Document, pk=request.POST["delete"], enquiry=e)
+            handover.record(e, request.user, "document", f"Document deleted: {doc.original_name} ({doc.get_kind_display()}).")
+            doc.delete()
+            messages.success(request, "Document deleted.")
+            return back
+        f = request.FILES.get("doc_file")
+        if not f:
+            messages.error(request, "Choose a file to upload.")
+            return back
+        try:
+            validate_document(f)
+        except ValidationError as err:
+            messages.error(request, " ".join(err.messages))
+            return back
+        kind = request.POST.get("doc_kind", "other")
+        if kind not in dict(Document.KINDS):
+            kind = "other"
+        name = os.path.basename(f.name)[:200] or "document"
+        doc = Document.objects.create(enquiry=e, file=f, original_name=name, kind=kind, size=f.size, uploaded_by=request.user)
+        handover.record(e, request.user, "document", f"Document uploaded: {doc.original_name} ({doc.get_kind_display()}).")
+        messages.success(request, f"Uploaded {doc.original_name}.")
+        return back
+
+    def document_download(self, request, object_id, doc_id):
+        """A document, as a download, for staff who can open the enquiry. Never cached, never shown inline."""
+        from django.core.exceptions import PermissionDenied
+        from django.http import FileResponse, Http404
+        from django.shortcuts import get_object_or_404
+
+        doc = get_object_or_404(Document.objects.select_related("enquiry"), pk=doc_id, enquiry_id=object_id)
+        if not self.has_view_permission(request, doc.enquiry):
+            raise PermissionDenied
+        try:
+            resp = FileResponse(doc.file.open("rb"), as_attachment=True, filename=doc.original_name)
+        except OSError:
+            raise Http404
+        resp["Cache-Control"] = "private, no-store"
+        resp["X-Content-Type-Options"] = "nosniff"
+        return resp
 
     def handover_view(self, request, object_id):
         """POST only: take (an enquiry nobody looks after), offer / withdraw (its counsellor or an administrator),
@@ -196,7 +260,10 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
                              "offered_to_me": e.handover_to_id == request.user.pk,
                              "ho_people": [u for u in handover.counsellors() if u.pk != e.assigned_to_id],
                              "events": e.events.select_related("user")[:30],
-                             "ho_url": reverse("admin:core_enquiry_handover", args=[e.pk])}
+                             "ho_url": reverse("admin:core_enquiry_handover", args=[e.pk]),
+                             "docs": e.documents.select_related("uploaded_by"),
+                             "docs_url": reverse("admin:core_enquiry_documents", args=[e.pk]),
+                             "doc_kinds": Document.KINDS}
         return super().change_view(request, object_id, form_url, extra_context)
 
     def has_add_permission(self, request):
@@ -204,6 +271,10 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return request.user.is_superuser  # only administrators delete enquiries, whatever access a counsellor has
+
+    def get_actions(self, request):
+        # Counsellors get no "Action: ... Go" bar or tick boxes on the list (decided); administrators keep it.
+        return super().get_actions(request) if request.user.is_superuser else {}
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         if db_field.name == "assigned_to":

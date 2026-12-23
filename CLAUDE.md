@@ -33,7 +33,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   attributes, no external fonts or scripts. Don't add any without discussing it.
 - Two-step admin sign-in is compulsory on the live site (DEBUG off); tests force it off and turn it on with
   `override_settings`. No "remember this device".
-- Passwords: minimum length 12. Mail failures must never crash a page.
+- Passwords: minimum length 12, and not one of your last 5 passwords (decided: `core.passwords.NotUsedBeforeValidator`
+  in `AUTH_PASSWORD_VALIDATORS`, so the change, reset and admin "Set a new password" pages all check it; the current
+  hash plus the 4 before it in `PasswordHistory` (migration 0011, hashes only, kept by a pre_save hook on User in
+  `signals.py`)). Mail failures must never crash a page.
 - Dropdowns use SD Education's design (decided): `static/core/dropdown.js` (a copy of SD Education's, keep them the
   same) opens our own list instead of the browser's on the website and admin; `static/core/dropdown.css` in this site's
   colours (maroon chosen option, light saffron under the pointer); the closed box has one chevron 14px in from the right
@@ -98,7 +101,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   the college deleted (signals in `models.py`). Served by Django at `/colleges/<slug>/logo/` (`views.institution_logo`,
   `Institution.logo_url` with a version for caching; hidden colleges' logos only for staff), not by Nginx. Shown in the
   round logo (`core/_logo.html`: the picture on white inside the coloured ring; without a logo the short name on the
-  colour) on college/university pages, college cards and "Where you can study". Nginx `client_max_body_size 3m`.
+  colour) on college/university pages, college cards and "Where you can study". Nginx `client_max_body_size 12m` (documents).
 - Admin college page (`InstitutionAdmin`, `InstitutionForm`, `admin/core/institution/change_form.html` + `admin/_ia_field.html`,
   `.ia-*` in `admin.css`): cards "Institution" (Name, Short name and Website, Description), "Where it is" (Part of: only
   universities, no add/edit icons, "Not part of a university"; Town; Dzongkhag), "Logo" (round preview "How it looks on
@@ -163,11 +166,29 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   (list tab "Offered to me"). The offer can be withdrawn while it waits; the old counsellor is emailed when it is
   accepted or declined (mail failures never stop the change). Card "History" (main column): stage and counsellor
   changes, take-ons and hand-overs, newest first, for staff only. Buttons post with `formaction` (no nested forms).
-  An "All enquiries" pill with a back arrow sits above the "Change enquiry" heading (top left, `.eq-back`, decided).
+  An "All enquiries" back button sits above the "Change enquiry" heading (top left, `.eq-back`, decided): a white pill
+  with a soft shadow, the arrow in a light circle that fills maroon and slides left on hover (no count, decided).
   Only administrators can delete enquiries (`EnquiryAdmin.has_delete_permission`; the users page's Enquiries Edit gives
   view + change only, decided): "Delete enquiry" under Save and the list's delete action show for them only.
+  Counsellors' enquiry list has no "Action: ... Go" bar and no tick boxes (`EnquiryAdmin.get_actions` is empty for
+  non-administrators, decided); the Stage box in the table and Save stay.
+  Card "Documents" (decided: on the enquiry page, staff upload; students don't upload on the website for now): a list
+  (type badge PDF/PNG/..., file name = download, Type pill, size, date, who uploaded; a download button; a delete
+  button for administrators only) and one upload row (Choose file, Type: Passport / Academic transcript / English test
+  result / Offer letter / Visa / Other, Upload). `Document` (migration 0010), `models.validate_document` (PDF, JPG,
+  PNG, DOC, DOCX up to 10 MB, checked that the file really is that type), saved under a random name in
+  `private_media/documents/` (`original_name` keeps the name), file removed when deleted. Upload/delete post to
+  `<pk>/documents/` (`EnquiryAdmin.documents_view`, staff who can change the enquiry; delete administrators only);
+  download `<pk>/documents/<id>/` (`document_download`: staff who can view enquiries, attachment, no-store). Uploads and
+  deletes go into History. Nginx `client_max_body_size 12m`.
   Only the progress boxes can be changed (the student's details come from the form). On phones the student's
   details come first. View-only users get the standard page.
+- Change your own password (`/admin/password_change/`, admins and counsellors; `templates/registration/password_change_form.html`
+  and `password_change_done.html`, `.pwc-*` in `admin.css`, `data-pweye`/`data-pwcheck` in `admin_ui.js`; SD Education's
+  design in this site's colours, decided): one card with a lock icon, Current password / New password / Type the new
+  password again with show/hide buttons, a rules checklist that ticks as you type (incl. "Not your current password";
+  "Not one of your last 5 passwords" is in the note line, checked by the server, which checks every rule),
+  Change password + Cancel; the done page has a tick and Back to dashboard.
 - Admin dashboard (`SiteAdmin.index`, `admin/index.html`): administrators, and staff with Programs or Colleges access,
   see the site overview (enquiry cards, programs, colleges, programs to check, Latest enquiries). Counsellors (enquiry
   access only) get their own (decided: no program or college cards): four cards with a coloured edge and a hint (My

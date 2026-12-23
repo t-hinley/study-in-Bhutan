@@ -903,6 +903,99 @@ class EnquiryDeleteTests(TestCase):
         self.assertNotContains(r, "Delete enquiry")
         self.assertEqual(self.client.get(reverse("admin:core_enquiry_delete", args=[e.pk])).status_code, 403)
         self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist")), "delete_selected")
+        self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist")), "action-checkbox")  # no Action bar or tick boxes
         boss = User.objects.create_superuser("bossd", "bd@example.com", "a-long-password-123")
         self.client.force_login(boss)
         self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])), "Delete enquiry")
+
+
+class DocumentTests(TestCase):
+    """Student documents on the admin enquiry page: checked uploads, private downloads, only administrators delete."""
+
+    def setUp(self):
+        import tempfile
+        from django.contrib.auth.models import Permission, User
+        self.tmp = tempfile.mkdtemp()
+        self.media = override_settings(MEDIA_ROOT=self.tmp)
+        self.media.enable()
+        self.c = User.objects.create_user("docc", "dc@example.com", "a-long-password-123", is_staff=True, first_name="Pema")
+        self.c.user_permissions.set(Permission.objects.filter(codename__in=["view_enquiry", "change_enquiry"]))
+        self.e = Enquiry.objects.create(full_name="Una Student", email="u@example.com", phone="+61412345678", citizenship="India")
+        self.up = reverse("admin:core_enquiry_documents", args=[self.e.pk])
+
+    def tearDown(self):
+        import shutil
+        self.media.disable()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def pdf(self, name="passport.pdf", body=b"%PDF-1.4\n%test\n"):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        return SimpleUploadedFile(name, body, content_type="application/pdf")
+
+    def test_upload_download_delete(self):
+        import os
+        from core.models import Document
+        self.client.force_login(self.c)
+        self.client.post(self.up, {"upload": "1", "doc_kind": "passport", "doc_file": self.pdf()})
+        doc = Document.objects.get()
+        self.assertEqual((doc.original_name, doc.kind, doc.uploaded_by), ("passport.pdf", "passport", self.c))
+        self.assertTrue(doc.file.name.startswith("documents/") and "passport" not in doc.file.name)  # random name
+        r = self.client.get(reverse("admin:core_enquiry_change", args=[self.e.pk]))
+        self.assertContains(r, "passport.pdf")
+        self.assertNotContains(r, 'name="delete"')  # counsellors don't delete
+        r = self.client.get(reverse("admin:core_enquiry_document", args=[self.e.pk, doc.pk]))
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("attachment", r["Content-Disposition"])
+        self.assertIn("no-store", r["Cache-Control"])
+        self.assertEqual(self.client.post(self.up, {"delete": doc.pk}).status_code, 403)
+        self.assertTrue(self.e.events.filter(text__contains="Document uploaded: passport.pdf").exists())
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.create_superuser("bossdoc", "bdoc@example.com", "a-long-password-123"))
+        path = doc.file.path
+        self.client.post(self.up, {"delete": doc.pk})
+        self.assertFalse(Document.objects.exists())
+        self.assertFalse(os.path.exists(path))  # the file is removed too
+
+    def test_fake_or_large_files_refused(self):
+        from core.models import Document
+        self.client.force_login(self.c)
+        r = self.client.post(self.up, {"upload": "1", "doc_file": self.pdf(body=b"MZ not a pdf")}, follow=True)
+        self.assertContains(r, "does not look like a real PDF")
+        self.client.post(self.up, {"upload": "1", "doc_file": self.pdf("run.exe")})
+        self.client.post(self.up, {"upload": "1", "doc_file": self.pdf(body=b"%PDF-" + b"0" * (10 * 1024 * 1024 + 1))})
+        self.assertFalse(Document.objects.exists())
+
+    def test_others_cannot_download(self):
+        from django.contrib.auth.models import User
+        from core.models import Document
+        self.client.force_login(self.c)
+        self.client.post(self.up, {"upload": "1", "doc_file": self.pdf()})
+        doc = Document.objects.get()
+        self.client.logout()
+        url = reverse("admin:core_enquiry_document", args=[self.e.pk, doc.pk])
+        self.assertEqual(self.client.get(url).status_code, 302)  # to the sign-in page
+        self.client.force_login(User.objects.create_user("nostaff", "n@example.com", "a-long-password-123", is_staff=True))
+        self.assertEqual(self.client.get(url).status_code, 403)
+
+
+class PasswordReuseTests(TestCase):
+    """A new password can't be the current one or one of the 4 before it (any page that sets a password)."""
+
+    def test_used_passwords_refused(self):
+        from django.contrib.auth.models import User
+        u = User.objects.create_user("reuse", "r@example.com", "first-long-password-1", is_staff=True)
+        self.client.force_login(u)
+        url = reverse("admin:password_change")
+
+        def change(old, new):
+            return self.client.post(url, {"old_password": old, "new_password1": new, "new_password2": new})
+
+        r = change("first-long-password-1", "first-long-password-1")
+        self.assertContains(r, "You have used this password before")
+        pwds = ["first-long-password-1"] + [f"next-long-password-{i}" for i in range(2, 7)]
+        for old, new in zip(pwds, pwds[1:]):  # change it five times
+            self.assertEqual(change(old, new).status_code, 302)
+            self.client.force_login(User.objects.get(pk=u.pk))
+        self.assertContains(change(pwds[-1], pwds[-3]), "You have used this password before")  # a recent one
+        self.assertEqual(change(pwds[-1], pwds[0]).status_code, 302)  # older than the last 5: allowed again
+        self.assertEqual(u.password_history.count(), 4)
