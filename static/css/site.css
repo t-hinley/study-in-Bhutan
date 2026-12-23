@@ -405,6 +405,8 @@ details p{margin:8px 0 0}
 .fsend .note{margin:0;flex:1 1 300px;font-size:14.5px}
 .fsend .btn{height:50px;padding:0 26px;font-size:16.5px}
 .wrap.two .fgrid{grid-template-columns:minmax(0,1fr)}
+/* Study area page on wide screens: the form gets more room and two boxes a row (decided), like Ask a counsellor */
+@media(min-width:1001px){#enquire .wrap.two{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#enquire .wrap.two .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.fgrid{grid-template-columns:minmax(0,1fr)}.fset{padding:16px}.fsend .btn{width:100%;justify-content:center}}
 
 /* ---- International students (home) and the link card to the university's own page ---- */

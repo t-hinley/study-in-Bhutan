@@ -147,7 +147,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   Email and Country of citizenship, Country of residence and Mobile number), "What you'd like to study" (Study area,
   Study level, Highest qualification, English test and score), "Your question". Required boxes have a red star, the
   rest an "Optional" tag (no "(optional)" in the labels); the privacy note beside a "Send enquiry" button. Two a row,
-  one on phones and in the study area page's narrower column.
+  one on phones; on the study area page two a row on wide screens (over 1000px, where the form column gets 3/5 of the
+  width, decided) and one in between.
 - Admin enquiry page (`EnquiryAdmin`, `EnquiryAdminForm`, `admin/core/enquiry/change_form.html`, `.eq-*` in `admin.css`
   on the `.ia-*` cards and `.ua-stile` tiles): a header card (initial, name, what they want to study, Received date,
   a coloured stage pill), "Contact details" (email and phone as links, residence, citizenship), "What they want to
