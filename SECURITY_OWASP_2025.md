@@ -70,6 +70,8 @@ tried against the running site (with live settings: DJANGO_DEBUG=False).
 
 ## A08 Software or data integrity failures
 - No pickle, `eval` or YAML loading. Exchange rates come from a fixed address set by us; only numbers are kept.
+- Airtable (when set up): the server sends enquiry details to a fixed address (api.airtable.com) with a token kept
+  only in `.env`; staff notes and documents are never sent. Nothing is read back from Airtable into the website.
 
 ## A09 Security logging and alerting failures
 - Failed sign-ins, sign-in pauses and form limits are logged (`core` logger, to the service log), report downloads

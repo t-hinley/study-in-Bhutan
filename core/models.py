@@ -229,6 +229,12 @@ class Program(models.Model):
 # ---- Enquiries ------------------------------------------------------------------------------------------------
 class Enquiry(models.Model):
     NEW, CONTACTED, APPLIED, OFFER, ENROLLED, CLOSED = "new", "contacted", "applied", "offer", "enrolled", "closed"
+    class SyncStatus(models.TextChoices):
+        OFF = "off", "Not sent (Airtable was off)"
+        PENDING = "pending", "Sending"
+        SENT = "sent", "Sent"
+        FAILED = "failed", "Failed"
+
     STATUSES = [(NEW, "New"), (CONTACTED, "Contacted"), (APPLIED, "Applied to college"), (OFFER, "Offer received"),
                 (ENROLLED, "Enrolled"), (CLOSED, "Closed")]
 
@@ -254,6 +260,12 @@ class Enquiry(models.Model):
                                     help_text="A hand-over waiting for this counsellor to accept.")
     handover_note = models.CharField(max_length=300, blank=True, verbose_name="Hand-over note")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Received")
+    # Copy in Airtable (core/airtable.py): enquiry details and progress only
+    airtable_status = models.CharField("Airtable", max_length=10, choices=SyncStatus.choices,
+                                       default=SyncStatus.OFF, db_index=True)
+    airtable_id = models.CharField("Airtable record ID", max_length=30, blank=True)
+    airtable_synced_at = models.DateTimeField("Last sent to Airtable", null=True, blank=True)
+    airtable_error = models.CharField("Airtable error", max_length=300, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

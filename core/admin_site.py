@@ -219,6 +219,11 @@ class SiteAdmin(admin.AdminSite):
             ("Programs to check with colleges", Program.objects.filter(is_active=True, details_confirmed=False).count(),
              reverse("admin:core_program_changelist") + "?details_confirmed__exact=0", "faq"),
         ]
+        if user.is_superuser:  # Airtable copies that failed (core/airtable.py), once Airtable is set up
+            from . import airtable
+            failed = enquiries.filter(airtable_status=Enquiry.SyncStatus.FAILED).count()
+            if airtable.is_configured() or failed:
+                cards.append(("Airtable failures", failed, url + "?airtable_status__exact=failed", "faq"))
         extra_context = {**(extra_context or {}),
                          "cards": [{"label": a, "n": n, "url": u, "icon": icon(i, 22)} for a, n, u, i in cards],
                          "recent": enquiries.select_related("program")[:8]}

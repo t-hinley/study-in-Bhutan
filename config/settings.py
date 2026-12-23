@@ -7,6 +7,7 @@ production. See ``.env.example`` for the full list.
 """
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -247,3 +248,16 @@ if not DEBUG:
     SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = "DENY"
+
+# Airtable: a copy of every enquiry, kept up to date when its stage or counsellor changes (core/airtable.py,
+# AIRTABLE_GUIDE.md). Leave AIRTABLE_TOKEN or AIRTABLE_BASE_ID empty to switch it off.
+AIRTABLE_TOKEN = os.environ.get("AIRTABLE_TOKEN", "").strip()
+AIRTABLE_BASE_ID = os.environ.get("AIRTABLE_BASE_ID", "").strip()
+_airtable_base = re.search(r"\bapp[A-Za-z0-9]{14}\b", AIRTABLE_BASE_ID)  # a pasted Airtable web address works too
+if _airtable_base:
+    AIRTABLE_BASE_ID = _airtable_base.group(0)
+AIRTABLE_TABLE = os.environ.get("AIRTABLE_TABLE", "Study in Bhutan enquiries").strip()
+AIRTABLE_TIMEOUT = int(os.environ.get("AIRTABLE_TIMEOUT", "8"))
+AIRTABLE_DELAY = float(os.environ.get("AIRTABLE_DELAY", "2"))  # seconds to wait so several quick changes go as one update
+if len(sys.argv) > 1 and sys.argv[1] == "test":
+    AIRTABLE_TOKEN = AIRTABLE_BASE_ID = ""  # tests never contact Airtable (core/tests/test_airtable.py uses a fake)

@@ -6,3 +6,4 @@ segno>=1.6,<2             # QR code for setting up two-step sign-in
 Pillow>=11,<14            # checks uploaded college logos
 python-docx>=1.2,<2       # Word (.docx) reports in the admin
 reportlab>=4.2,<6         # PDF reports in the admin
+certifi>=2024.2                 # trusted certificates for the Airtable copy (avoids certificate errors on some computers)

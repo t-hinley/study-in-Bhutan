@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.db.models.signals import pre_save
+from django.db.models.signals import post_save, pre_save
 from django.contrib.auth.signals import user_logged_in, user_login_failed
 from django.dispatch import receiver
 
@@ -28,3 +28,21 @@ def remember_old_password(sender, instance, raw=False, **kwargs):
     if old and old != instance.password:
         from .passwords import remember_old_password as keep
         keep(instance.pk, old)
+
+
+# ---- Airtable copy of every enquiry (core/airtable.py) -----------------------------------------------------
+from .models import Enquiry  # noqa: E402
+
+# Saves that only touch these fields change nothing Airtable shows, so they are not sent.
+_NOT_IN_AIRTABLE = {"updated_at", "handover_to", "handover_note", "staff_notes",
+                    "airtable_status", "airtable_id", "airtable_synced_at", "airtable_error"}
+
+
+@receiver(post_save, sender=Enquiry)
+def enquiry_saved_send_to_airtable(sender, instance, created, update_fields=None, raw=False, **kwargs):
+    if raw:
+        return  # loading fixtures
+    if update_fields and set(update_fields) <= _NOT_IN_AIRTABLE:
+        return
+    from . import airtable
+    airtable.queue(instance.pk)

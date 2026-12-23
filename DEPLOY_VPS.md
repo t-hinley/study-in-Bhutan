@@ -239,6 +239,16 @@ Two-step login is compulsory on the live site: there is nothing to switch on, an
    `cd /srv/studyinbhutan && .venv/bin/python manage.py reset_two_step USERNAME_OR_EMAIL`.
    If the only administrator loses their phone, use that command.
 
+## Step 10b – Airtable copy of enquiries (optional, when ready)
+
+Follow `AIRTABLE_GUIDE.md`: make the table, add `AIRTABLE_TOKEN` and `AIRTABLE_BASE_ID` to `.env`, restart, run
+`.venv/bin/python manage.py sync_airtable`. Then have failed copies resent every 15 minutes (`crontab -e` as the
+user that runs the site):
+
+```
+*/15 * * * * cd /srv/studyinbhutan && .venv/bin/python manage.py sync_airtable >/dev/null 2>&1
+```
+
 ## Step 11 – Final checks
 
 - [ ] https://YOUR-DOMAIN opens with a padlock on desktop and phone.
