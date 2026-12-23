@@ -1,7 +1,7 @@
 {% extends "admin/change_form.html" %}
 {% comment %}Enquiry page in the admin, in cards like the college and program pages: a header with the student's name,
 what they want to study and the stage; "Contact details", "What they want to study", "Their message" (all from the
-website form, read only); side panel "Progress" (Stage, Counsellor, Staff notes, Save) and Email / Call.
+website form, read only); side panel "Progress" (Stage, Counsellor, Staff notes, Save). Email and Call sit in the header beside the name.
 View-only users get the standard page.{% endcomment %}
 
 {% block field_sets %}{% if not has_change_permission %}{{ block.super }}{% else %}
@@ -15,6 +15,10 @@ View-only users get the standard page.{% endcomment %}
         <h2 class="eq-name">{{ e.full_name }}</h2>
         <p class="eq-sub">{{ e.subject }}</p>
         <p class="eq-meta">Received {{ e.created_at|date:"j M Y, g:i a" }}{% if e.updated_at and e.updated_at|date:"YmdHi" != e.created_at|date:"YmdHi" %} · updated {{ e.updated_at|date:"j M Y, g:i a" }}{% endif %}</p>
+      </div>
+      <div class="eq-quick">
+        <a class="eq-qbtn" href="mailto:{{ e.email }}" title="{{ e.email }}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg>Email</a>
+        {% if e.phone %}<a class="eq-qbtn" href="tel:{{ e.phone }}" title="{{ e.phone }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call</a>{% endif %}
       </div>
       <span class="eq-stage st-{{ e.status }}">{{ e.get_status_display }}</span>
     </section>
@@ -58,10 +62,6 @@ View-only users get the standard page.{% endcomment %}
       </div>
       <p class="ia-hint ia-sidehint">Staff notes are only for staff; the student never sees them.</p>
       <button type="submit" name="_save" class="ia-btn">Save</button>
-      <div class="eq-acts">
-        <a class="ua-btn" href="mailto:{{ e.email }}">Email them</a>
-        {% if e.phone %}<a class="ua-btn" href="tel:{{ e.phone }}">Call</a>{% endif %}
-      </div>
       {% if has_delete_permission %}<div class="ia-links"><a href="{% url 'admin:core_enquiry_changelist' %}">All enquiries</a><a class="ia-del" href="{% url 'admin:core_enquiry_delete' e.pk %}">Delete</a></div>{% endif %}
     </section>
   </aside>
