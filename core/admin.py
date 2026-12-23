@@ -272,6 +272,10 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return request.user.is_superuser  # only administrators delete enquiries, whatever access a counsellor has
 
+    def get_actions(self, request):
+        # Counsellors get no "Action: ... Go" bar or tick boxes on the list (decided); administrators keep it.
+        return super().get_actions(request) if request.user.is_superuser else {}
+
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         if db_field.name == "assigned_to":
             from django.contrib.auth import get_user_model

@@ -170,6 +170,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   with a soft shadow, the arrow in a light circle that fills maroon and slides left on hover (no count, decided).
   Only administrators can delete enquiries (`EnquiryAdmin.has_delete_permission`; the users page's Enquiries Edit gives
   view + change only, decided): "Delete enquiry" under Save and the list's delete action show for them only.
+  Counsellors' enquiry list has no "Action: ... Go" bar and no tick boxes (`EnquiryAdmin.get_actions` is empty for
+  non-administrators, decided); the Stage box in the table and Save stay.
   Card "Documents" (decided: on the enquiry page, staff upload; students don't upload on the website for now): a list
   (type badge PDF/PNG/..., file name = download, Type pill, size, date, who uploaded; a download button; a delete
   button for administrators only) and one upload row (Choose file, Type: Passport / Academic transcript / English test

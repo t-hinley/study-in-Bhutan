@@ -903,6 +903,7 @@ class EnquiryDeleteTests(TestCase):
         self.assertNotContains(r, "Delete enquiry")
         self.assertEqual(self.client.get(reverse("admin:core_enquiry_delete", args=[e.pk])).status_code, 403)
         self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist")), "delete_selected")
+        self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist")), "action-checkbox")  # no Action bar or tick boxes
         boss = User.objects.create_superuser("bossd", "bd@example.com", "a-long-password-123")
         self.client.force_login(boss)
         self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])), "Delete enquiry")
