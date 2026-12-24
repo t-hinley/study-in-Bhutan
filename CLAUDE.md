@@ -131,8 +131,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `data-logo-editor`, a data: picture the CSP allows; the preview's outer ring is thin, 8px, as on the website,
   decided), "What you can study here" (layout A, decided: a table of study areas down the side and levels across, a tick
   each = `Offering`, "N ticked", then Intakes; `InstitutionForm.offers`/`offer_grid`/`save_offers`, saved in
-  `InstitutionAdmin.save_related`; `.sa-grid` in `admin.css`), side panel: Show on website switch, Order in lists, Page address after
-  "/colleges/", Save, See it on the website, Delete. No help lines, examples as placeholders. View-only users get the
+  `InstitutionAdmin.save_related`; `.sa-grid` in `admin.css`), side panel: Show on website switch, Order in lists, Save
+  (no Page address box, decided: a new college's address after "/colleges/" is filled in from its short name, else its
+  name, and then kept, so links keep working; `Institution.save`), See it on the website, Delete. No help lines, examples as placeholders. View-only users get the
   standard page.
 - Admin list in SD Education's design (decided; every admin list: Enquiries (administrators: All, New, Assigned to me, Nobody yet, Offered to me; counsellors only Nobody yet, Assigned to me, Offered to me, starting on Nobody yet (design option A, decided: All and New repeated the other tabs and confused them; stages through the Stage filter; `EnquiryAdmin.get_list_tabs`, the plain list address goes to `?assigned=none`)), Colleges (column "Study areas": how many it has ticked), FAQs, Living costs, Users, Authenticator apps): quick tabs with counts (All / Shown /
   Hidden), a filter bar instead of Django's filter column (search box, one pill per filter "Part of: Any", "More filters"
