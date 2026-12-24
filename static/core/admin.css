@@ -288,7 +288,7 @@ a .sd-person b{ text-decoration: none; }
 .ia-logo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start}
 .ia-preview{display:grid;justify-items:center;gap:8px;text-align:center}
 .ia-preview small{color:var(--body-quiet-color);font-size:12.5px}
-.ia-ring{display:grid;place-items:center;width:136px;height:136px;border-radius:50%;background:color-mix(in srgb,var(--ic) 12%,#fff);border:1px solid color-mix(in srgb,var(--ic) 25%,#fff)}
+.ia-ring{display:grid;place-items:center;width:116px;height:116px;border-radius:50%;background:color-mix(in srgb,var(--ic) 12%,#fff);border:1px solid color-mix(in srgb,var(--ic) 25%,#fff)}
 .ia-disc{display:grid;place-items:center;width:100px;height:100px;border-radius:50%;background:var(--ic);color:#fff;font-weight:800;font-size:20px;text-align:center;overflow:hidden;box-shadow:0 6px 16px color-mix(in srgb,var(--ic) 30%,transparent)}
 .ia-disc b{padding:8px;overflow-wrap:anywhere;line-height:1.1}
 .ia-disc.has-logo{background:#fff;border:1px solid color-mix(in srgb,var(--ic) 25%,#fff)}
@@ -745,3 +745,19 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 /* Enquiry page: administrators correct the email and mobile number in their tiles (counsellors see text) */
 .eq-edit input{display:block;width:100%;box-sizing:border-box;margin:0;padding:8px 10px;border:1px solid #E2D3C8;border-radius:10px;background:#fff;font:inherit;font-size:14.5px;color:#3B2A2E}
 .eq-edit input:focus{outline:none;border-color:#7A1E2C;box-shadow:0 0 0 3px rgba(122,30,44,.15)}
+/* College page "What you can study here" (layout A): study areas x levels tick table */
+.sa-wrap{overflow-x:auto;border:1px solid var(--hairline-color);border-radius:12px}
+.sa-grid{width:100%;border-collapse:collapse;font-size:14.5px;min-width:640px}
+.sa-grid thead th{padding:10px 8px;background:#FBF3EC;color:#7D6066;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center;border-bottom:1px solid var(--hairline-color)}
+.sa-grid thead th:first-child{text-align:left;padding-left:14px}
+.sa-grid tbody th{padding:9px 14px;text-align:left;font-weight:700;color:#3B2A2E;white-space:nowrap;border-top:1px solid #F1E8E1}
+.sa-grid td{padding:8px;text-align:center;border-top:1px solid #F1E8E1}
+.sa-grid tbody tr:first-child th,.sa-grid tbody tr:first-child td{border-top:0}
+.sa-grid tbody tr:hover{background:#FFF8F1}
+.sa-grid input[type=checkbox]{width:20px;height:20px;margin:0;cursor:pointer}
+.sa-more{margin-top:16px}
+.sa-progs>summary{cursor:pointer;list-style:none;margin-bottom:0!important}
+.sa-progs>summary::-webkit-details-marker{display:none}
+.sa-progs>summary::after{content:"";width:9px;height:9px;margin-left:6px;border-right:2px solid #7A1E2C;border-bottom:2px solid #7A1E2C;transform:rotate(45deg) translateY(-3px);transition:transform .15s}
+.sa-progs[open]>summary{margin-bottom:12px!important}
+.sa-progs[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}

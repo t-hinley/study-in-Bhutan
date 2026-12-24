@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from core.models import CostItem, Enquiry, Institution, Program, parse_intakes
+from core.models import CostItem, Enquiry, Institution, Offering, Program, parse_intakes
 
 STATIC = {"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
           "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}
@@ -29,6 +29,11 @@ class SiteTests(TestCase):
                                         field="Humanities & culture", fee_usd=3200, apply_by=date(2099, 3, 1))
         cls.hidden = Program.objects.create(institution=cls.rtc, name="Old diploma", level="Diploma",
                                             field="Business", is_active=False)
+        # The website reads the ticks on the college pages (Offering), not programs.
+        Offering.objects.create(institution=cls.cst, field="Engineering & IT", level="Bachelor")
+        Offering.objects.create(institution=cls.rtc, field="Humanities & culture", level="Bachelor")
+        cls.cst.intakes = "Jul 2099 | open"
+        cls.cst.save()
 
     def setUp(self):
         from django.core.cache import cache
@@ -728,6 +733,7 @@ class PhdLevelTests(TestCase):
         cnr = Institution.objects.create(name="College of Natural Resources", short_name="CNR", town="Lobesa")
         Program.objects.create(institution=cnr, name="Doctor of Philosophy in Climate Studies", level="PhD",
                                field="Environment & agriculture")
+        Offering.objects.create(institution=cnr, field="Environment & agriculture", level="PhD")
         r = self.client.get(cnr.get_absolute_url())
         self.assertContains(r, "PhD")
         self.assertNotContains(r, "Doctor of Philosophy")  # program names are never shown
@@ -1333,3 +1339,79 @@ class HistoryDisplayTests(TestCase):
         html = r.content.decode()
         self.assertLess(html.index("Note 7."), html.index("Show 3 earlier"))
         self.assertGreater(html.index("Note 0."), html.index("Show 3 earlier"))
+
+
+class TickedStudyAreasTests(TestCase):
+    """Layout A (decided): the college page's "What you can study here" ticks decide the website's study areas and
+    levels. Programs no longer do, so deleting them (or never adding them) changes nothing on the website."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from django.contrib.auth.models import User
+        cls.admin = User.objects.create_superuser("boss", "boss@example.com", "boss-password-123")
+        cls.cst = Institution.objects.create(name="College of Science and Technology", short_name="CST")
+
+    def post(self, offers, **extra):
+        data = {"name": self.cst.name, "short_name": "CST", "website_url": "", "description": "", "parent": "",
+                "town": "", "district": "", "colour": "#7A1E2C", "show_on_website": "on", "sort_order": "100",
+                "slug": self.cst.slug, "intakes": "Jul", "offers": offers, **extra}
+        self.client.force_login(self.admin)
+        return self.client.post(reverse("admin:core_institution_change", args=[self.cst.pk]), data)
+
+    def test_ticks_show_on_the_website_without_programs(self):
+        r = self.client.get(reverse("core:home"))
+        self.assertNotContains(r, "Engineering &amp; IT")
+        self.assertEqual(self.post(["Engineering & IT|Bachelor", "Engineering & IT|Master", "Science|Diploma"]).status_code, 302)
+        self.assertEqual(set(self.cst.offerings.values_list("field", "level")),
+                         {("Engineering & IT", "Bachelor"), ("Engineering & IT", "Master"), ("Science", "Diploma")})
+        self.assertFalse(Program.objects.exists())
+        self.client.logout()
+        home = self.client.get(reverse("core:home"))
+        self.assertContains(home, "Engineering &amp; IT")
+        self.assertContains(home, "Science")
+        area = self.client.get(reverse("core:area", args=["engineering-it"]))
+        self.assertContains(area, "Master")
+        self.assertContains(area, "Jul ")  # the college's intakes
+        self.assertContains(self.client.get(self.cst.get_absolute_url()), "Engineering &amp; IT")
+
+    def test_unticking_removes_and_hidden_college_is_left_out(self):
+        self.post(["Science|Diploma", "Health|Bachelor"])
+        self.post(["Health|Bachelor"])
+        self.assertEqual(list(self.cst.offerings.values_list("field", "level")), [("Health", "Bachelor")])
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("core:area", args=["science"])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("core:area", args=["health"])).status_code, 200)
+        Institution.objects.filter(pk=self.cst.pk).update(show_on_website=False)
+        self.assertEqual(self.client.get(reverse("core:area", args=["health"])).status_code, 404)
+
+    def test_deleting_programs_keeps_the_study_area(self):
+        Offering.objects.create(institution=self.cst, field="Architecture", level="Bachelor")
+        Program.objects.create(institution=self.cst, name="B.Arch", level="Bachelor", field="Architecture")
+        Program.objects.all().delete()
+        self.assertContains(self.client.get(reverse("core:home")), "Architecture")
+
+    def test_admin_page_shows_the_tick_table(self):
+        Offering.objects.create(institution=self.cst, field="Science", level="Master")
+        self.client.force_login(self.admin)
+        r = self.client.get(reverse("admin:core_institution_change", args=[self.cst.pk]))
+        self.assertContains(r, "What you can study here")
+        self.assertContains(r, "1 ticked")
+        self.assertContains(r, 'value="Science|Master" aria-label="Science, Master&#x27;s" checked')
+        self.assertContains(r, "Programs (optional, for staff only)")
+
+
+class TicksFromProgramsMigrationTests(TestCase):
+    """Migration 0017 ticks what each college offers from its switched-on programs and copies their intakes."""
+
+    def test_migration_copies_programs(self):
+        from importlib import import_module
+        from django.apps import apps
+        mig = import_module("core.migrations.0017_study_areas_ticked")
+        cst = Institution.objects.create(name="CST")
+        Program.objects.create(institution=cst, name="A", level="Bachelor", field="Science", intakes="Jul | open")
+        Program.objects.create(institution=cst, name="B", level="Bachelor", field="Science", intakes="Jul | open\nFeb")
+        Program.objects.create(institution=cst, name="C", level="Diploma", field="Health", is_active=False)
+        mig.ticks_from_programs(apps, None)
+        self.assertEqual(list(cst.offerings.values_list("field", "level")), [("Science", "Bachelor")])
+        cst.refresh_from_db()
+        self.assertEqual(cst.intakes, "Jul | open\nFeb")

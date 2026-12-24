@@ -1,7 +1,8 @@
 {% extends "admin/change_form.html" %}
 {% load static %}
 {% comment %}College / university page in the admin, in cards: Institution, Where it is, Logo (round preview,
-upload, colour), Programs, and a side panel with the switches and Save. View-only users get the standard page.{% endcomment %}
+upload, colour), "What you can study here" (tick table of study areas x levels = Offering rows, and Intakes; the
+website reads these), Programs (optional, collapsed), and a side panel with the switches and Save. View-only users get the standard page.{% endcomment %}
 
 {% block field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% else %}
 {% with f=adminform.form %}
@@ -56,10 +57,22 @@ upload, colour), Programs, and a side panel with the switches and Save. View-onl
       </div>
     </section>
 
-    {% if original %}<section class="ia-card">
-      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span>Programs <span class="ia-count">{{ programs|length }}</span>
-        <a class="ia-add" href="{% url 'admin:core_program_add' %}?institution={{ original.pk }}&amp;from=college">+ Add program</a></h2>
-      <p class="ia-note">For staff only: the website shows study areas and levels, not program names.</p>
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span>What you can study here{% if f.initial.offers %} <span class="ia-count">{{ f.initial.offers|length }} ticked</span>{% endif %}</h2>
+      <p class="ia-note">Tick what this college offers. The website's study areas, levels and tables come from these ticks.</p>
+      <div class="sa-wrap"><table class="sa-grid">
+        <thead><tr><th scope="col">Study area</th>{% for l in level_labels %}<th scope="col">{{ l }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for area, cells in f.offer_grid %}<tr><th scope="row">{{ area }}</th>{% for value, on, label in cells %}
+          <td><input type="checkbox" name="offers" value="{{ value }}" aria-label="{{ area }}, {{ label }}"{% if on %} checked{% endif %}></td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>
+      {% if f.offers.errors %}<div class="ia-err">{{ f.offers.errors|join:" " }}</div>{% endif %}
+      <div class="ia-grid sa-more">{% include "admin/_ia_field.html" with f=f.intakes wide=1 %}</div>
+    </section>
+
+    {% if original %}<details class="ia-card sa-progs"{% if programs and not f.initial.offers %} open{% endif %}>
+      <summary class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>Programs (optional, for staff only) <span class="ia-count">{{ programs|length }}</span>
+        <a class="ia-add" href="{% url 'admin:core_program_add' %}?institution={{ original.pk }}&amp;from=college">+ Add program</a></summary>
+      <p class="ia-note">Names and fees for staff. They no longer decide what shows on the website: the ticks above do.</p>
       {% if programs %}<table class="ia-progs">
         <thead><tr><th scope="col">Program</th><th scope="col">Study area</th><th scope="col">Level</th><th scope="col">On website</th></tr></thead>
         <tbody>{% for p in programs %}<tr>
@@ -68,7 +81,7 @@ upload, colour), Programs, and a side panel with the switches and Save. View-onl
           <td>{% if p.is_active %}<span class="ia-on">Yes</span>{% else %}<span class="ia-off">No</span>{% endif %}</td>
         </tr>{% endfor %}</tbody>
       </table>{% else %}<p class="ia-empty">No programs yet.</p>{% endif %}
-    </section>{% endif %}
+    </details>{% endif %}
   </div>
 
   <aside class="ia-side">

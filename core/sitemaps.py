@@ -1,7 +1,7 @@
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
-from .models import FIELDS, Institution, Program, field_slug
+from .models import FIELDS, Institution, Offering, field_slug
 
 
 class StaticViewSitemap(Sitemap):
@@ -23,7 +23,7 @@ class AreaSitemap(Sitemap):
     priority = 0.7
 
     def items(self):
-        used = set(Program.objects.live().values_list("field", flat=True))
+        used = set(Offering.objects.live().values_list("field", flat=True))
         return [f for f, _ in FIELDS if f in used]
 
     def location(self, item):

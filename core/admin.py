@@ -9,7 +9,8 @@ from django.utils.formats import date_format
 
 from .admin_lists import FilterBarMixin
 from . import airtable
-from .models import AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomeVideo, Institution, Program, ReportDownload
+from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomeVideo, Institution, Offering,
+                     Program, ReportDownload)
 
 
 class AssignedFilter(admin.SimpleListFilter):
@@ -450,7 +451,7 @@ class InstitutionForm(forms.ModelForm):
     class Meta:
         model = Institution
         fields = ("name", "short_name", "website_url", "description", "parent", "town", "district",
-                  "logo", "colour", "show_on_website", "sort_order", "slug")
+                  "logo", "colour", "show_on_website", "sort_order", "slug", "intakes")
         widgets = {
             "name": forms.TextInput(attrs={"placeholder": "For example College of Science and Technology"}),
             "short_name": forms.TextInput(attrs={"placeholder": "For example CST"}),
@@ -463,7 +464,13 @@ class InstitutionForm(forms.ModelForm):
             "sort_order": forms.NumberInput(attrs={"min": 0}),
             "show_on_website": forms.CheckboxInput(attrs={"class": "sd-native"}),
             "slug": forms.TextInput(attrs={"placeholder": "Filled in from the short name"}),
+            "intakes": forms.Textarea(attrs={"rows": 2, "placeholder": "One per line, for example: Jul (add | open while applications are open)"}),
         }
+
+    # "What you can study here" (layout A, decided): a tick per study area and level, saved as Offering rows.
+    offers = forms.MultipleChoiceField(
+        required=False, widget=forms.CheckboxSelectMultiple,
+        choices=[(f"{f}|{lv}", f"{f}, {label}") for f, _ in FIELDS for lv, label in LEVELS])
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -478,8 +485,23 @@ class InstitutionForm(forms.ModelForm):
         widget = self.fields["parent"].widget
         self.fields["parent"].widget = getattr(widget, "widget", widget)  # no edit/add/delete/view icons
         for name in ("name", "short_name", "website_url", "description", "town", "district", "slug", "colour",
-                     "parent", "logo", "sort_order"):
+                     "parent", "logo", "sort_order", "intakes"):
             self.fields[name].help_text = ""
+        if self.instance.pk:
+            self.initial["offers"] = [f"{o.field}|{o.level}" for o in self.instance.offerings.all()]
+
+    def offer_grid(self):
+        """Rows for the tick table: [(study area, [(value, ticked, level label), ...]), ...]."""
+        chosen = set(self.data.getlist("offers") if self.is_bound else self.initial.get("offers", []))
+        return [(f, [(f"{f}|{lv}", f"{f}|{lv}" in chosen, label) for lv, label in LEVELS]) for f, _ in FIELDS]
+
+    def save_offers(self, inst):
+        wanted = {tuple(v.split("|", 1)) for v in self.cleaned_data.get("offers", [])}
+        have = {(o.field, o.level): o for o in inst.offerings.all()}
+        for key, o in have.items():
+            if key not in wanted:
+                o.delete()
+        Offering.objects.bulk_create([Offering(institution=inst, field=f, level=lv) for f, lv in wanted - set(have)])
 
     def clean_colour(self):
         return (self.cleaned_data.get("colour") or "").upper()
@@ -513,7 +535,13 @@ class InstitutionAdmin(FilterBarMixin, admin.ModelAdmin):
 
     def render_change_form(self, request, context, add=False, change=False, form_url="", obj=None):
         context["programs"] = list(obj.programs.order_by("field", "level", "name")) if obj else []
+        context["level_labels"] = [label for _, label in LEVELS]
         return super().render_change_form(request, context, add, change, form_url, obj)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        if hasattr(form, "save_offers"):
+            form.save_offers(form.instance)
 
 
 class ProgramForm(forms.ModelForm):
