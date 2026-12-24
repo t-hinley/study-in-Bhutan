@@ -18,6 +18,9 @@ class FilterBarMixin:
     per_page_choices = (10, 20, 40, 50)
     list_per_page = 10
 
+    def get_list_tabs(self, request):
+        return self.list_tabs
+
     def _per_page_key(self):
         return f"sd_per_page:{self.opts.label_lower}"
 

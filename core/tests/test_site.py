@@ -915,6 +915,19 @@ class StageTakesOnTests(TestCase):
         self.e.refresh_from_db()
         self.assertEqual(self.e.assigned_to, self.c)
 
+    def test_counsellors_start_on_new_with_no_all_tab(self):
+        url = reverse("admin:core_enquiry_changelist")
+        self.client.login(username="coun2", password="a-long-password-123")
+        r = self.client.get(url)
+        self.assertRedirects(r, url + "?status__exact=new")
+        tabs = [t["label"] for t in self.client.get(url + "?status__exact=new").context["fb_tabs"]]
+        self.assertEqual(tabs, ["New", "Assigned to me", "Nobody yet", "Offered to me"])
+        self.assertEqual(self.client.get(url + "?assigned=me").status_code, 200)  # other tabs are not redirected
+        self.client.login(username="boss2", password="a-long-password-123")
+        r = self.client.get(url)
+        self.assertEqual(r.status_code, 200)  # administrators keep All
+        self.assertEqual(r.context["fb_tabs"][0]["label"], "All")
+
     def test_admin_does_not_take_on(self):
         self.post("boss2", status="contacted")
         self.e.refresh_from_db()
@@ -1034,8 +1047,8 @@ class EnquiryDeleteTests(TestCase):
         self.assertContains(r, "All enquiries")
         self.assertNotContains(r, "Delete enquiry")
         self.assertEqual(self.client.get(reverse("admin:core_enquiry_delete", args=[e.pk])).status_code, 403)
-        self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist")), "delete_selected")
-        self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist")), "action-checkbox")  # no Action bar or tick boxes
+        self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist"), follow=True), "delete_selected")
+        self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist"), follow=True), "action-checkbox")  # no Action bar or tick boxes
         boss = User.objects.create_superuser("bossd", "bd@example.com", "a-long-password-123")
         self.client.force_login(boss)
         self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])), "Delete enquiry")
@@ -1150,7 +1163,7 @@ class EnquiryOwnershipTests(TestCase):
 
     def test_taken_enquiry_leaves_other_counsellors(self):
         self.client.force_login(self.b)
-        self.assertContains(self.client.get(reverse("admin:core_enquiry_changelist")), "Una Student")  # nobody yet: visible
+        self.assertContains(self.client.get(reverse("admin:core_enquiry_changelist") + "?q=Una"), "Una Student")  # nobody yet: visible
         self.client.force_login(self.a)
         self.client.post(self.url, {"status": "contacted", "staff_notes": ""})
         self.e.refresh_from_db()
@@ -1159,7 +1172,7 @@ class EnquiryOwnershipTests(TestCase):
         from django.test import Client
         self.client = Client()  # a fresh browser, without Pema's "changed" message
         self.client.force_login(self.b)
-        self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist")), "Una Student")
+        self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist") + "?q=Una"), "Una Student")
         self.assertNotEqual(self.client.get(self.url).status_code, 200)  # its page doesn't open for them
         ho = reverse("admin:core_enquiry_handover", args=[self.e.pk])
         self.assertEqual(self.client.post(ho, {"action": "take"}).status_code, 404)
