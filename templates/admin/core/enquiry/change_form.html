@@ -1,7 +1,7 @@
 {% extends "admin/change_form.html" %}
 {% comment %}Enquiry page in the admin, in cards like the college and program pages: a header with the student's name,
-what they want to study and the stage; "Contact details", "What they want to study", "Their message" (all from the
-website form, read only); "Documents" (list with download, administrators delete; one upload row: Choose file,
+what they want to study and the stage; "Contact details" (email and mobile number editable by administrators only,
+saved with Save), "What they want to study", "Their message" (from the website form, read only); "Documents" (list with download, administrators delete; one upload row: Choose file,
 Type, Upload, posted to core_enquiry_documents with formenctype multipart); "History" (stage and counsellor changes, hand-overs); side panel "Progress" (Stage,
 Counsellor, Staff notes, Save; counsellors see the counsellor as text with "Take on this enquiry" when nobody has it)
 and "Hand over" (its counsellor or an administrator: offer to another counsellor with a note, or withdraw a waiting
@@ -40,8 +40,10 @@ View-only users get the standard page.{% endcomment %}
     <section class="ia-card">
       <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.3-3.6 4.3-5.5 8-5.5s6.7 1.9 8 5.5"/></svg></span>Contact details</h2>
       <div class="ua-sgrid">
-        <div class="ua-stile"><span class="ua-slabel">Email</span><a href="mailto:{{ e.email }}">{{ e.email }}</a></div>
-        <div class="ua-stile"><span class="ua-slabel">Mobile number</span>{% if e.phone %}<a href="tel:{{ e.phone }}">{{ e.phone }}</a>{% else %}<span class="eq-none">Not given</span>{% endif %}</div>
+        {% if f.email %}<div class="ua-stile eq-edit"><label class="ua-slabel" for="{{ f.email.id_for_label }}">Email</label>{{ f.email }}{% if f.email.errors %}<div class="ia-err">{{ f.email.errors|join:" " }}</div>{% endif %}</div>
+        {% else %}<div class="ua-stile"><span class="ua-slabel">Email</span><a href="mailto:{{ e.email }}">{{ e.email }}</a></div>{% endif %}
+        {% if f.phone %}<div class="ua-stile eq-edit"><label class="ua-slabel" for="{{ f.phone.id_for_label }}">Mobile number</label>{{ f.phone }}{% if f.phone.errors %}<div class="ia-err">{{ f.phone.errors|join:" " }}</div>{% endif %}</div>
+        {% else %}<div class="ua-stile"><span class="ua-slabel">Mobile number</span>{% if e.phone %}<a href="tel:{{ e.phone }}">{{ e.phone }}</a>{% else %}<span class="eq-none">Not given</span>{% endif %}</div>{% endif %}
         <div class="ua-stile"><span class="ua-slabel">Country of residence</span>{{ e.residence|default:"Not given" }}</div>
         <div class="ua-stile"><span class="ua-slabel">Country of citizenship</span>{{ e.citizenship|default:"Not given" }}</div>
       </div>
