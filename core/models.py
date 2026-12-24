@@ -207,7 +207,7 @@ class ProgramQuerySet(models.QuerySet):
 
 
 class Program(models.Model):
-    institution = models.ForeignKey(Institution, on_delete=models.PROTECT, related_name="programs")
+    institution = models.ForeignKey(Institution, on_delete=models.CASCADE, related_name="programs")
     name = models.CharField(max_length=180, verbose_name="Program name")
     level = models.CharField(max_length=10, choices=LEVELS)
     field = models.CharField(max_length=40, choices=FIELDS, verbose_name="Field of study")

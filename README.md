@@ -20,12 +20,10 @@ Then open http://127.0.0.1:8000/ and the admin at http://127.0.0.1:8000/admin/. 
 Tests: `DJANGO_DEBUG=True python manage.py test`
 
 ## Editing content (Admin)
-- **Programs**: name, level, field, length, yearly fee (US$), intakes, apply-by date, description, entry
-  requirements. Tick **Details confirmed** once the college has confirmed the fee, intakes and deadline; until then
-  the page says they are being confirmed.
-  Intakes: one per line, e.g. `Jul` or `Feb 2027`; add `| open` when applications are open. Each repeats yearly:
+- **Colleges**: universities and colleges ("Part of" a university), short name, town, website, badge colour, and
+  **What you can study here**: tick each study area and level the college offers (the website's study areas come
+  from these ticks). Intakes: one per line, e.g. `Jul` or `Feb 2027`; add `| open` when applications are open. Each repeats yearly:
   from the 1st of that month it is gone and next year's is shown.
-- **Colleges**: universities and colleges ("Part of" a university), short name, town, website, badge colour.
 - **Enquiries**: from the apply forms. Status, assigned counsellor and staff notes.
 - **FAQs** and **Living costs**: the home page sections.
 - Fixed wording (Why Bhutan, How applying works, visa guide link): `core/content.py`.

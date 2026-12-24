@@ -5,12 +5,11 @@ from django.contrib import admin
 from django.db.models import Q, Count
 from django.urls import reverse
 from django.utils.html import format_html
-from django.utils.formats import date_format
 
 from .admin_lists import FilterBarMixin
 from . import airtable
 from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomeVideo, Institution, Offering,
-                     Program, ReportDownload)
+                     ReportDownload)
 
 
 class AssignedFilter(admin.SimpleListFilter):
@@ -509,12 +508,12 @@ class InstitutionForm(forms.ModelForm):
 
 @admin.register(Institution)
 class InstitutionAdmin(FilterBarMixin, admin.ModelAdmin):
-    """Cards page (`admin/core/institution/change_form.html`): Institution, Where it is, Logo, Programs, side panel.
+    """Cards page (`admin/core/institution/change_form.html`): Institution, Where it is, Logo, What you can study here, side panel.
     The list has SD Education's tabs + filter bar and the Add button top right (`admin_lists.FilterBarMixin`)."""
     form = InstitutionForm
     change_form_template = "admin/core/institution/change_form.html"
     actions = None  # no "Action: ... Go" row, tick boxes or "Delete selected" on the list (decided)
-    list_display = ("name", "short_name", "parent", "town", "program_count", "show_on_website", "sort_order")
+    list_display = ("name", "short_name", "parent", "town", "area_count", "show_on_website", "sort_order")
     list_filter = (PartOfFilter,)
     list_tabs = (("All", {}, ""), ("Shown", {"show_on_website__exact": "1"}, ""),
                  ("Hidden", {"show_on_website__exact": "0"}, "warn"))
@@ -527,14 +526,14 @@ class InstitutionAdmin(FilterBarMixin, admin.ModelAdmin):
     search_fields = ("name", "short_name", "town", "district")
 
     def get_queryset(self, request):
-        return super().get_queryset(request).select_related("parent").annotate(n=Count("programs"))
+        return super().get_queryset(request).select_related("parent").annotate(
+            n=Count("offerings__field", distinct=True))
 
-    @admin.display(description="Programs", ordering="n")
-    def program_count(self, obj):
+    @admin.display(description="Study areas", ordering="n")
+    def area_count(self, obj):
         return obj.n
 
     def render_change_form(self, request, context, add=False, change=False, form_url="", obj=None):
-        context["programs"] = list(obj.programs.order_by("field", "level", "name")) if obj else []
         context["level_labels"] = [label for _, label in LEVELS]
         return super().render_change_form(request, context, add, change, form_url, obj)
 
@@ -542,87 +541,6 @@ class InstitutionAdmin(FilterBarMixin, admin.ModelAdmin):
         super().save_related(request, form, formsets, change)
         if hasattr(form, "save_offers"):
             form.save_offers(form.instance)
-
-
-class ProgramForm(forms.ModelForm):
-    """The program page in the admin: plain boxes, examples as placeholders, a date box for Apply by."""
-
-    class Meta:
-        model = Program
-        fields = ("institution", "name", "field", "level", "duration", "fee_usd", "fee_note", "intakes", "apply_by",
-                  "details_confirmed", "description", "entry_requirements", "is_active")
-        widgets = {
-            "name": forms.TextInput(attrs={"placeholder": "For example Bachelor of Engineering in Civil Engineering"}),
-            "duration": forms.TextInput(attrs={"placeholder": "For example 4 years, full time"}),
-            "fee_usd": forms.NumberInput(attrs={"min": 0, "placeholder": "Empty: fee on request"}),
-            "fee_note": forms.TextInput(attrs={"placeholder": "For example Nu 95,000 for SAARC students"}),
-            "intakes": forms.Textarea(attrs={"rows": 3, "placeholder": "One a line, for example\nJul | open\nFeb 2027"}),
-            "apply_by": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-            "description": forms.Textarea(attrs={"rows": 3, "placeholder": "What students learn and who it suits"}),
-            "entry_requirements": forms.Textarea(attrs={"rows": 3, "placeholder": "For example Class XII with 60% in Maths and Physics"}),
-            "is_active": forms.CheckboxInput(attrs={"class": "sd-native"}),
-            "details_confirmed": forms.CheckboxInput(attrs={"class": "sd-native"}),
-        }
-        labels = {"field": "Study area", "fee_usd": "Yearly fee (US$)", "details_confirmed": "Details checked with the college"}
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        widget = self.fields["institution"].widget
-        self.fields["institution"].widget = getattr(widget, "widget", widget)  # no edit/add icons
-        self.fields["institution"].label = "College"
-        self.fields["institution"].empty_label = "Select college"
-        self.fields["field"].choices = [("", "Select study area")] + list(self.fields["field"].choices)[1:]
-        self.fields["level"].choices = [("", "Select level")] + list(self.fields["level"].choices)[1:]
-        for f in self.fields.values():
-            f.help_text = ""
-
-
-@admin.register(Program)
-class ProgramAdmin(FilterBarMixin, admin.ModelAdmin):
-    """Cards page (`admin/core/program/change_form.html`): Program, Fees intakes and deadline, Details, side panel."""
-    form = ProgramForm
-    change_form_template = "admin/core/program/change_form.html"
-    list_display = ("name", "institution", "level", "field", "fee_cell", "apply_by_cell", "checked_cell", "is_active")
-    list_filter = ("field", "level", "institution", "details_confirmed")
-    list_editable = ("is_active",)
-    search_fields = ("name", "institution__name", "institution__short_name")
-    list_select_related = ("institution",)
-    list_tabs = (("All", {}, ""), ("Shown", {"is_active__exact": "1"}, ""), ("Hidden", {"is_active__exact": "0"}, ""),
-                 ("To check with colleges", {"details_confirmed__exact": "0"}, "warn"))
-    primary_filters = ("field", "level", "institution")
-    filter_titles = {"field": "Study area", "level": "Level", "institution": "College",
-                     "details_confirmed": "Checked with the college"}
-    list_title = "Programs"
-    list_subtitle = "For staff: the website shows study areas and levels, not program names"
-    search_placeholder = "Search program or college…"
-    add_label = "Add program"
-
-    @admin.display(description="Yearly fee", ordering="fee_usd")
-    def fee_cell(self, obj):
-        return f"US${obj.fee_usd:,}" if obj.fee_usd else format_html('<span class="sd-dash">-</span>')
-
-    @admin.display(description="Apply by", ordering="apply_by")
-    def apply_by_cell(self, obj):
-        return date_format(obj.apply_by, "j M Y") if obj.apply_by else format_html('<span class="sd-dash">-</span>')
-
-    @admin.display(description="Details", ordering="details_confirmed")
-    def checked_cell(self, obj):
-        if obj.details_confirmed:
-            return format_html('<span class="sd-pill sd-pill--ok">Checked</span>')
-        return format_html('<span class="sd-pill sd-pill--warn">To check</span>')
-
-    def _back_to_college(self, request, obj, default):
-        # Opened from a college page ("+ Add program" or a program in its list): plain Save goes back there.
-        if "_save" in request.POST and request.GET.get("from") == "college" and obj.institution_id:
-            from django.shortcuts import redirect
-            return redirect("admin:core_institution_change", obj.institution_id)
-        return default
-
-    def response_add(self, request, obj, post_url_continue=None):
-        return self._back_to_college(request, obj, super().response_add(request, obj, post_url_continue))
-
-    def response_change(self, request, obj):
-        return self._back_to_college(request, obj, super().response_change(request, obj))
 
 
 @admin.register(Faq)

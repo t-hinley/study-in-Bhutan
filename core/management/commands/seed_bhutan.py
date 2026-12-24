@@ -3,8 +3,8 @@
     python manage.py seed_bhutan            # add them (safe to run again: nothing already there is changed)
     python manage.py seed_bhutan --remove   # remove the university, colleges and their programs
 
-Copied from the SD Education site. Fees and deadlines are left empty ("Fee on request") and every program is marked
-"not confirmed" until it has been checked with the college: do that in Admin > Programs before going live.
+Copied from the SD Education site. What each college offers is ticked from these (Admin > Colleges, "What you can
+study here"); check the ticks and intakes against each college's website before going live.
 """
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -162,4 +162,4 @@ class Command(BaseCommand):
             CostItem.objects.get_or_create(item=item, defaults={"nu_from": nu_from, "nu_to": nu_to,
                                                                 "sort_order": 10 * (n + 1)})
         self.stdout.write(self.style.SUCCESS(
-            f"Added {added} programs. Check fees, intakes and deadlines in Admin > Programs before going live."))
+            f"Added {added} programs. Check each college's ticks and intakes in Admin > Colleges before going live."))

@@ -9,7 +9,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   won't start on the development secret key; `core/tests/test_settings_safety.py`).
 - Security: `SECURITY_OWASP_2025.md` (OWASP Top 10 2025 check, December 2026). Update it when security changes.
 - Tests: `DJANGO_DEBUG=True python manage.py test` (SQLite, a few seconds). Run them before finishing a change.
-- Sample data: `python manage.py seed_bhutan` (`--remove`): RUB, its nine colleges, their ticks and their programs (copied from
+- Sample data: `python manage.py seed_bhutan` (`--remove`): RUB, its nine colleges, their ticks (and programs, not shown in the admin) (copied from
   SD Education's `add_rub`; fees and deadlines empty, `details_confirmed` off), FAQs, living costs.
   CLCS's website is now https://www.tchs.edu.bt/academics (migration 0005 moved colleges still on the old address).
 
@@ -73,7 +73,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   switched-on programs and copied their intakes to `Institution.intakes`). The website's study area tiles, level chips,
   college counts, study area pages, "What you can study" tables, the hero and enquiry form levels and the sitemap all come
   from `Offering.objects.live()` (colleges shown on the website), and intakes on a study area page from its colleges'
-  `Institution.intakes`. Programs are optional notes for staff and no longer change the website (deleting one removes nothing).
+  `Institution.intakes`. Programs are not in the admin at all (decided, December 2026: no sidebar item, list, pages,
+  dashboard cards or "Programs" access row; `ProgramAdmin` removed). The `Program` table stays only for old program
+  addresses (301 to their area) and old enquiries; a program now goes with its college (CASCADE, migration 0018,
+  which first copied each linked program's name into the enquiry's `program_name`, so "From the old program pages" keeps it).
   `Program.get_absolute_url` is its area page; old program addresses `/programs/<program slug>/` 301 there;
   `/programs/?field=` (old links, home search) goes to the area page (with `?level=` it preselects the level).
   The sitemap lists study areas, not programs. Top menu and footer say "Study areas".
@@ -128,11 +131,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `data-logo-editor`, a data: picture the CSP allows; the preview's outer ring is thin, 8px, as on the website,
   decided), "What you can study here" (layout A, decided: a table of study areas down the side and levels across, a tick
   each = `Offering`, "N ticked", then Intakes; `InstitutionForm.offers`/`offer_grid`/`save_offers`, saved in
-  `InstitutionAdmin.save_related`; `.sa-grid` in `admin.css`), "Programs (optional, for staff only)" (collapsed,
-  `<details class="sa-progs">`: name, study area, level, on website; "+ Add program" with `?institution=`), side panel: Show on website switch, Order in lists, Page address after
+  `InstitutionAdmin.save_related`; `.sa-grid` in `admin.css`), side panel: Show on website switch, Order in lists, Page address after
   "/colleges/", Save, See it on the website, Delete. No help lines, examples as placeholders. View-only users get the
   standard page.
-- Admin list in SD Education's design (decided; every admin list: Enquiries (administrators: All, New, Assigned to me, Nobody yet, Offered to me; counsellors only Nobody yet, Assigned to me, Offered to me, starting on Nobody yet (design option A, decided: All and New repeated the other tabs and confused them; stages through the Stage filter; `EnquiryAdmin.get_list_tabs`, the plain list address goes to `?assigned=none`)), Programs (Shown, Hidden, To check with colleges), Colleges, FAQs, Living costs, Users, Authenticator apps): quick tabs with counts (All / Shown /
+- Admin list in SD Education's design (decided; every admin list: Enquiries (administrators: All, New, Assigned to me, Nobody yet, Offered to me; counsellors only Nobody yet, Assigned to me, Offered to me, starting on Nobody yet (design option A, decided: All and New repeated the other tabs and confused them; stages through the Stage filter; `EnquiryAdmin.get_list_tabs`, the plain list address goes to `?assigned=none`)), Colleges (column "Study areas": how many it has ticked), FAQs, Living costs, Users, Authenticator apps): quick tabs with counts (All / Shown /
   Hidden), a filter bar instead of Django's filter column (search box, one pill per filter "Part of: Any", "More filters"
   for the rest, removable chips, "Showing N of M"), the orange Add button top right ("Add college"), "Show [10/20/40/50]
   per page" remembered per list in the session (`core/admin_lists.py` `FilterBarMixin`, `core/list_filters.py`,
@@ -143,15 +145,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   rounded corners, a light cream header row in small capitals (the sorted column a shade darker), dividers between rows
   (no stripes), a light saffron hover, the first column bold maroon, boxes changed in the table (order, stage, per month)
   as rounded boxes, "Action: [...] Go" as one bar (Go outlined maroon), the footer with pages, per page and a maroon
-  Save. Empty values a muted dash (`.sd-dash`); yes/no values as pills (`.sd-pill--ok/--warn/--off`: Programs
-  "Details" Checked / To check, `ProgramAdmin.checked_cell`); the dashboard's stages use the enquiry page's coloured
+  Save. Empty values a muted dash (`.sd-dash`); yes/no values as pills (`.sd-pill--ok/--warn/--off`); the dashboard's stages use the enquiry page's coloured
   `.eq-stage` pills. Wide tables scroll sideways inside the card; on phones the Action bar wraps.
-- Admin program page (`ProgramAdmin`, `ProgramForm`, `admin/core/program/change_form.html`, same `.ia-*` cards and
-  `admin/_ia_field.html`): "Program" (Program name; College (no add/edit icons, "Select college") and Duration; Study
-  area and Level), "Fees, intakes and deadline" (Yearly fee and Fee note, Intakes with "Current intakes" chips and a
-  date box for Apply by, a "checked with the college" switch = `details_confirmed`), "Details" (Description, Entry
-  requirements; not on the website), side panel: Show on website switch, Save, Its college, Delete. No help lines,
-  examples as placeholders. Opened from a college page (`?from=college`), Save goes back to that college.
 - Admin users page in SD Education's design (decided; `core/user_admin.py`, `admin/auth/user/change_form.html` for add
   and change, `.ua-*` in `admin.css`, on the same `.ia-*` cards): "Their details" (one Full name box, split on save:
   first word = first name; Email address; Username), "What they can do" (cards Staff / Administrator / No staff access,
@@ -245,8 +240,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   afternoon / Good evening, <name>" instead of "Welcome back" (5:00-11:59 morning, 12:00-16:59 afternoon, else evening).
   The server picks it by the site's time zone (`core/templatetags/greeting.py`, `{% greeting %}` in `admin/base.html`);
   `admin_ui.js` (`data-greet`) then sets it from the person's own computer clock. Test: `core/tests/test_greeting.py`.
-- Admin dashboard (`SiteAdmin.index`, `admin/index.html`): administrators, and staff with Programs or Colleges access,
-  see the site overview (enquiry cards, programs, colleges, programs to check, Latest enquiries). Counsellors (enquiry
+- Admin dashboard (`SiteAdmin.index`, `admin/index.html`): administrators, and staff with Colleges access,
+  see the site overview (enquiry cards, Colleges, Study areas on the website, Latest enquiries). Counsellors (enquiry
   access only) get their own (decided: no program or college cards): four cards with a coloured edge and a hint (My
   open enquiries, Waiting for a counsellor, Mine this month, Enrolled), then "My students" (open, latest changed first)
   and "My progress" (a donut by stage with the total inside, beside a list of every stage with its count and share,
