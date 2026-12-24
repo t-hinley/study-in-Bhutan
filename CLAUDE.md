@@ -124,7 +124,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   "+ Add program" with `?institution=`), side panel: Show on website switch, Order in lists, Page address after
   "/colleges/", Save, See it on the website, Delete. No help lines, examples as placeholders. View-only users get the
   standard page.
-- Admin list in SD Education's design (decided; every admin list: Enquiries (tabs New, Assigned to me, Nobody yet), Programs (Shown, Hidden, To check with colleges), Colleges, FAQs, Living costs, Users, Authenticator apps): quick tabs with counts (All / Shown /
+- Admin list in SD Education's design (decided; every admin list: Enquiries (tabs New, Assigned to me, Nobody yet, Offered to me; counsellors have no All tab and start on New (decided: All confused them; `EnquiryAdmin.get_list_tabs`, the plain list address goes to `?status__exact=new`), administrators keep All), Programs (Shown, Hidden, To check with colleges), Colleges, FAQs, Living costs, Users, Authenticator apps): quick tabs with counts (All / Shown /
   Hidden), a filter bar instead of Django's filter column (search box, one pill per filter "Part of: Any", "More filters"
   for the rest, removable chips, "Showing N of M"), the orange Add button top right ("Add college"), "Show [10/20/40/50]
   per page" remembered per list in the session (`core/admin_lists.py` `FilterBarMixin`, `core/list_filters.py`,

@@ -60,7 +60,7 @@ def build(request, model_admin, cl):
     current = _params(request)
     base = model_admin.get_queryset(request)
     tabs, active_tab = [], None
-    for label, params, tone in model_admin.list_tabs:
+    for label, params, tone in model_admin.get_list_tabs(request):
         on = current == params
         if on:
             active_tab = params
