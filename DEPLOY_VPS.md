@@ -215,7 +215,9 @@ cd /srv/studyinbhutan
 costs (safe to run again). Then open each college in **Admin → Colleges** and check its **What you can study here**
 ticks and intakes against the college's website.
 
-`check --deploy` should show no warnings: HTTPS, HSTS, secure cookies and the other security headers are on.
+`check --deploy` should show only one warning, `security.W021` (HSTS preload not set). That one is expected and
+left off on purpose: getting a domain off the browsers' preload list takes months. HTTPS, HSTS, secure cookies and
+the other security headers are on.
 
 College logos uploaded in the admin are saved in `/srv/studyinbhutan/private_media/logos/` (made automatically;
 another folder can be set with `DJANGO_MEDIA_ROOT` in `.env`). Django shows them itself, so Nginx needs no extra
