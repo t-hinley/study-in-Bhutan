@@ -14,7 +14,7 @@ DJANGO_DEBUG=True python manage.py seed_bhutan          # RUB, 9 colleges, 41 pr
 DJANGO_DEBUG=True python manage.py createsuperuser
 DJANGO_DEBUG=True python manage.py runserver
 ```
-Then open http://127.0.0.1:8000/ and the admin at http://127.0.0.1:8000/admin/. Settings come from `.env`
+Then open http://127.0.0.1:8000/ and the admin at http://127.0.0.1:8000/adm/ (`DJANGO_ADMIN_PATH`; /admin/ is "not found"). Settings come from `.env`
 (copy `.env.example`); never commit `.env`. Emails are printed in the terminal until `EMAIL_HOST` is set.
 
 Tests: `DJANGO_DEBUG=True python manage.py test`

@@ -11,6 +11,8 @@ import re
 import sys
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -190,6 +192,11 @@ LOGIN_FAIL_WINDOW = 15 * 60
 LOGIN_FAIL_LIMIT_IP = 20
 LOGIN_FAIL_LIMIT_USER = 5
 LOGIN_URL = "admin:login"
+# The admin's address (decided: /adm/, not the obvious /admin/, which robots try first). DJANGO_ADMIN_PATH in .env
+# changes it, e.g. to something harder to guess; letters, digits, - and _ only. /admin/ itself answers "not found".
+ADMIN_PATH = os.environ.get("DJANGO_ADMIN_PATH", "adm").strip().strip("/") or "adm"
+if not re.fullmatch(r"[A-Za-z0-9_-]+", ADMIN_PATH):
+    raise ImproperlyConfigured("DJANGO_ADMIN_PATH may use only letters, digits, - and _ (no slashes or spaces).")
 # Admin sign-in accepts a username or an email address (core/auth_backends.py).
 AUTHENTICATION_BACKENDS = ["core.auth_backends.UsernameOrEmailBackend"]
 # Two-step admin sign-in with an authenticator app (core/two_step.py): a 6-digit code at every sign-in.

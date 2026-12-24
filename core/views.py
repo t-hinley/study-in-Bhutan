@@ -240,7 +240,9 @@ def privacy(request):
 @require_GET
 def robots_txt(request):
     sitemap = request.build_absolute_uri(reverse("sitemap"))
-    lines = ["User-agent: *", "Disallow: /admin/", "Disallow: /account/", "Allow: /", f"Sitemap: {sitemap}"]
+    # The admin's address is left out on purpose (listing it would tell everyone where it is); its pages carry
+    # <meta name="robots" content="noindex, nofollow"> instead.
+    lines = ["User-agent: *", "Disallow: /account/", "Allow: /", f"Sitemap: {sitemap}"]
     return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")
 
 

@@ -395,9 +395,9 @@ class ProgramsOutOfAdminTests(TestCase):
         from django.urls import NoReverseMatch
         with self.assertRaises(NoReverseMatch):
             reverse("admin:core_program_changelist")
-        self.assertEqual(self.client.get("/admin/core/program/").status_code, 404)
+        self.assertEqual(self.client.get("/adm/core/program/").status_code, 404)
         r = self.client.get(reverse("admin:index"))
-        self.assertNotContains(r, "/admin/core/program/")
+        self.assertNotContains(r, "/adm/core/program/")
         self.assertNotContains(r, "Programs on the website")
         self.assertContains(r, "Study areas on the website")
         from core.user_admin import AREAS
@@ -1447,3 +1447,25 @@ class CollegePageAddressTests(TestCase):
         self.client.post(reverse("admin:core_institution_change", args=[inst.pk]), data)
         inst.refresh_from_db()
         self.assertEqual((inst.short_name, inst.slug), ("GEDU", "gcbs"))
+
+
+class AdminAddressTests(TestCase):
+    """The admin is at /adm/ (decided: /admin/ is the first address robots try). /admin/ answers "not found", and
+    robots.txt doesn't name the admin's address (its pages ask search engines not to index them)."""
+
+    def test_admin_at_adm(self):
+        self.assertEqual(reverse("admin:index"), "/adm/")
+        self.assertRedirects(self.client.get("/adm/"), "/adm/login/?next=/adm/", fetch_redirect_response=False)
+        self.assertEqual(self.client.get("/adm/login/").status_code, 200)
+        self.assertEqual(self.client.get("/adm/password_reset/").status_code, 200)
+        for old in ("/admin/", "/admin/login/", "/admin/password_reset/"):
+            self.assertEqual(self.client.get(old).status_code, 404, old)
+        robots = self.client.get("/robots.txt").content.decode()
+        self.assertNotIn("/adm", robots)
+        self.assertIn('<meta name="robots" content="noindex, nofollow">',
+                      self.client.get("/adm/login/").content.decode() + self._admin_page())
+
+    def _admin_page(self):
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1"))
+        return self.client.get("/adm/").content.decode()
