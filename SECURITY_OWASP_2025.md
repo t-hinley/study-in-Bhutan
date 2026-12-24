@@ -67,6 +67,9 @@ tried against the running site (with live settings: DJANGO_DEBUG=False).
   after 7 failures got "429, try again later".
 - "Forgot your password?" says the same whether or not the email exists. Sessions end after 30 minutes idle.
 - Sign-in with `?next=https://evil.com` goes to the admin, not the other site.
+- The admin is at `/adm/`, not the obvious `/admin/` (which answers "not found"); `DJANGO_ADMIN_PATH` can make it
+  harder to guess. robots.txt doesn't name it; admin pages carry `noindex, nofollow`. This only cuts down robot
+  noise: the real protection is still the password rules, the sign-in pause and compulsory two-step sign-in.
 
 ## A08 Software or data integrity failures
 - No pickle, `eval` or YAML loading. Exchange rates come from a fixed address set by us; only numbers are kept.

@@ -20,6 +20,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - `core/views.py`: home, programs (study areas), area (one study area + enquiry form), institution, apply
   (general enquiry), thanks, privacy. `core/forms.py` `EnquiryForm` (honeypot `website`,
   phone with country code; `area` fixed on an area page, else optional study area and level). `core/notifications.py` team + student emails.
+- Admin address `/adm/` (decided, December 2026: `/admin/` is the first address robots try; `settings.ADMIN_PATH`
+  from `.env` `DJANGO_ADMIN_PATH`, default `adm`, letters/digits/-/_ only; `/admin/` answers 404, not a redirect;
+  robots.txt doesn't name it, admin pages have `noindex, nofollow`; the Nginx Home page video location uses it too).
+  Use `reverse("admin:...")` / `{% url 'admin:...' %}`, never a written `/adm/` in code.
 - Admin: `core/admin_site.py` (sidebar, dashboard, profile, two-step pages), `core/admin.py`, `core/two_step.py`,
   `totp.py`, `backup_codes.py`, `auth_backends.py` (username or email), `security.py` (login pause, form limit).
 - Templates in `templates/` (`base.html`, `core/*`, `admin/*`); CSS `static/css/site.css`,
@@ -232,7 +236,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   checked with the website form's email rule and as +country code numbers; counsellors see them read only; each
   correction goes into History, "Email corrected from ... to ...", a purple pencil, and to Airtable). On phones the student's
   details come first. View-only users get the standard page.
-- Change your own password (`/admin/password_change/`, admins and counsellors; `templates/registration/password_change_form.html`
+- Change your own password (`/adm/password_change/`, admins and counsellors; `templates/registration/password_change_form.html`
   and `password_change_done.html`, `.pwc-*` in `admin.css`, `data-pweye`/`data-pwcheck` in `admin_ui.js`; SD Education's
   design in this site's colours, decided): one card with a lock icon, Current password / New password / Type the new
   password again with show/hide buttons, a rules checklist that ticks as you type (incl. "Not your current password";
@@ -266,7 +270,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   all only Nu. and Indian rupees (pegged 1:1) are shown. Visitors' browsers never contact it (no CSP change).
   Currencies (`currency.CURRENCIES`): BTN (Nu.), INR (₹), BDT (Tk), NPR (Rs), USD (US$), AUD (A$). Amounts are rounded
   for a guide (`nice`: to 1 under 20, 5 under 100, 10 under 1,000, 50 under 10,000, then 100 / 1,000).
-- Reports (`/admin/reports/`, `SiteAdmin.reports_view`, `core/reports.py`, `admin/reports.html`, `static/core/reports.js`,
+- Reports (`/adm/reports/`, `SiteAdmin.reports_view`, `core/reports.py`, `admin/reports.html`, `static/core/reports.js`,
   `.rp-*` in `admin.css`; copied from SD Education, decided): administrators only (403 for other staff; "Reports" in the
   sidebar only for them; no "Download reports" button on the dashboard, removed, decided). Report cards with icon and name only (the
   explanation is a hover title): Enquiries (every enquiry received in the period) and Counsellor progress (no Study

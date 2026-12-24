@@ -224,7 +224,7 @@ sudo certbot --nginx -d YOUR-DOMAIN -d www.YOUR-DOMAIN
 - If asked about redirecting, choose **Redirect**.
 - Certbot only edits the Study in Bhutan Nginx file and renews automatically.
 
-Open **https://YOUR-DOMAIN** and **https://YOUR-DOMAIN/admin/** – the site and admin
+Open **https://YOUR-DOMAIN** and **https://YOUR-DOMAIN/adm/** – the site and admin
 login should load with a padlock. Also open the SD Travels site to confirm it is unchanged.
 
 ## Step 10 – Two-step login for the admin (always on)
@@ -292,10 +292,33 @@ app. Take a snapshot first for bigger updates.
 | Back up the college logos | `tar czf ~/studyinbhutan-logos-$(date +%F).tgz -C /srv/studyinbhutan private_media` |
 | Open the database | `sudo -u postgres psql studyinbhutan` |
 
+### Admin address (`/adm/`)
+
+The admin is at **https://YOUR-DOMAIN/adm/** (`/admin/` answers "not found"). The Nginx file has a location for the
+Home page video upload at the same address. After the update that moved it (December 2026), change the live file
+once (this edits only that one line):
+
+```bash
+sudo sed -i 's#location /admin/core/homevideo/#location /adm/core/homevideo/#' /etc/nginx/sites-available/studyinbhutan
+```
+
+```bash
+sudo nginx -t
+```
+
+Only if it says `syntax is ok` and `test is successful`:
+
+```bash
+sudo systemctl reload nginx
+```
+
+To use another address, set `DJANGO_ADMIN_PATH=your-address` in `.env` (letters, digits, - and _), change `/adm/`
+in that Nginx line the same way, reload Nginx and run `bash deploy/update.sh`.
+
 ### Delete an enquiry (only when you really must)
 
 The admin has no way to delete an enquiry, on purpose. Find its number in the admin address
-(`/admin/core/enquiry/<number>/change/`), take a database backup (above), then:
+(`/adm/core/enquiry/<number>/change/`), take a database backup (above), then:
 
 ```
 cd /srv/studyinbhutan && .venv/bin/python manage.py shell -c "from core.models import Enquiry; print(Enquiry.objects.get(pk=NUMBER).delete())"

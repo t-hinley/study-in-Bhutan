@@ -136,9 +136,9 @@ class TwoStepTests(TestCase):
 
     def test_next_is_kept_but_only_if_safe(self):
         dev = self._with_app()
-        self._password(nxt="/admin/core/enquiry/")
+        self._password(nxt="/adm/core/enquiry/")
         r = self.client.post(reverse("admin:two_step"), {"code": totp.code_at(dev.secret, int(time.time() // 30))})
-        self.assertRedirects(r, "/admin/core/enquiry/", fetch_redirect_response=False)
+        self.assertRedirects(r, "/adm/core/enquiry/", fetch_redirect_response=False)
 
     def test_reset_command_and_admin_page(self):
         self._with_app()

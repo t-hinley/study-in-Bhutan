@@ -13,6 +13,6 @@ class GreetingTests(TestCase):
     def test_admin_header_greets_by_time_of_day(self):
         u = User.objects.create_superuser("greet", "greet@example.com", "a-long-password-123", first_name="Pema")
         self.client.force_login(u)
-        r = self.client.get("/admin/")
+        r = self.client.get("/adm/")
         self.assertNotContains(r, "Welcome back")
         self.assertRegex(r.content.decode(), r'<span data-greet>Good (morning|afternoon|evening)</span>, Pema')
