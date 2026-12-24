@@ -29,6 +29,11 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Templates in `templates/` (`base.html`, `core/*`, `admin/*`); CSS `static/css/site.css`,
   JS `static/js/site.js`. Fonts self-hosted in `static/core/fonts/` (Alegreya Sans, OFL; Cormorant Garamond italic only for the logo's tagline).
 
+- Live address `sdeducation.co` (decided, December 2026: its own domain, registered at Wix; Wix DNS A record ->
+  the GoDaddy VPS 118.139.167.20, `www` CNAME -> sdeducation.co). Until launch, a "Coming soon" page
+  (`deploy/coming-soon/`, plain files, `deploy/nginx-coming-soon.conf`; DEPLOY_VPS.md Step 1b, which also has the
+  launch-day swap). Its email and phone are `content.DEFAULT_EMAIL`/`DEFAULT_PHONE`.
+
 ## Rules to keep
 - Airtable copy of every enquiry (decided, like SD Education's; `core/airtable.py`, `AIRTABLE_GUIDE.md`, off until
   `AIRTABLE_TOKEN` and `AIRTABLE_BASE_ID` are set; its own table, default `AIRTABLE_TABLE` "Study in Bhutan enquiries",

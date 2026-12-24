@@ -45,6 +45,50 @@ sudo ufw status
   If only `Nginx HTTP` is allowed, run `sudo ufw allow 'Nginx Full'`.
 - Note the file names in `sites-enabled` – those are the existing sites; do not edit them.
 
+## Step 1b – "Coming soon" page (optional, until you launch)
+
+Once the domain points to the server, Nginx shows "404 Not Found" for it until a site is set up. To show a
+"Coming soon" page instead (logo, a short message, email and phone; plain files, no Django or database), after
+Step 3 (the code is in `/srv/studyinbhutan`). Replace `sdeducation.co` with your domain:
+
+```bash
+sudo mkdir -p /var/www/studyinbhutan-soon
+sudo cp /srv/studyinbhutan/deploy/coming-soon/* /var/www/studyinbhutan-soon/
+sudo cp /srv/studyinbhutan/deploy/nginx-coming-soon.conf /etc/nginx/sites-available/studyinbhutan-soon
+sudo sed -i 's/YOUR-DOMAIN/sdeducation.co/g' /etc/nginx/sites-available/studyinbhutan-soon
+sudo ln -s /etc/nginx/sites-available/studyinbhutan-soon /etc/nginx/sites-enabled/studyinbhutan-soon
+sudo nginx -t
+```
+
+Only if it says `syntax is ok` and `test is successful`:
+
+```bash
+sudo systemctl reload nginx
+sudo certbot --nginx -d sdeducation.co -d www.sdeducation.co
+```
+
+(choose **Redirect** if asked). The page now opens with a padlock at https://sdeducation.co, and every address on
+the domain shows it.
+
+**Launch day** (after Steps 4-7, with the real site's Nginx file made in Step 8 but not yet linked): only one of
+the two files may be switched on at a time, because both answer for the same domain.
+
+```bash
+sudo rm /etc/nginx/sites-enabled/studyinbhutan-soon
+sudo ln -s /etc/nginx/sites-available/studyinbhutan /etc/nginx/sites-enabled/studyinbhutan
+sudo nginx -t
+```
+
+Only if the test is successful:
+
+```bash
+sudo systemctl reload nginx
+sudo certbot --nginx -d sdeducation.co -d www.sdeducation.co
+```
+
+Certbot finds the certificate it already has: choose **Attempt to reinstall this existing certificate**, then
+**Redirect**. To go back to the coming soon page, swap the two links the other way round and reload Nginx.
+
 ## Step 2 – Install the tools (does not touch existing sites)
 
 ```bash
@@ -206,6 +250,8 @@ grep -n server_name /etc/nginx/sites-available/studyinbhutan
 ```
 
 The last line should show your domain and its `www.` name.
+
+If the "Coming soon" page is on (Step 1b), don't link this file yet: follow **Launch day** in Step 1b instead.
 
 ```bash
 sudo ln -s /etc/nginx/sites-available/studyinbhutan /etc/nginx/sites-enabled/studyinbhutan
