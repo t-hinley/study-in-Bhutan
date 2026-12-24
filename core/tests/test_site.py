@@ -936,6 +936,13 @@ class StageTakesOnTests(TestCase):
         self.assertContains(r, "Enter a valid email address, for example name@gmail.com.")
         self.e.refresh_from_db()
         self.assertEqual(self.e.email, "una.s@example.com")
+        # The boxes open only from the pencil (closed <details>), except after an error (opened to fix it).
+        self.client.login(username="boss2", password="a-long-password-123")
+        page = self.client.get(url).content.decode()
+        self.assertEqual(page.count('class="eq-ed" data-inline-edit'), 2)
+        self.assertIn('aria-label="Correct the email"', page)
+        self.assertNotIn('data-inline-edit data-orig="una.s@example.com" open', page)
+        self.assertIn('data-inline-edit data-orig="una.s@example.com" open', r.content.decode())
 
     def test_counsellor_takes_on(self):
         self.post("coun2", status="contacted")

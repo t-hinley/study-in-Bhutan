@@ -247,3 +247,14 @@ document.addEventListener("change", function (e) {
   var h = new Date().getHours();
   el.textContent = h >= 5 && h < 12 ? "Good morning" : h >= 12 && h < 17 ? "Good afternoon" : "Good evening";
 })();
+
+// Enquiry page: an administrator corrects the email or mobile only after pressing its pencil (decided). Opening it
+// puts the cursor in the box; Cancel closes it and puts the saved value back, so nothing changes by accident.
+document.querySelectorAll("[data-inline-edit]").forEach(function (d) {
+  var input = d.querySelector("input");
+  if (!input) return;
+  d.addEventListener("toggle", function () {
+    if (d.open) { input.focus(); input.select(); }
+    else { input.value = d.getAttribute("data-orig") || ""; }
+  });
+});
