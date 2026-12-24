@@ -68,20 +68,6 @@ website reads these), Programs (optional, collapsed), and a side panel with the 
       {% if f.offers.errors %}<div class="ia-err">{{ f.offers.errors|join:" " }}</div>{% endif %}
       <div class="ia-grid sa-more">{% include "admin/_ia_field.html" with f=f.intakes wide=1 %}</div>
     </section>
-
-    {% if original %}<details class="ia-card sa-progs"{% if programs and not f.initial.offers %} open{% endif %}>
-      <summary class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>Programs (optional, for staff only) <span class="ia-count">{{ programs|length }}</span>
-        <a class="ia-add" href="{% url 'admin:core_program_add' %}?institution={{ original.pk }}&amp;from=college">+ Add program</a></summary>
-      <p class="ia-note">Names and fees for staff. They no longer decide what shows on the website: the ticks above do.</p>
-      {% if programs %}<table class="ia-progs">
-        <thead><tr><th scope="col">Program</th><th scope="col">Study area</th><th scope="col">Level</th><th scope="col">On website</th></tr></thead>
-        <tbody>{% for p in programs %}<tr>
-          <td><a href="{% url 'admin:core_program_change' p.pk %}?from=college">{{ p.name }}</a></td>
-          <td>{{ p.field }}</td><td>{{ p.get_level_display }}</td>
-          <td>{% if p.is_active %}<span class="ia-on">Yes</span>{% else %}<span class="ia-off">No</span>{% endif %}</td>
-        </tr>{% endfor %}</tbody>
-      </table>{% else %}<p class="ia-empty">No programs yet.</p>{% endif %}
-    </details>{% endif %}
   </div>
 
   <aside class="ia-side">

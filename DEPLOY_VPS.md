@@ -167,9 +167,9 @@ cd /srv/studyinbhutan
 .venv/bin/python manage.py check --deploy
 ```
 
-`seed_bhutan` adds Royal University of Bhutan, its nine colleges and their programs, the FAQs and the living
-costs (safe to run again). Then check every program's fee, intakes and deadline in **Admin → Programs** and tick
-**Details confirmed**.
+`seed_bhutan` adds Royal University of Bhutan, its nine colleges and what they offer, the FAQs and the living
+costs (safe to run again). Then open each college in **Admin → Colleges** and check its **What you can study here**
+ticks and intakes against the college's website.
 
 `check --deploy` should show no warnings: HTTPS, HSTS, secure cookies and the other security headers are on.
 

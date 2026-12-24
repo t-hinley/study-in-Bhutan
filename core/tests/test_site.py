@@ -258,7 +258,7 @@ class SiteTests(TestCase):
         self.assertContains(self.client.get(reverse("admin:index")), "Ana Ruiz")
         e = Enquiry.objects.get()
         self.assertEqual(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])).status_code, 200)
-        for name in ("program", "institution", "faq", "costitem"):
+        for name in ("institution", "faq", "costitem"):
             self.assertEqual(self.client.get(reverse(f"admin:core_{name}_changelist")).status_code, 200, name)
 
 
@@ -326,9 +326,11 @@ class LogoTests(TestCase):
 
     def test_card_page(self):
         r = self.client.get(reverse("admin:core_institution_change", args=[self.cst.pk]))
-        for text in ("Institution", "Where it is", "Upload logo", "Choose picture", "Programs", "+ Add program",
-                     "Bachelor of Civil Engineering", "Show on website", "Order in lists", "/colleges/"):
+        for text in ("Institution", "Where it is", "Upload logo", "Choose picture", "What you can study here",
+                     "Show on website", "Order in lists", "/colleges/"):
             self.assertContains(r, text)
+        self.assertNotContains(r, "Add program")  # programs are not in the admin (decided)
+        self.assertNotContains(r, "Bachelor of Civil Engineering")
         self.assertContains(r, 'enctype="multipart/form-data"')
         self.assertNotContains(r, "related-widget-wrapper-link")  # no edit/add icons beside "Part of"
         self.assertEqual(self.client.get(reverse("admin:core_institution_add")).status_code, 200)
@@ -377,39 +379,42 @@ class LogoTests(TestCase):
         self.assertFalse(self.cst.logo)
 
 
-class ProgramAdminTests(TestCase):
-    """Admin program page in cards; opened from a college, Save goes back to that college."""
+class ProgramsOutOfAdminTests(TestCase):
+    """Programs are not in the admin at all (decided): no sidebar item, list, pages, dashboard cards or access row.
+    A college with programs can still be deleted (they go with it), and old enquiries keep the program's name."""
 
     def setUp(self):
         from django.contrib.auth.models import User
         self.cst = Institution.objects.create(name="College of Science and Technology", short_name="CST")
         self.p = Program.objects.create(institution=self.cst, name="Bachelor of Architecture", level="Bachelor",
-                                        field="Architecture", intakes="Jul | open")
+                                        field="Architecture")
         self.client.force_login(User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1"))
 
-    def data(self, **extra):
-        return {"institution": self.cst.pk, "name": "Bachelor of Architecture", "field": "Architecture",
-                "level": "Bachelor", "duration": "5 years", "fee_usd": "", "fee_note": "", "intakes": "Jul | open",
-                "apply_by": "2027-05-31", "description": "", "entry_requirements": "", "is_active": "on", "_save": "Save",
-                **extra}
+    def test_no_program_pages(self):
+        from django.urls import NoReverseMatch
+        with self.assertRaises(NoReverseMatch):
+            reverse("admin:core_program_changelist")
+        self.assertEqual(self.client.get("/admin/core/program/").status_code, 404)
+        r = self.client.get(reverse("admin:index"))
+        self.assertNotContains(r, "/admin/core/program/")
+        self.assertNotContains(r, "Programs on the website")
+        self.assertContains(r, "Study areas on the website")
+        from core.user_admin import AREAS
+        self.assertNotIn("program", [a[0] for a in AREAS])
 
-    def test_card_page(self):
-        r = self.client.get(reverse("admin:core_program_change", args=[self.p.pk]))
-        for text in ("Fees, intakes and deadline", "Details", "Show on website", "Select study area", "Current intakes",
-                     "Its college", 'type="date"'):
-            self.assertContains(r, text)
-        self.assertNotContains(r, "related-widget-wrapper-link")
-        self.assertEqual(self.client.get(reverse("admin:core_program_add") + "?institution=%d" % self.cst.pk).status_code, 200)
+    def test_college_with_programs_can_be_deleted(self):
+        r = self.client.post(reverse("admin:core_institution_delete", args=[self.cst.pk]), {"post": "yes"})
+        self.assertEqual(r.status_code, 302)
+        self.assertFalse(Program.objects.exists())
 
-    def test_save_goes_back(self):
-        url = reverse("admin:core_program_change", args=[self.p.pk])
-        r = self.client.post(url + "?from=college", self.data())
-        self.assertRedirects(r, reverse("admin:core_institution_change", args=[self.cst.pk]))
-        self.p.refresh_from_db()
-        self.assertEqual((self.p.duration, str(self.p.apply_by)), ("5 years", "2027-05-31"))
-        self.assertRedirects(self.client.post(url, self.data()), reverse("admin:core_program_changelist"))
-        r = self.client.post(reverse("admin:core_program_add") + "?from=college", self.data(name="Master of Architecture"))
-        self.assertRedirects(r, reverse("admin:core_institution_change", args=[self.cst.pk]))
+    def test_migration_keeps_program_names_on_enquiries(self):
+        from importlib import import_module
+        from django.apps import apps
+        e = Enquiry.objects.create(full_name="Old Student", email="old@example.com", program=self.p)
+        import_module("core.migrations.0018_programs_out_of_admin").keep_program_names(apps, None)
+        self.p.delete()
+        e.refresh_from_db()
+        self.assertEqual((e.program_id, e.program_name), (None, "Bachelor of Architecture"))
 
 
 class UserAdminTests(TestCase):
@@ -485,7 +490,7 @@ class CollegeListTests(TestCase):
         self.assertEqual(self.client.session["sd_per_page:core.institution"], 20)
 
     def test_every_list_has_the_bar(self):
-        for name in ("core_enquiry", "core_program", "core_institution", "core_faq", "core_costitem",
+        for name in ("core_enquiry", "core_institution", "core_faq", "core_costitem",
                      "core_authenticatordevice", "auth_user"):
             r = self.client.get(reverse(f"admin:{name}_changelist"))
             self.assertContains(r, 'class="fb-bar"', msg_prefix=name)
@@ -494,8 +499,6 @@ class CollegeListTests(TestCase):
         base = reverse("admin:core_enquiry_changelist")
         self.assertContains(self.client.get(base + "?status__exact=new"), 'class="fb-tab is-on fb-tab--warn"')
         self.assertContains(self.client.get(base + "?assigned=me"), "Assigned to me <b>")
-        r = self.client.get(reverse("admin:core_program_changelist") + "?details_confirmed__exact=0")
-        self.assertEqual(r.status_code, 200)
 
 
 class InternationalStudentsTests(TestCase):
@@ -886,7 +889,7 @@ class CounsellorDashboardTests(TestCase):
         self.assertContains(r, "Waiting for a counsellor")
         self.assertContains(r, "Mine Student")
         self.assertContains(r, "Waiting Student")
-        self.assertNotContains(r, "Programs on the website")
+        self.assertNotContains(r, "Study areas on the website")
         self.assertNotContains(r, "Colleges</span>")
         self.assertEqual(r.context["stages"][-2]["n"], 1)  # one enrolled
 
@@ -895,7 +898,7 @@ class CounsellorDashboardTests(TestCase):
         User.objects.create_superuser("boss", "boss@example.com", "a-long-password-123")
         self.client.login(username="boss", password="a-long-password-123")
         r = self.client.get(reverse("admin:index"))
-        self.assertContains(r, "Programs on the website")
+        self.assertContains(r, "Study areas on the website")
         self.assertNotContains(r, "My students")
 
 
@@ -1397,7 +1400,7 @@ class TickedStudyAreasTests(TestCase):
         self.assertContains(r, "What you can study here")
         self.assertContains(r, "1 ticked")
         self.assertContains(r, 'value="Science|Master" aria-label="Science, Master&#x27;s" checked')
-        self.assertContains(r, "Programs (optional, for staff only)")
+        self.assertNotContains(r, "Programs (optional")
 
 
 class TicksFromProgramsMigrationTests(TestCase):

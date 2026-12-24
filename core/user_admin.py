@@ -39,14 +39,13 @@ ACCESS_CHOICES = [(NO, "None"), (VIEW, "View"), (EDIT, "Edit")]
 AREAS = [
     ("enquiry", "Enquiries", ("view", "change")),  # only administrators delete enquiries
     ("institution", "Colleges", None),
-    ("program", "Programs", None),
     ("faq", "FAQs", None),
     ("costitem", "Living costs", None),
     ("homevideo", "Home page video", ("view", "change")),
 ]
 ACCESS_GROUPS = [
     ("Students", ["enquiry"]),
-    ("Colleges and programs", ["institution", "program"]),
+    ("Colleges", ["institution"]),
     ("Website pages", ["faq", "costitem", "homevideo"]),
 ]
 

@@ -52,7 +52,7 @@ class SiteAdmin(admin.AdminSite):
     index_title = "Dashboard"
     enable_nav_sidebar = False  # we draw our own sidebar
 
-    MAIN = ["enquiry", "program", "institution"]
+    MAIN = ["enquiry", "institution"]
     CONTENT = ["faq", "costitem", "homevideo"]
     SETTINGS = ["user", "authenticatordevice", "reportdownload"]
     SHORT = {"institution": "Colleges", "costitem": "Living costs", "homevideo": "Home page video", "authenticatordevice": "Authenticator apps",
@@ -190,15 +190,15 @@ class SiteAdmin(admin.AdminSite):
         return {"main": main, "rest": rest}
 
     def index(self, request, extra_context=None):
-        """Dashboard. Administrators, and staff who look after programs or colleges, get the site overview; a
+        """Dashboard. Administrators, and staff who look after colleges, get the site overview; a
         counsellor (staff with enquiry access only) gets their own work: their students, the enquiries waiting for a
         counsellor and their progress by stage (decided: no program or college cards for counsellors)."""
-        from .models import Enquiry, Institution, Program
+        from .models import Enquiry, Institution, Offering
         enquiries = Enquiry.objects.all()
         month_start = timezone.localdate().replace(day=1)
         url = reverse("admin:core_enquiry_changelist")
         user = request.user
-        site_view = user.is_superuser or user.has_perm("core.view_program") or user.has_perm("core.view_institution")
+        site_view = user.is_superuser or user.has_perm("core.view_institution")
         open_q = ~Q(status__in=[Enquiry.ENROLLED, Enquiry.CLOSED])
         if not site_view:
             mine = enquiries.filter(assigned_to=user)
@@ -226,11 +226,10 @@ class SiteAdmin(admin.AdminSite):
             ("New enquiries", enquiries.filter(status=Enquiry.NEW).count(), url + "?status__exact=new", "enquiry"),
             ("Assigned to you (open)", enquiries.filter(open_q, assigned_to=user).count(), url + "?assigned=me", "user"),
             ("Received this month", enquiries.filter(created_at__date__gte=month_start).count(), url, "enquiry"),
-            ("Programs on the website", Program.objects.live().count(), reverse("admin:core_program_changelist"), "program"),
             ("Colleges", Institution.objects.filter(show_on_website=True).count(),
              reverse("admin:core_institution_changelist"), "institution"),
-            ("Programs to check with colleges", Program.objects.filter(is_active=True, details_confirmed=False).count(),
-             reverse("admin:core_program_changelist") + "?details_confirmed__exact=0", "faq"),
+            ("Study areas on the website", Offering.objects.live().values("field").distinct().count(),
+             reverse("admin:core_institution_changelist"), "program"),
         ]
         if user.is_superuser:  # Airtable copies that failed (core/airtable.py), once Airtable is set up
             from . import airtable
