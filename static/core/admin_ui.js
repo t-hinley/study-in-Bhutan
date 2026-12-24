@@ -247,3 +247,23 @@ document.addEventListener("change", function (e) {
   var h = new Date().getHours();
   el.textContent = h >= 5 && h < 12 ? "Good morning" : h >= 12 && h < 17 ? "Good afternoon" : "Good evening";
 })();
+
+// Enquiry page: an administrator corrects the email or mobile only after pressing the pencil beside the student's name
+// (decided). It opens both boxes in Contact details with the cursor in the email; Cancel closes them and puts the
+// saved values back, so nothing changes by accident. After an error the boxes start open.
+(function () {
+  var btn = document.querySelector("[data-contact-edit]"), card = document.getElementById("eq-contact");
+  if (!btn || !card) return;
+  btn.hidden = false;
+  btn.addEventListener("click", function () {
+    var open = !card.classList.contains("is-editing");
+    card.classList.toggle("is-editing", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    card.querySelectorAll(".eq-ed-box").forEach(function (box) {
+      var input = box.querySelector("input");
+      if (input && !open) input.value = box.getAttribute("data-orig") || "";
+    });
+    if (open) { var first = card.querySelector(".eq-ed-box input"); if (first) { first.focus(); first.select(); } }
+    else card.querySelectorAll(".ia-err").forEach(function (e) { e.hidden = true; });
+  });
+})();

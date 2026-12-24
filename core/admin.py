@@ -37,10 +37,12 @@ class EnquiryAdminForm(forms.ModelForm):
         model = Enquiry
         fields = ("status", "assigned_to", "staff_notes", "email", "phone")
         widgets = {"staff_notes": forms.Textarea(attrs={"rows": 6, "placeholder": "Calls, emails, documents received, next step"}),
-                   "phone": forms.TextInput(attrs={"inputmode": "tel", "autocomplete": "off", "placeholder": "+61412345678"})}
+                   "phone": forms.TextInput(attrs={"inputmode": "tel", "autocomplete": "off", "placeholder": "+61412345678",
+                                                   "aria-label": "Correct mobile number"})}
 
     email = forms.CharField(label="Email", max_length=254,  # checked below with the website form's own rule and message
-                            widget=forms.EmailInput(attrs={"maxlength": 254, "autocomplete": "off"}))
+                            widget=forms.EmailInput(attrs={"maxlength": 254, "autocomplete": "off",
+                                                           "aria-label": "Correct email"}))
 
     def clean_email(self):
         from .forms import EMAIL_ERROR, EMAIL_RE
