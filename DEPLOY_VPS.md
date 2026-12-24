@@ -196,8 +196,18 @@ It should say **active (running)**. If not: `sudo journalctl -u studyinbhutan -n
 
 ## Step 8 – Add the site to Nginx
 
+Copy the file, then put your domain into the copy (replace `studyinbhutan.com` with your real domain, without
+`www`; the repository's own file keeps the `YOUR-DOMAIN` placeholder):
+
 ```bash
 sudo cp /srv/studyinbhutan/deploy/nginx-studyinbhutan.conf /etc/nginx/sites-available/studyinbhutan
+sudo sed -i 's/YOUR-DOMAIN/studyinbhutan.com/g' /etc/nginx/sites-available/studyinbhutan
+grep -n server_name /etc/nginx/sites-available/studyinbhutan
+```
+
+The last line should show your domain and its `www.` name.
+
+```bash
 sudo ln -s /etc/nginx/sites-available/studyinbhutan /etc/nginx/sites-enabled/studyinbhutan
 sudo nginx -t
 ```
@@ -253,8 +263,8 @@ user that runs the site):
 
 - [ ] https://YOUR-DOMAIN opens with a padlock on desktop and phone.
 - [ ] `https://www.YOUR-DOMAIN` also opens with a padlock.
-- [ ] Search for a program, open it and send the apply form → "Thank you" → the team email and the student
-      email arrive → the enquiry is in **Admin → Enquiries**.
+- [ ] Open a study area, send its enquiry form → "Thank you" → the team email and the student email arrive →
+      the enquiry is in **Admin → Enquiries** (`https://YOUR-DOMAIN/adm/`).
 - [ ] SD Travels and SD Commercial still work normally.
 - [ ] Delete the test enquiry afterwards.
 
