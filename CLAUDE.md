@@ -205,9 +205,11 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   An "All enquiries" back button sits above the "Change enquiry" heading (top left, `.eq-back`, decided): a white pill
   with a soft shadow, the arrow in a light circle that fills maroon and slides left on hover (no count, decided).
   Only administrators can delete enquiries (`EnquiryAdmin.has_delete_permission`; the users page's Enquiries Edit gives
-  view + change only, decided): "Delete enquiry" under Save and the list's delete action show for them only.
-  Counsellors' enquiry list has no "Action: ... Go" bar and no tick boxes (`EnquiryAdmin.get_actions` is empty for
-  non-administrators, decided); the Stage box in the table and Save stay.
+  view + change only, decided): "Delete enquiry" under Save shows for them only. The list has no delete action at all
+  (decided: so nobody deletes enquiries by accident; refused even if sent by hand); its only action is "Send selected
+  enquiries to Airtable again", for administrators once Airtable is in use, so normally there is no "Action: ... Go"
+  bar or tick boxes (`EnquiryAdmin.get_actions`; counsellors never have it). Administrators' All tab has no Status
+  column, so no Stage box or Save there (decided; `get_list_display`); every other tab keeps the Stage box and Save.
   Card "Documents" (decided: on the enquiry page, staff upload; students don't upload on the website for now): a list
   (type badge PDF/PNG/..., file name = download, Type pill, size, date, who uploaded; a download button; a delete
   button for administrators only) and one upload row (Choose file, Type: Passport / Academic transcript / English test
