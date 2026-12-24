@@ -360,11 +360,12 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
         return False  # enquiries come from the website form
 
     def has_delete_permission(self, request, obj=None):
-        return request.user.is_superuser  # only administrators delete enquiries, whatever access a counsellor has
+        # Nobody deletes enquiries in the admin, administrators included (decided: no Delete button or action, so none is
+        # deleted by accident; if one really must go, it is removed from the database directly).
+        return False
 
     def get_actions(self, request):
-        """No "Delete selected" on the list (decided: so nobody deletes enquiries by accident; an administrator can
-        still delete one from its page). The only action, "Send ... to Airtable again", is for administrators once
+        """No "Delete selected" on the list (nobody deletes enquiries in the admin). The only action, "Send ... to Airtable again", is for administrators once
         Airtable is in use; with no action there is no "Action: ... Go" bar or tick boxes (counsellors never have it)."""
         if not request.user.is_superuser or not (
                 airtable.is_configured() or Enquiry.objects.exclude(airtable_status=Enquiry.SyncStatus.OFF).exists()):

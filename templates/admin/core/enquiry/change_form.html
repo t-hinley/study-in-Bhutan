@@ -109,7 +109,6 @@ View-only users get the standard page.{% endcomment %}
       <p class="ia-hint ia-sidehint">Staff notes are only for staff; the student never sees them.</p>
       <button type="submit" name="_save" class="ia-btn">Save</button>
       {% if airtable_line %}<p class="eq-at eq-at--{{ e.airtable_status }}">Airtable: {{ e.get_airtable_status_display }}{% if e.airtable_status == "sent" and e.airtable_synced_at %}, {{ e.airtable_synced_at|date:"j M Y, g:i a" }}{% endif %}{% if e.airtable_status == "failed" and e.airtable_error %}<span>{{ e.airtable_error }}</span>{% endif %}</p>{% endif %}
-      {% if has_delete_permission %}<div class="ia-links ia-links--end"><a class="ia-del" href="{% url 'admin:core_enquiry_delete' e.pk %}">Delete enquiry</a></div>{% endif %}
     </section>
     {% if can_handover %}<section class="ia-card eq-ho">
       <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span>Hand over</h2>

@@ -292,6 +292,17 @@ app. Take a snapshot first for bigger updates.
 | Back up the college logos | `tar czf ~/studyinbhutan-logos-$(date +%F).tgz -C /srv/studyinbhutan private_media` |
 | Open the database | `sudo -u postgres psql studyinbhutan` |
 
+### Delete an enquiry (only when you really must)
+
+The admin has no way to delete an enquiry, on purpose. Find its number in the admin address
+(`/admin/core/enquiry/<number>/change/`), take a database backup (above), then:
+
+```
+cd /srv/studyinbhutan && .venv/bin/python manage.py shell -c "from core.models import Enquiry; print(Enquiry.objects.get(pk=NUMBER).delete())"
+```
+
+Its documents, History and files go with it. A copy in Airtable (if set up) stays: delete that row in Airtable.
+
 ## Troubleshooting
 
 | Problem | Fix |

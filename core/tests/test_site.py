@@ -1035,7 +1035,7 @@ class HandoverTests(TestCase):
 
 
 class EnquiryDeleteTests(TestCase):
-    """Only administrators can delete enquiries, even if a counsellor has every enquiry permission."""
+    """Nobody deletes enquiries in the admin: not counsellors with every enquiry permission, not administrators."""
 
     def test_no_delete_action_and_no_status_column_on_all(self):
         from django.contrib.auth.models import User
@@ -1050,7 +1050,10 @@ class EnquiryDeleteTests(TestCase):
         self.assertContains(self.client.get(url + "?status__exact=new"), "column-status")  # other tabs keep it
         self.client.post(url, {"action": "delete_selected", "_selected_action": [e.pk], "post": "yes"})
         self.assertTrue(Enquiry.objects.filter(pk=e.pk).exists())  # sent by hand, still refused
-        self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])), "Delete enquiry")
+        self.assertNotContains(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])), "Delete enquiry")
+        self.assertEqual(self.client.get(reverse("admin:core_enquiry_delete", args=[e.pk])).status_code, 403)
+        self.client.post(reverse("admin:core_enquiry_delete", args=[e.pk]), {"post": "yes"})
+        self.assertTrue(Enquiry.objects.filter(pk=e.pk).exists())  # administrators can't delete one either
 
     def test_counsellor_cannot_delete(self):
         from django.contrib.auth.models import Permission, User
@@ -1064,9 +1067,6 @@ class EnquiryDeleteTests(TestCase):
         self.assertEqual(self.client.get(reverse("admin:core_enquiry_delete", args=[e.pk])).status_code, 403)
         self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist"), follow=True), "delete_selected")
         self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist"), follow=True), "action-checkbox")  # no Action bar or tick boxes
-        boss = User.objects.create_superuser("bossd", "bd@example.com", "a-long-password-123")
-        self.client.force_login(boss)
-        self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])), "Delete enquiry")
 
 
 class DocumentTests(TestCase):
