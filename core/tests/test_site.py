@@ -327,8 +327,9 @@ class LogoTests(TestCase):
     def test_card_page(self):
         r = self.client.get(reverse("admin:core_institution_change", args=[self.cst.pk]))
         for text in ("Institution", "Where it is", "Upload logo", "Choose picture", "What you can study here",
-                     "Show on website", "Order in lists", "/colleges/"):
+                     "Show on website", "Order in lists"):
             self.assertContains(r, text)
+        self.assertNotContains(r, "Page address")  # filled in from the short name, not shown (decided)
         self.assertNotContains(r, "Add program")  # programs are not in the admin (decided)
         self.assertNotContains(r, "Bachelor of Civil Engineering")
         self.assertContains(r, 'enctype="multipart/form-data"')
@@ -1418,3 +1419,22 @@ class TicksFromProgramsMigrationTests(TestCase):
         self.assertEqual(list(cst.offerings.values_list("field", "level")), [("Science", "Bachelor")])
         cst.refresh_from_db()
         self.assertEqual(cst.intakes, "Jul | open\nFeb")
+
+
+class CollegePageAddressTests(TestCase):
+    """No Page address box (decided): a new college's address comes from its short name (else its name) and then
+    stays the same, so links keep working if the short name changes."""
+
+    def test_address_filled_in_and_kept(self):
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1"))
+        data = {"name": "Gedu College of Business Studies", "short_name": "GCBS", "website_url": "", "description": "",
+                "parent": "", "town": "", "district": "", "colour": "#7A1E2C", "show_on_website": "on",
+                "sort_order": "100", "intakes": "", "slug": "hacked", "_save": "Save"}
+        self.assertEqual(self.client.post(reverse("admin:core_institution_add"), data).status_code, 302)
+        inst = Institution.objects.get()
+        self.assertEqual(inst.slug, "gcbs")
+        data["short_name"] = "GEDU"
+        self.client.post(reverse("admin:core_institution_change", args=[inst.pk]), data)
+        inst.refresh_from_db()
+        self.assertEqual((inst.short_name, inst.slug), ("GEDU", "gcbs"))

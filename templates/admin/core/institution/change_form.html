@@ -77,11 +77,6 @@ website reads these), Programs (optional, collapsed), and a side panel with the 
         <label for="{{ f.sort_order.id_for_label }}">Order in lists</label>{{ f.sort_order }}
         {% if f.sort_order.errors %}<div class="ia-err">{{ f.sort_order.errors|join:" " }}</div>{% endif %}
       </div>
-      <div class="ia-field{% if f.slug.errors %} has-error{% endif %}">
-        <label for="{{ f.slug.id_for_label }}">Page address</label>
-        <div class="ia-slug"><span>/colleges/</span>{{ f.slug }}</div>
-        {% if f.slug.errors %}<div class="ia-err">{{ f.slug.errors|join:" " }}</div>{% endif %}
-      </div>
       <button type="submit" name="_save" class="ia-btn">Save</button>
       {% if original %}<div class="ia-links">
         {% if original.show_on_website %}<a href="{{ original.get_absolute_url }}" target="_blank" rel="noopener">See it on the website</a>{% endif %}

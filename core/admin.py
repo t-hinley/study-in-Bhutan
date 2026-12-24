@@ -450,7 +450,7 @@ class InstitutionForm(forms.ModelForm):
     class Meta:
         model = Institution
         fields = ("name", "short_name", "website_url", "description", "parent", "town", "district",
-                  "logo", "colour", "show_on_website", "sort_order", "slug", "intakes")
+                  "logo", "colour", "show_on_website", "sort_order", "intakes")
         widgets = {
             "name": forms.TextInput(attrs={"placeholder": "For example College of Science and Technology"}),
             "short_name": forms.TextInput(attrs={"placeholder": "For example CST"}),
@@ -462,7 +462,6 @@ class InstitutionForm(forms.ModelForm):
             "colour": forms.TextInput(attrs={"type": "color"}),
             "sort_order": forms.NumberInput(attrs={"min": 0}),
             "show_on_website": forms.CheckboxInput(attrs={"class": "sd-native"}),
-            "slug": forms.TextInput(attrs={"placeholder": "Filled in from the short name"}),
             "intakes": forms.Textarea(attrs={"rows": 2, "placeholder": "One per line, for example: Jul (add | open while applications are open)"}),
         }
 
@@ -479,11 +478,10 @@ class InstitutionForm(forms.ModelForm):
             parents = parents.exclude(pk=self.instance.pk)
         self.fields["parent"].queryset = parents
         self.fields["parent"].empty_label = "Not part of a university"
-        self.fields["slug"].required = False
         self.fields["logo"].error_messages["invalid_image"] = "This file is damaged or not a picture (use PNG, JPG or WebP)."
         widget = self.fields["parent"].widget
         self.fields["parent"].widget = getattr(widget, "widget", widget)  # no edit/add/delete/view icons
-        for name in ("name", "short_name", "website_url", "description", "town", "district", "slug", "colour",
+        for name in ("name", "short_name", "website_url", "description", "town", "district", "colour",
                      "parent", "logo", "sort_order", "intakes"):
             self.fields[name].help_text = ""
         if self.instance.pk:
