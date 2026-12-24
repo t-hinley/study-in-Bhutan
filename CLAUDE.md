@@ -9,7 +9,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   won't start on the development secret key; `core/tests/test_settings_safety.py`).
 - Security: `SECURITY_OWASP_2025.md` (OWASP Top 10 2025 check, December 2026). Update it when security changes.
 - Tests: `DJANGO_DEBUG=True python manage.py test` (SQLite, a few seconds). Run them before finishing a change.
-- Sample data: `python manage.py seed_bhutan` (`--remove`): RUB, its nine colleges and their programs (copied from
+- Sample data: `python manage.py seed_bhutan` (`--remove`): RUB, its nine colleges, their ticks and their programs (copied from
   SD Education's `add_rub`; fees and deadlines empty, `details_confirmed` off), FAQs, living costs.
   CLCS's website is now https://www.tchs.edu.bt/academics (migration 0005 moved colleges still on the old address).
 
@@ -67,13 +67,18 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - No program names on the website (decided): the site shows study areas (`models.FIELDS`) and levels only, and
   students enquire. No program counts either (decided): students explore programs on each college's own website
   (`Institution.website_url`, new tab: "Programs on the <label> website" on college cards `.iweb`, "Explore programs on
-  the <label> website" on its page) and come back to send the enquiry form. Staff still keep programs in the admin;
-  they feed the levels, colleges and intakes.
+  the <label> website" on its page) and come back to send the enquiry form.
+  What each college offers is ticked on its admin page (decided, layout A, December 2026: keeping every program up to
+  date wasn't possible): `Offering` (college + study area + level, migration 0017, which ticked them from the
+  switched-on programs and copied their intakes to `Institution.intakes`). The website's study area tiles, level chips,
+  college counts, study area pages, "What you can study" tables, the hero and enquiry form levels and the sitemap all come
+  from `Offering.objects.live()` (colleges shown on the website), and intakes on a study area page from its colleges'
+  `Institution.intakes`. Programs are optional notes for staff and no longer change the website (deleting one removes nothing).
   `Program.get_absolute_url` is its area page; old program addresses `/programs/<program slug>/` 301 there;
   `/programs/?field=` (old links, home search) goes to the area page (with `?level=` it preselects the level).
   The sitemap lists study areas, not programs. Top menu and footer say "Study areas".
 - Study area tiles (`_field_tiles.html`, `views._field_tiles`; icons `content.FIELD_ICONS`, colours `.fc0`-`.fc7`):
-  icon, name, colleges count (no program count), level chips, Explore; only areas with live programs; then a maroon
+  icon, name, colleges count (no program count), level chips, Explore; only areas some college shown on the website has ticked; then a maroon
   "Not sure yet?" tile (redesigned: saffron icon, "Free" pill, two ticked points, full-width saffron "Ask a counsellor"
   button; `.ftile-ask`, `.fask-*`), and `_where.html` "Where you can study" (redesigned: a card per university with a 68px round logo, name, "9 colleges across
   Bhutan" (no town, decided: "9 colleges · Thimphu" read as if all were in Thimphu), its colleges as short-name chips, a filled "View university" button; `.fwhere*`). Used on the home
@@ -120,8 +125,11 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `.ia-*` in `admin.css`): cards "Institution" (Name, Short name and Website, Description), "Where it is" (Part of: only
   universities, no add/edit icons, "Not part of a university"; Town; Dzongkhag), "Logo" (round preview "How it looks on
   the website", "Choose picture" with the file name, "Remove the logo", Colour picker; live preview in `admin_ui.js`
-  `data-logo-editor`, a data: picture the CSP allows), "Programs" (staff only: name, study area, level, on website;
-  "+ Add program" with `?institution=`), side panel: Show on website switch, Order in lists, Page address after
+  `data-logo-editor`, a data: picture the CSP allows; the preview's outer ring is thin, 8px, as on the website,
+  decided), "What you can study here" (layout A, decided: a table of study areas down the side and levels across, a tick
+  each = `Offering`, "N ticked", then Intakes; `InstitutionForm.offers`/`offer_grid`/`save_offers`, saved in
+  `InstitutionAdmin.save_related`; `.sa-grid` in `admin.css`), "Programs (optional, for staff only)" (collapsed,
+  `<details class="sa-progs">`: name, study area, level, on website; "+ Add program" with `?institution=`), side panel: Show on website switch, Order in lists, Page address after
   "/colleges/", Save, See it on the website, Delete. No help lines, examples as placeholders. View-only users get the
   standard page.
 - Admin list in SD Education's design (decided; every admin list: Enquiries (administrators: All, New, Assigned to me, Nobody yet, Offered to me; counsellors only Nobody yet, Assigned to me, Offered to me, starting on Nobody yet (design option A, decided: All and New repeated the other tabs and confused them; stages through the Stage filter; `EnquiryAdmin.get_list_tabs`, the plain list address goes to `?assigned=none`)), Programs (Shown, Hidden, To check with colleges), Colleges, FAQs, Living costs, Users, Authenticator apps): quick tabs with counts (All / Shown /
@@ -274,7 +282,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   course. PhD: CNR's Doctor of Philosophy in Climate Studies (on RUB's programme pages, rub.edu.bt, December 2026;
   Environment & agriculture; duration, intakes and fees not given there, "checked with the college" off) is added by
   migration 0014 (where CNR exists) and `seed_bhutan`, so PhD shows on the website. A level shows on the website (chips, hero search, enquiry form, study area and college
-  tables) only once a program at that level is on the website; staff add the program in the admin.
+  tables) only once a college shown on the website has it ticked.
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).

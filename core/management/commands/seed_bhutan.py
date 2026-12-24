@@ -9,7 +9,7 @@ Copied from the SD Education site. Fees and deadlines are left empty ("Fee on re
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from core.models import CostItem, Faq, Institution, Program
+from core.models import CostItem, Faq, Institution, Offering, Program
 
 UNIVERSITY = "Royal University of Bhutan"
 UNIVERSITY_ABOUT = ("Bhutan's national university. Its colleges across the country teach engineering, IT, business, "
@@ -152,6 +152,10 @@ class Command(BaseCommand):
                 _, created = Program.objects.get_or_create(institution=college, name=title, defaults={
                     "level": level, "field": FIELD.get(subject, "Science"), "duration": duration, "intakes": INTAKES})
                 added += created
+                Offering.objects.get_or_create(institution=college, field=FIELD.get(subject, "Science"), level=level)
+            if not college.intakes:
+                college.intakes = INTAKES
+                college.save(update_fields=["intakes"])
         for n, (q, a) in enumerate(FAQS):
             Faq.objects.get_or_create(question=q, defaults={"answer": a, "sort_order": 10 * (n + 1)})
         for n, (item, nu_from, nu_to) in enumerate(COSTS):

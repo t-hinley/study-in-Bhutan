@@ -3,7 +3,7 @@ from datetime import datetime
 from django.conf import settings
 from django.contrib.auth import logout as auth_logout
 from django.contrib.auth import views as auth_views
-from django.db.models import Count, Q
+from django.db.models import Q
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -11,7 +11,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import content, security
 from .forms import EnquiryForm
-from .models import FIELDS, LEVELS, CostItem, Faq, HomeVideo, Institution, Program, field_from_slug, field_slug
+from .models import FIELDS, LEVELS, CostItem, Faq, HomeVideo, Institution, Offering, Program, field_from_slug, field_slug
 from .notifications import send_student_email, send_team_email
 
 def _common():
@@ -19,14 +19,14 @@ def _common():
 
 
 def home(request):
-    programs = Program.objects.live()
-    tiles = _field_tiles(programs)
+    offers = Offering.objects.live()  # what colleges offer, ticked on their admin pages (decided: not from programs)
+    tiles = _field_tiles(offers)
     return render(request, "core/home.html", {
         **_common(),
         "why": content.WHY, "steps": content.STEPS, "visa_url": content.VISA_GUIDE_URL,
         "faqs": Faq.objects.filter(is_active=True), **_costs(),
         "field_tiles": tiles, "universities": _top_institutions(),
-        "levels_offered": _levels_offered(programs), "video": HomeVideo.current(),
+        "levels_offered": _levels_offered(offers), "video": HomeVideo.current(),
     })
 
 
@@ -72,36 +72,34 @@ def _and(items):
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1] if items else ""
 
 
-def _levels_offered(programs):
-    used = set(programs.values_list("level", flat=True))
+def _levels_offered(offers):
+    used = set(offers.values_list("level", flat=True))
     return [(v, label) for v, label in LEVELS if v in used]
 
 
-def _field_tiles(programs):
-    """Study area tiles (home and /programs/): each area with programs, how many, at how many colleges, its levels."""
+def _field_tiles(offers):
+    """Study area tiles (home and /programs/): each area some college offers, at how many colleges, its levels."""
     rows = {}
-    for field, level, inst in programs.values_list("field", "level", "institution_id"):
-        r = rows.setdefault(field, {"n": 0, "levels": set(), "colleges": set()})
-        r["n"] += 1
+    for field, level, inst in offers.values_list("field", "level", "institution_id"):
+        r = rows.setdefault(field, {"levels": set(), "colleges": set()})
         r["levels"].add(level)
         r["colleges"].add(inst)
     tiles = []
     for i, (field, _) in enumerate(FIELDS):
         if field in rows:
             r = rows[field]
-            tiles.append({"name": field, "slug": field_slug(field), "n": r["n"], "colleges": len(r["colleges"]),
+            tiles.append({"name": field, "slug": field_slug(field), "colleges": len(r["colleges"]),
                           "colour": "fc%d" % (i % 8), "icon": content.FIELD_ICONS.get(field, ""),
                           "levels": _level_labels(r["levels"])})
     return tiles
 
 
 def _top_institutions():
-    """Universities and stand-alone colleges with programs (colleges of a university are counted with it)."""
+    """Universities and stand-alone colleges that offer something (colleges of a university are counted with it)."""
     out = []
     for inst in Institution.objects.filter(show_on_website=True, parent__isnull=True).prefetch_related("colleges"):
         colleges = [c for c in inst.colleges.all() if c.show_on_website]
-        n = Program.objects.live().filter(Q(institution=inst) | Q(institution__in=colleges)).count()
-        if n:
+        if Offering.objects.live().filter(Q(institution=inst) | Q(institution__in=colleges)).exists():
             inst.college_list = colleges
             out.append(inst)
     return out
@@ -115,16 +113,15 @@ def programs(request):
         url = reverse("core:area", args=[field_slug(field)])
         level = request.GET.get("level", "")
         return redirect(url + (f"?level={level}" if level in dict(LEVELS) else ""), permanent=not level)
-    live = Program.objects.live()
     return render(request, "core/programs.html", {
-        **_common(), "field_tiles": _field_tiles(live), "universities": _top_institutions(),
+        **_common(), "field_tiles": _field_tiles(Offering.objects.live()), "universities": _top_institutions(),
     })
 
 
-def _intake_labels(programs):
-    """The intakes of these programs, earliest first, each once (e.g. ["Jul 2027"])."""
+def _intake_labels(colleges):
+    """The intakes of these colleges, earliest first, each once (e.g. ["Jul 2027"])."""
     seen = {}
-    for p in programs:
+    for p in colleges:
         for i, item in enumerate(p.intake_list):
             seen.setdefault(item["label"], (i, item["label"]))
     def key(label):
@@ -144,32 +141,31 @@ def area(request, slug):
         if prog:
             return redirect("core:area", field_slug(prog.field), permanent=True)
         raise Http404
-    progs = list(Program.objects.live().filter(field=field))
-    if not progs:
+    offers = list(Offering.objects.live().filter(field=field))
+    if not offers:
         raise Http404
     by_inst = {}
-    for p in progs:
-        r = by_inst.setdefault(p.institution_id, {"inst": p.institution, "levels": set(), "n": 0})
-        r["levels"].add(p.level)
-        r["n"] += 1
+    for o in offers:
+        r = by_inst.setdefault(o.institution_id, {"inst": o.institution, "levels": set()})
+        r["levels"].add(o.level)
     colleges = sorted(by_inst.values(), key=lambda r: (r["inst"].sort_order, r["inst"].name))
     for r in colleges:
         r["levels"] = _level_labels(r["levels"])
-    level_values = {p.level for p in progs}
+    level_values = {o.level for o in offers}
     area_levels = [(v, label) for v, label in LEVELS if v in level_values]
     i = [f for f, _ in FIELDS].index(field)
     tile = {"name": field, "slug": slug, "icon": content.FIELD_ICONS.get(field, ""), "colour": "fc%d" % (i % 8)}
-    others = [t for t in _field_tiles(Program.objects.live()) if t["name"] != field]
+    others = [t for t in _field_tiles(Offering.objects.live()) if t["name"] != field]
     return _enquiry(request, "core/area.html", {
         "area": tile, "colleges": colleges,
         "levels_here": [label for _, label in area_levels], "levels_text": _and([label for _, label in area_levels]),
-        "intakes": _intake_labels(progs), "others": others,
+        "intakes": _intake_labels([r["inst"] for r in colleges]), "others": others,
     }, area=field, area_levels=area_levels, initial_level=request.GET.get("level", ""))
 
 
 def apply(request):
     """General enquiry ("Ask a counsellor"): study area and level are optional."""
-    live = Program.objects.live()
+    live = Offering.objects.live()
     fields_used = set(live.values_list("field", flat=True))
     return _enquiry(request, "core/apply.html", {}, fields=[f for f, _ in FIELDS if f in fields_used],
                     levels=_levels_offered(live), initial_level=request.GET.get("level", ""))
@@ -215,9 +211,8 @@ def thanks(request):
 
 def institution(request, slug):
     inst = get_object_or_404(Institution.objects.filter(show_on_website=True).select_related("parent"), slug=slug)
-    colleges = list(inst.colleges.filter(show_on_website=True).annotate(
-        n=Count("programs", filter=Q(programs__is_active=True))))
-    here = Program.objects.live().filter(Q(institution=inst) | Q(institution__in=colleges))
+    colleges = list(inst.colleges.filter(show_on_website=True))
+    here = Offering.objects.live().filter(Q(institution=inst) | Q(institution__in=colleges))
     rows = list(here.values_list("institution_id", "field", "level"))
     # Levels per college (chips on the cards), and "What you can study here": study areas x levels (no names).
     found, matrix = {}, {}

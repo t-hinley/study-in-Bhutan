@@ -128,12 +128,17 @@ class Institution(models.Model):
     show_on_website = models.BooleanField(default=True)
     sort_order = models.PositiveIntegerField(default=100)
     slug = models.SlugField(max_length=80, unique=True, blank=True, help_text="Web address. Filled in automatically.")
+    intakes = models.TextField(blank=True, help_text=INTAKES_HELP)  # shown on study area pages (migration 0017)
 
     class Meta:
         ordering = ["sort_order", "name"]
 
     def __str__(self):
         return self.name
+
+    @property
+    def intake_list(self):
+        return parse_intakes(self.intakes)
 
     @property
     def label(self):
@@ -170,6 +175,29 @@ class Institution(models.Model):
 
     def get_absolute_url(self):
         return reverse("core:institution", args=[self.slug])
+
+
+class OfferingQuerySet(models.QuerySet):
+    def live(self):
+        return self.filter(institution__show_on_website=True).select_related("institution", "institution__parent")
+
+
+class Offering(models.Model):
+    """What a college offers: one study area at one level, ticked on its admin page ("What you can study here";
+    decided, migration 0017). The website's study areas, levels, college counts and tables come from these, not from
+    programs, so programs need not be kept up to date."""
+    institution = models.ForeignKey(Institution, on_delete=models.CASCADE, related_name="offerings")
+    field = models.CharField(max_length=40, choices=FIELDS, verbose_name="Study area")
+    level = models.CharField(max_length=10, choices=LEVELS)
+
+    objects = OfferingQuerySet.as_manager()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["institution", "field", "level"], name="one_offering_per_level")]
+        ordering = ["institution", "field", "level"]
+
+    def __str__(self):
+        return f"{self.institution.label}: {self.field} ({self.get_level_display()})"
 
 
 class ProgramQuerySet(models.QuerySet):
