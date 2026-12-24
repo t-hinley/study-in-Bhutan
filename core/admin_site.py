@@ -34,6 +34,18 @@ def icon(name, size=20):
             % (size, size, ICONS.get(name, ICONS["default"])))
 
 
+def stage_donut(rows):
+    """'My progress' donut (SD Education's design, decided): adds the ring numbers to each stage row. The ring is an SVG
+    circle 100 units round, so a stage's arc is its share; arcs start at the top and go clockwise."""
+    total = sum(r["n"] for r in rows)
+    done = 0.0
+    for r in rows:
+        arc = 100 * r["n"] / total if total else 0
+        r.update(arc=f"{arc:.3f}", rest=f"{100 - arc:.3f}", off=f"{25 - done:.3f}")
+        done += arc
+    return rows
+
+
 class SiteAdmin(admin.AdminSite):
     site_header = "Study in Bhutan - Admin"
     site_title = "Study in Bhutan admin"
@@ -195,6 +207,7 @@ class SiteAdmin(admin.AdminSite):
             total = sum(counts.values())
             stages = [{"key": k, "label": label, "n": counts.get(k, 0),
                        "pct": round(100 * counts.get(k, 0) / total) if total else 0} for k, label in Enquiry.STATUSES]
+            stage_donut(stages)
             cards = [
                 ("My open enquiries", mine.filter(open_q).count(), url + "?assigned=me", "user", "Students you are helping now"),
                 ("Waiting for a counsellor", waiting.count(), url + "?assigned=none", "enquiry", "Nobody is looking after them yet"),

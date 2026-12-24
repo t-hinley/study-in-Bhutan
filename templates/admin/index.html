@@ -26,9 +26,12 @@ progress on the left, Waiting for a counsellor on the right (stacked on small sc
       {% else %}<p class="cd-empty">No open enquiries. Pick one from Waiting for a counsellor.</p>{% endif %}
     </section>
     <section class="sib-panel">
-      <div class="cd-hd"><h2>My progress</h2><span class="cd-total">{{ total }} student{{ total|pluralize }}</span></div>
-      {% if total %}<ul class="cd-stages">{% for s in stages %}<li>
-        <a href="{{ my_url }}&amp;status__exact={{ s.key }}"><span class="cd-sl">{{ s.label }}</span><span class="cd-bar"><i class="st-{{ s.key }}" style="width:{{ s.pct }}%"></i></span><b>{{ s.n }}</b></a></li>{% endfor %}</ul>
+      <div class="cd-hd"><h2>My progress</h2></div>
+      {% if total %}<div class="cd-dn">
+        <div class="cd-ring"><svg viewBox="0 0 42 42" role="img" aria-label="My students by stage"><circle class="cd-ring-bg" cx="21" cy="21" r="15.915"/>{% for s in stages %}{% if s.n %}<circle class="cd-seg st-{{ s.key }}" cx="21" cy="21" r="15.915" stroke-dasharray="{{ s.arc }} {{ s.rest }}" stroke-dashoffset="{{ s.off }}"><title>{{ s.label }}: {{ s.n }}</title></circle>{% endif %}{% endfor %}</svg>
+          <div class="cd-dh"><b>{{ total }}</b><span>student{{ total|pluralize }}</span></div></div>
+        <ul class="cd-stages">{% for s in stages %}<li><a href="{{ my_url }}&amp;status__exact={{ s.key }}"{% if not s.n %} class="is-zero"{% endif %}><span class="cd-dot st-{{ s.key }}"></span><span class="cd-sl">{{ s.label }}</span><b>{{ s.n }}</b><em>{{ s.pct }}%</em></a></li>{% endfor %}</ul>
+      </div>
       {% else %}<p class="cd-empty">Your progress shows here once enquiries are assigned to you.</p>{% endif %}
     </section>
   </div>
