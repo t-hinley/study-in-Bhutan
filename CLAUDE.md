@@ -236,7 +236,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   see the site overview (enquiry cards, programs, colleges, programs to check, Latest enquiries). Counsellors (enquiry
   access only) get their own (decided: no program or college cards): four cards with a coloured edge and a hint (My
   open enquiries, Waiting for a counsellor, Mine this month, Enrolled), then "My students" (open, latest changed first)
-  and "My progress" (a bar per stage, each linking to its list) beside "Waiting for a counsellor" (unassigned open
+  and "My progress" (a donut by stage with the total inside, beside a list of every stage with its count and share,
+  each row linking to its list; SD Education's design, decided; `admin_site.stage_donut`, `.cd-dn`/`.cd-ring`/`.cd-seg`,
+  the stage colours of the enquiry pills; stacked on phones) beside "Waiting for a counsellor" (unassigned open
   enquiries, oldest first). `.cd-*` in `admin.css`; two cards a row and one column on phones.
 - Admin living cost page (`CostItemAdmin`, `CostItemForm`, `admin/core/costitem/change_form.html`, `.cost-prev*` in
   `admin.css`): card "Living cost" (Item; From (required) and To (optional) after a "Nu." prefix, `CostItem.nu_from`/
