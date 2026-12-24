@@ -30,12 +30,34 @@ class AssignedFilter(admin.SimpleListFilter):
 
 
 class EnquiryAdminForm(forms.ModelForm):
-    """Enquiry page in the admin: only the progress boxes can be changed (the student's details come from the form)."""
+    """Enquiry page in the admin: the progress boxes, plus the student's email and mobile number for administrators only
+    (decided: to correct a mistake in the form; counsellors see them read only, `EnquiryAdmin.get_readonly_fields`)."""
 
     class Meta:
         model = Enquiry
-        fields = ("status", "assigned_to", "staff_notes")
-        widgets = {"staff_notes": forms.Textarea(attrs={"rows": 6, "placeholder": "Calls, emails, documents received, next step"})}
+        fields = ("status", "assigned_to", "staff_notes", "email", "phone")
+        widgets = {"staff_notes": forms.Textarea(attrs={"rows": 6, "placeholder": "Calls, emails, documents received, next step"}),
+                   "phone": forms.TextInput(attrs={"inputmode": "tel", "autocomplete": "off", "placeholder": "+61412345678"})}
+
+    email = forms.CharField(label="Email", max_length=254,  # checked below with the website form's own rule and message
+                            widget=forms.EmailInput(attrs={"maxlength": 254, "autocomplete": "off"}))
+
+    def clean_email(self):
+        from .forms import EMAIL_ERROR, EMAIL_RE
+        value = (self.cleaned_data.get("email") or "").strip().lower()
+        if len(value) > 254 or not EMAIL_RE.match(value):
+            raise forms.ValidationError(EMAIL_ERROR)
+        return value
+
+    def clean_phone(self):
+        """With its country code, as the form saves it (+61412345678). Left empty only if it was empty already."""
+        from .phones import clean_international
+        value = (self.cleaned_data.get("phone") or "").strip()
+        if not value:
+            if self.instance.phone:
+                raise forms.ValidationError("Enter the mobile number with its country code, for example +61412345678.")
+            return ""
+        return clean_international(value)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -125,9 +147,11 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
 
     def get_readonly_fields(self, request, obj=None):
         """Only administrators choose the counsellor directly; counsellors take on or hand over (core/handover.py)."""
-        ro = super().get_readonly_fields(request, obj)
+        ro = tuple(super().get_readonly_fields(request, obj))
+        if request.user.is_superuser:  # administrators can correct the email and mobile number (decided)
+            ro = tuple(f for f in ro if f not in ("email", "phone"))
         if not request.user.is_superuser or self.locked(obj):
-            return tuple(ro) + ("assigned_to",)
+            return ro + ("assigned_to",)
         return ro
 
     @staticmethod
@@ -168,6 +192,10 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
             obj.assigned_to = request.user
             events.append(("assigned", f"{handover.person_name(request.user)} took on this enquiry."))
             self.message_user(request, "This enquiry is now assigned to you.")
+        for name, label in (("email", "Email"), ("phone", "Mobile number")):
+            if change and name in form.changed_data:
+                old = form.initial.get(name) or "nothing"
+                events.append(("contact", f"{label} corrected from {old} to {getattr(obj, name) or 'nothing'}."))
         if change and "assigned_to" in form.changed_data:
             events.append(("assigned", f"Counsellor changed to {handover.person_name(obj.assigned_to)}."))
             obj.handover_to, obj.handover_note = None, ""  # a waiting offer ends when the counsellor is chosen
@@ -360,11 +388,12 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
         return False  # enquiries come from the website form
 
     def has_delete_permission(self, request, obj=None):
-        return request.user.is_superuser  # only administrators delete enquiries, whatever access a counsellor has
+        # Nobody deletes enquiries in the admin, administrators included (decided: no Delete button or action, so none is
+        # deleted by accident; if one really must go, it is removed from the database directly).
+        return False
 
     def get_actions(self, request):
-        """No "Delete selected" on the list (decided: so nobody deletes enquiries by accident; an administrator can
-        still delete one from its page). The only action, "Send ... to Airtable again", is for administrators once
+        """No "Delete selected" on the list (nobody deletes enquiries in the admin). The only action, "Send ... to Airtable again", is for administrators once
         Airtable is in use; with no action there is no "Action: ... Go" bar or tick boxes (counsellors never have it)."""
         if not request.user.is_superuser or not (
                 airtable.is_configured() or Enquiry.objects.exclude(airtable_status=Enquiry.SyncStatus.OFF).exists()):
@@ -462,6 +491,7 @@ class InstitutionAdmin(FilterBarMixin, admin.ModelAdmin):
     The list has SD Education's tabs + filter bar and the Add button top right (`admin_lists.FilterBarMixin`)."""
     form = InstitutionForm
     change_form_template = "admin/core/institution/change_form.html"
+    actions = None  # no "Action: ... Go" row, tick boxes or "Delete selected" on the list (decided)
     list_display = ("name", "short_name", "parent", "town", "program_count", "show_on_website", "sort_order")
     list_filter = (PartOfFilter,)
     list_tabs = (("All", {}, ""), ("Shown", {"show_on_website__exact": "1"}, ""),

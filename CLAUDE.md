@@ -129,7 +129,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   for the rest, removable chips, "Showing N of M"), the orange Add button top right ("Add college"), "Show [10/20/40/50]
   per page" remembered per list in the session (`core/admin_lists.py` `FilterBarMixin`, `core/list_filters.py`,
   `templates/admin/filterbar_change_list.html`, `.fb-*` in `admin.css`, `data-nav`/`data-live-search` in `admin_ui.js`).
-  Colleges: `PartOfFilter` (each university, or "Not part of a university").
+  Colleges: `PartOfFilter` (each university, or "Not part of a university"). The Colleges list has no "Action: ... Go" row, tick boxes or "Delete selected" (decided; `InstitutionAdmin.actions = None`; a college can still be deleted from its own page).
 - Admin tables (decided; every admin list and the dashboard's Latest enquiries; the "Admin tables" block at the end of
   `admin.css`, `#changelist #result_list ...` so it beats Django's own `#changelist table` rules): a white card with
   rounded corners, a light cream header row in small capitals (the sorted column a shade darker), dividers between rows
@@ -204,9 +204,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   (`handover.history`, `GROUP_MINUTES`). Buttons post with `formaction` (no nested forms).
   An "All enquiries" back button sits above the "Change enquiry" heading (top left, `.eq-back`, decided): a white pill
   with a soft shadow, the arrow in a light circle that fills maroon and slides left on hover (no count, decided).
-  Only administrators can delete enquiries (`EnquiryAdmin.has_delete_permission`; the users page's Enquiries Edit gives
-  view + change only, decided): "Delete enquiry" under Save shows for them only. The list has no delete action at all
-  (decided: so nobody deletes enquiries by accident; refused even if sent by hand); its only action is "Send selected
+  Nobody deletes enquiries in the admin, administrators included (decided: `EnquiryAdmin.has_delete_permission` is
+  False, so no "Delete enquiry" button, no delete action on the list, and the delete address answers 403 even if sent by
+  hand; if one really must go, it is deleted on the server, DEPLOY_VPS.md "Delete an enquiry"). The list's only action is "Send selected
   enquiries to Airtable again", for administrators once Airtable is in use, so normally there is no "Action: ... Go"
   bar or tick boxes (`EnquiryAdmin.get_actions`; counsellors never have it). Administrators' All tab has no Status
   column, so no Stage box or Save there (decided; `get_list_display`); every other tab keeps the Stage box and Save.
@@ -219,7 +219,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `<pk>/documents/` (`EnquiryAdmin.documents_view`, staff who can change the enquiry; delete administrators only);
   download `<pk>/documents/<id>/` (`document_download`: staff who can view enquiries, attachment, no-store). Uploads and
   deletes go into History. Nginx `client_max_body_size 12m`.
-  Only the progress boxes can be changed (the student's details come from the form). On phones the student's
+  Only the progress boxes can be changed (the student's details come from the form), except that administrators can
+  correct the email and mobile number in their "Contact details" tiles (decided: a student may type them wrongly;
+  checked with the website form's email rule and as +country code numbers; counsellors see them read only; each
+  correction goes into History, "Email corrected from ... to ...", a purple pencil, and to Airtable). On phones the student's
   details come first. View-only users get the standard page.
 - Change your own password (`/admin/password_change/`, admins and counsellors; `templates/registration/password_change_form.html`
   and `password_change_done.html`, `.pwc-*` in `admin.css`, `data-pweye`/`data-pwcheck` in `admin_ui.js`; SD Education's

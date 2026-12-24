@@ -596,6 +596,7 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .eq-tl-assigned .eq-dot{--dot:#16784F;--dotbg:#E6F4EC}
 .eq-tl-handover .eq-dot{--dot:#B7700A;--dotbg:#FFF3DC}
 .eq-tl-document .eq-dot{--dot:#1D5FA8;--dotbg:#E8F0FA}
+.eq-tl-contact .eq-dot{--dot:#5B3BA8;--dotbg:#EFE9FB}
 .eq-tl-stage .eq-dot{--dot:#7A1E2C;--dotbg:#F7EBEC}
 .eq-tl p{padding-top:4px}
 .eq-tl p{margin:0;font-size:14px;color:#3B2A2E}
@@ -741,3 +742,6 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .cd-seg.st-offer{stroke:#7A1E2C}.cd-seg.st-enrolled{stroke:#16784F}.cd-seg.st-closed{stroke:#9AA1B0}
 .cd-dot.st-new{background:#F2A81D}.cd-dot.st-contacted{background:#1D5FA8}.cd-dot.st-applied{background:#5B3BA8}
 .cd-dot.st-offer{background:#7A1E2C}.cd-dot.st-enrolled{background:#16784F}.cd-dot.st-closed{background:#9AA1B0}
+/* Enquiry page: administrators correct the email and mobile number in their tiles (counsellors see text) */
+.eq-edit input{display:block;width:100%;box-sizing:border-box;margin:0;padding:8px 10px;border:1px solid #E2D3C8;border-radius:10px;background:#fff;font:inherit;font-size:14.5px;color:#3B2A2E}
+.eq-edit input:focus{outline:none;border-color:#7A1E2C;box-shadow:0 0 0 3px rgba(122,30,44,.15)}

@@ -556,7 +556,8 @@ class EnquiryAdminTests(TestCase):
                      'href="mailto:karma@example.com"', "Nobody yet"):
             self.assertContains(r, text)
         r = self.client.post(url, {"status": "contacted", "assigned_to": self.boss.pk, "staff_notes": "Called.",
-                                   "full_name": "Changed", "_save": "Save"})
+                                   "full_name": "Changed", "email": self.e.email, "phone": self.e.phone,
+                                   "_save": "Save"})
         self.assertEqual(r.status_code, 302)
         self.e.refresh_from_db()
         self.assertEqual((self.e.status, self.e.assigned_to, self.e.staff_notes, self.e.full_name),
@@ -906,9 +907,25 @@ class StageTakesOnTests(TestCase):
 
     def post(self, user, **data):
         self.client.login(username=user, password="a-long-password-123")
-        body = {"status": "new", "assigned_to": "", "staff_notes": ""}
+        body = {"status": "new", "assigned_to": "", "staff_notes": "", "email": self.e.email, "phone": self.e.phone}
         body.update(data)
         return self.client.post(reverse("admin:core_enquiry_change", args=[self.e.pk]), body)
+
+    def test_only_administrators_correct_email_and_phone(self):
+        url = reverse("admin:core_enquiry_change", args=[self.e.pk])
+        self.post("coun2", status="new", email="wrong@example.com", phone="+61400000000")  # ignored for counsellors
+        self.e.refresh_from_db()
+        self.assertEqual((self.e.email, self.e.phone), ("u@example.com", "+61412345678"))
+        self.assertNotContains(self.client.get(url), 'name="email"')
+        self.post("boss2", email=" Una.S@Example.com ", phone="+975 17 123 456")
+        self.e.refresh_from_db()
+        self.assertEqual((self.e.email, self.e.phone), ("una.s@example.com", "+97517123456"))
+        self.assertTrue(self.e.events.filter(kind="contact", text__contains="u@example.com").exists())
+        r = self.post("boss2", email="not-an-email", phone="12345")
+        self.assertEqual(r.status_code, 200)  # shown again with the errors
+        self.assertContains(r, "Enter a valid email address, for example name@gmail.com.")
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.email, "una.s@example.com")
 
     def test_counsellor_takes_on(self):
         self.post("coun2", status="contacted")
@@ -1028,14 +1045,26 @@ class HandoverTests(TestCase):
         r = self.client.get(reverse("admin:core_enquiry_change", args=[self.e.pk]))
         self.assertContains(r, 'name="assigned_to"')
         self.client.post(reverse("admin:core_enquiry_change", args=[self.e.pk]),
-                         {"status": "new", "assigned_to": self.b.pk, "staff_notes": ""})
+                         {"status": "new", "assigned_to": self.b.pk, "staff_notes": "", "email": self.e.email,
+                          "phone": self.e.phone})
         self.e.refresh_from_db()
         self.assertEqual(self.e.assigned_to, self.b)
         self.assertTrue(self.e.events.filter(text__contains="Counsellor changed to Sonam").exists())
 
 
+class CollegeActionTests(TestCase):
+    def test_no_action_row(self):
+        from django.contrib.auth.models import User
+        Institution.objects.create(name="Royal Thimphu College", short_name="RTC")
+        self.client.force_login(User.objects.create_superuser("colb", "cb@example.com", "a-long-password-123"))
+        r = self.client.get(reverse("admin:core_institution_changelist"))
+        self.assertContains(r, "Royal Thimphu College")
+        self.assertNotContains(r, "action-checkbox")
+        self.assertNotContains(r, "delete_selected")
+
+
 class EnquiryDeleteTests(TestCase):
-    """Only administrators can delete enquiries, even if a counsellor has every enquiry permission."""
+    """Nobody deletes enquiries in the admin: not counsellors with every enquiry permission, not administrators."""
 
     def test_no_delete_action_and_no_status_column_on_all(self):
         from django.contrib.auth.models import User
@@ -1050,7 +1079,10 @@ class EnquiryDeleteTests(TestCase):
         self.assertContains(self.client.get(url + "?status__exact=new"), "column-status")  # other tabs keep it
         self.client.post(url, {"action": "delete_selected", "_selected_action": [e.pk], "post": "yes"})
         self.assertTrue(Enquiry.objects.filter(pk=e.pk).exists())  # sent by hand, still refused
-        self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])), "Delete enquiry")
+        self.assertNotContains(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])), "Delete enquiry")
+        self.assertEqual(self.client.get(reverse("admin:core_enquiry_delete", args=[e.pk])).status_code, 403)
+        self.client.post(reverse("admin:core_enquiry_delete", args=[e.pk]), {"post": "yes"})
+        self.assertTrue(Enquiry.objects.filter(pk=e.pk).exists())  # administrators can't delete one either
 
     def test_counsellor_cannot_delete(self):
         from django.contrib.auth.models import Permission, User
@@ -1064,9 +1096,6 @@ class EnquiryDeleteTests(TestCase):
         self.assertEqual(self.client.get(reverse("admin:core_enquiry_delete", args=[e.pk])).status_code, 403)
         self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist"), follow=True), "delete_selected")
         self.assertNotContains(self.client.get(reverse("admin:core_enquiry_changelist"), follow=True), "action-checkbox")  # no Action bar or tick boxes
-        boss = User.objects.create_superuser("bossd", "bd@example.com", "a-long-password-123")
-        self.client.force_login(boss)
-        self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])), "Delete enquiry")
 
 
 class DocumentTests(TestCase):
