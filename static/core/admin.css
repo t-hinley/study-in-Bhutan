@@ -747,15 +747,14 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .sa-grid tbody tr:hover{background:#FFF8F1}
 .sa-grid input[type=checkbox]{width:20px;height:20px;margin:0;cursor:pointer}
 .sa-more{margin-top:16px}
-/* Enquiry page: administrators correct the email or mobile only after pressing the pencil (decided) */
-.eq-edit{position:relative}
-.eq-ed>summary{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:5px;height:28px;min-width:28px;padding:0 7px;border:1px solid transparent;border-radius:8px;color:#7A1E2C;font-size:12.5px;font-weight:700;cursor:pointer;list-style:none;box-sizing:border-box;justify-content:center}
-.eq-ed>summary::-webkit-details-marker{display:none}
-.eq-ed>summary:hover,.eq-ed>summary:focus-visible{background:#fff;border-color:#E2D3C8;outline:none}
-.eq-ed>summary:focus-visible{box-shadow:0 0 0 3px rgba(122,30,44,.15)}
-.eq-ed>summary svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.eq-ed>summary span{display:none}
-.eq-ed[open]>summary svg{display:none}
-.eq-ed[open]>summary span{display:inline}
-.eq-edit:has(.eq-ed[open]) .eq-ed-view{display:none}
-.eq-edit .eq-ed-view{display:block;padding-right:30px;overflow-wrap:anywhere}
+/* Enquiry page: administrators correct the email or mobile only after pressing the pencil beside the name (decided) */
+.eq-name-ed{display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding:4px 10px;border:1px solid #E2D3C8;border-radius:99px;background:#fff;color:#7A1E2C;font:inherit;font-size:12.5px;font-weight:700;vertical-align:4px;cursor:pointer}
+.eq-name-ed:hover{background:#7A1E2C;border-color:#7A1E2C;color:#fff}
+.eq-name-ed:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(122,30,44,.2)}
+.eq-name-ed svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.eq-name-ed .eq-ne-off,.eq-name-ed[aria-expanded="true"] .eq-ne-on,.eq-name-ed[aria-expanded="true"] svg{display:none}
+.eq-name-ed[aria-expanded="true"] .eq-ne-off{display:inline}
+.eq-edit .eq-ed-view{display:block;overflow-wrap:anywhere}
+.eq-edit .eq-ed-box{display:none}
+#eq-contact.is-editing .eq-ed-view{display:none}
+#eq-contact.is-editing .eq-ed-box{display:block}

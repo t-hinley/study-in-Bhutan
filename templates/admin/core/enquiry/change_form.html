@@ -26,7 +26,7 @@ View-only users get the standard page.{% endcomment %}
     <section class="ia-card eq-head">
       <span class="eq-av" aria-hidden="true">{{ e.full_name|slice:":1"|upper }}</span>
       <div class="eq-who">
-        <h2 class="eq-name">{{ e.full_name }}</h2>
+        <h2 class="eq-name">{{ e.full_name }}{% if f.email %}<button type="button" class="eq-name-ed" data-contact-edit aria-controls="eq-contact" aria-expanded="{% if f.email.errors or f.phone.errors %}true{% else %}false{% endif %}" title="Correct the email or mobile number" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span class="eq-ne-on">Edit</span><span class="eq-ne-off">Cancel</span></button>{% endif %}</h2>
         <p class="eq-sub">{{ e.subject }}</p>
         <p class="eq-meta">Received {{ e.created_at|date:"j M Y, g:i a" }}{% if e.updated_at and e.updated_at|date:"YmdHi" != e.created_at|date:"YmdHi" %} · updated {{ e.updated_at|date:"j M Y, g:i a" }}{% endif %}</p>
       </div>
@@ -37,17 +37,17 @@ View-only users get the standard page.{% endcomment %}
       <span class="eq-stage st-{{ e.status }}">{{ e.get_status_display }}</span>
     </section>
 
-    <section class="ia-card">
+    <section class="ia-card{% if f.email.errors or f.phone.errors %} is-editing{% endif %}" id="eq-contact">
       <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.3-3.6 4.3-5.5 8-5.5s6.7 1.9 8 5.5"/></svg></span>Contact details</h2>
       <div class="ua-sgrid">
         {% if f.email %}<div class="ua-stile eq-edit"><span class="ua-slabel">Email</span>
           <span class="eq-ed-view"><a href="mailto:{{ e.email }}">{{ e.email }}</a></span>
-          <details class="eq-ed" data-inline-edit data-orig="{{ e.email }}"{% if f.email.errors %} open{% endif %}><summary title="Correct the email" aria-label="Correct the email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Cancel</span></summary>{{ f.email }}</details>
+          <span class="eq-ed-box" data-orig="{{ e.email }}">{{ f.email }}</span>
           {% if f.email.errors %}<div class="ia-err">{{ f.email.errors|join:" " }}</div>{% endif %}</div>
         {% else %}<div class="ua-stile"><span class="ua-slabel">Email</span><a href="mailto:{{ e.email }}">{{ e.email }}</a></div>{% endif %}
         {% if f.phone %}<div class="ua-stile eq-edit"><span class="ua-slabel">Mobile number</span>
           <span class="eq-ed-view">{% if e.phone %}<a href="tel:{{ e.phone }}">{{ e.phone }}</a>{% else %}<span class="eq-none">Not given</span>{% endif %}</span>
-          <details class="eq-ed" data-inline-edit data-orig="{{ e.phone }}"{% if f.phone.errors %} open{% endif %}><summary title="Correct the mobile number" aria-label="Correct the mobile number"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Cancel</span></summary>{{ f.phone }}</details>
+          <span class="eq-ed-box" data-orig="{{ e.phone }}">{{ f.phone }}</span>
           {% if f.phone.errors %}<div class="ia-err">{{ f.phone.errors|join:" " }}</div>{% endif %}</div>
         {% else %}<div class="ua-stile"><span class="ua-slabel">Mobile number</span>{% if e.phone %}<a href="tel:{{ e.phone }}">{{ e.phone }}</a>{% else %}<span class="eq-none">Not given</span>{% endif %}</div>{% endif %}
         <div class="ua-stile"><span class="ua-slabel">Country of residence</span>{{ e.residence|default:"Not given" }}</div>

@@ -224,10 +224,11 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   download `<pk>/documents/<id>/` (`document_download`: staff who can view enquiries, attachment, no-store). Uploads and
   deletes go into History. Nginx `client_max_body_size 12m`.
   Only the progress boxes can be changed (the student's details come from the form), except that administrators can
-  correct the email and mobile number in their "Contact details" tiles, only after pressing the tile's pencil (decided:
-  the tile shows the saved value as a link with a pencil top right (`<details class="eq-ed" data-inline-edit>`, the
-  pencil is its summary); the pencil opens the box with the cursor in it and turns into "Cancel", which closes it and
-  puts the saved value back (`admin_ui.js`); after an error the box stays open; a student may type them wrongly;
+  correct the email and mobile number in their "Contact details" tiles, only after pressing the one pencil "Edit"
+  button beside the student's name in the header card (decided: not a pencil per tile; `data-contact-edit`, shown by
+  `admin_ui.js`, so it needs JavaScript): the tiles show the saved values as links; Edit opens both boxes
+  (`#eq-contact.is-editing`, `.eq-ed-box`) with the cursor in the email and turns into "Cancel", which closes them and
+  puts the saved values back; after an error they start open; a student may type them wrongly;
   checked with the website form's email rule and as +country code numbers; counsellors see them read only; each
   correction goes into History, "Email corrected from ... to ...", a purple pencil, and to Airtable). On phones the student's
   details come first. View-only users get the standard page.
