@@ -1037,6 +1037,21 @@ class HandoverTests(TestCase):
 class EnquiryDeleteTests(TestCase):
     """Only administrators can delete enquiries, even if a counsellor has every enquiry permission."""
 
+    def test_no_delete_action_and_no_status_column_on_all(self):
+        from django.contrib.auth.models import User
+        boss = User.objects.create_superuser("delb", "db@example.com", "a-long-password-123")
+        e = Enquiry.objects.create(full_name="Una Student", email="u@example.com", phone="+61412345678", citizenship="India")
+        self.client.force_login(boss)
+        url = reverse("admin:core_enquiry_changelist")
+        r = self.client.get(url)
+        self.assertNotContains(r, "delete_selected")
+        self.assertNotContains(r, "action-checkbox")  # no Action bar while Airtable is off
+        self.assertNotContains(r, "column-status")  # All tab: no Status column
+        self.assertContains(self.client.get(url + "?status__exact=new"), "column-status")  # other tabs keep it
+        self.client.post(url, {"action": "delete_selected", "_selected_action": [e.pk], "post": "yes"})
+        self.assertTrue(Enquiry.objects.filter(pk=e.pk).exists())  # sent by hand, still refused
+        self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])), "Delete enquiry")
+
     def test_counsellor_cannot_delete(self):
         from django.contrib.auth.models import Permission, User
         c = User.objects.create_user("delc", "d@example.com", "a-long-password-123", is_staff=True)

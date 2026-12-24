@@ -78,7 +78,7 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
     change_form_template = "admin/core/enquiry/change_form.html"
     list_display = ("full_name", "subject_cell", "citizenship", "status", "assigned_to", "created_at")
     list_filter = ("status", AssignedFilter, "field", "level", "created_at")
-    actions = ["delete_selected", send_to_airtable]  # administrators only (get_actions)
+    actions = [send_to_airtable]  # administrators only, and only with Airtable (get_actions); no delete action (decided)
     list_editable = ("status",)
     search_fields = ("full_name", "email", "phone", "program_name", "citizenship")
     list_tabs = (("All", {}, ""), ("New", {"status__exact": Enquiry.NEW}, "warn"), ("Assigned to me", {"assigned": "me"}, ""),
@@ -363,8 +363,28 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
         return request.user.is_superuser  # only administrators delete enquiries, whatever access a counsellor has
 
     def get_actions(self, request):
-        # Counsellors get no "Action: ... Go" bar or tick boxes on the list (decided); administrators keep it.
-        return super().get_actions(request) if request.user.is_superuser else {}
+        """No "Delete selected" on the list (decided: so nobody deletes enquiries by accident; an administrator can
+        still delete one from its page). The only action, "Send ... to Airtable again", is for administrators once
+        Airtable is in use; with no action there is no "Action: ... Go" bar or tick boxes (counsellors never have it)."""
+        if not request.user.is_superuser or not (
+                airtable.is_configured() or Enquiry.objects.exclude(airtable_status=Enquiry.SyncStatus.OFF).exists()):
+            return {}
+        actions = super().get_actions(request)
+        actions.pop("delete_selected", None)
+        return actions
+
+    def get_list_display(self, request):
+        # Administrators' All tab has no Status column (decided); the other tabs keep it, with its Stage box.
+        from .list_filters import _params
+        if request.user.is_superuser and not _params(request):
+            return tuple(f for f in self.list_display if f != "status")
+        return self.list_display
+
+    def get_changelist_instance(self, request):
+        cl = super().get_changelist_instance(request)
+        if "status" not in cl.list_display:
+            cl.list_editable = ()  # no Stage box, so no Save button either
+        return cl
 
     def get_list_filter(self, request):
         # Administrators can list the enquiries whose Airtable copy failed (the dashboard card links here).
