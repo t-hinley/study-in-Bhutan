@@ -86,13 +86,17 @@ class EnquiryAdmin(FilterBarMixin, admin.ModelAdmin):
     primary_filters = ("status", "assigned", "field", "level")
 
     def get_list_tabs(self, request):
-        """Counsellors get no All tab (decided: it confused them); New comes first and opens by default."""
-        return self.list_tabs if request.user.is_superuser else self.list_tabs[1:]
+        """Counsellors get Nobody yet, Assigned to me and Offered to me only (design option A, decided: All and New
+        repeated the other tabs and confused them); Nobody yet opens by default. Stages are picked with the Stage filter."""
+        if request.user.is_superuser:
+            return self.list_tabs
+        tabs = {tab[0]: tab for tab in self.list_tabs}
+        return tuple(tabs[k] for k in ("Nobody yet", "Assigned to me", "Offered to me"))
 
     def changelist_view(self, request, extra_context=None):
         if request.method == "GET" and not request.GET and not request.user.is_superuser:
             from django.shortcuts import redirect
-            return redirect(f"{request.path}?status__exact={Enquiry.NEW}")  # counsellors start on New
+            return redirect(f"{request.path}?assigned=none")  # counsellors start on Nobody yet
         return super().changelist_view(request, extra_context)
 
     filter_titles = {"status": "Stage", "field": "Study area", "level": "Level", "created_at": "Received"}

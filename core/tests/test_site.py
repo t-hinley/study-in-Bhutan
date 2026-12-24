@@ -915,14 +915,14 @@ class StageTakesOnTests(TestCase):
         self.e.refresh_from_db()
         self.assertEqual(self.e.assigned_to, self.c)
 
-    def test_counsellors_start_on_new_with_no_all_tab(self):
+    def test_counsellors_start_on_nobody_yet_with_three_tabs(self):
         url = reverse("admin:core_enquiry_changelist")
         self.client.login(username="coun2", password="a-long-password-123")
         r = self.client.get(url)
-        self.assertRedirects(r, url + "?status__exact=new")
-        tabs = [t["label"] for t in self.client.get(url + "?status__exact=new").context["fb_tabs"]]
-        self.assertEqual(tabs, ["New", "Assigned to me", "Nobody yet", "Offered to me"])
-        self.assertEqual(self.client.get(url + "?assigned=me").status_code, 200)  # other tabs are not redirected
+        self.assertRedirects(r, url + "?assigned=none")
+        tabs = [t["label"] for t in self.client.get(url + "?assigned=none").context["fb_tabs"]]
+        self.assertEqual(tabs, ["Nobody yet", "Assigned to me", "Offered to me"])
+        self.assertEqual(self.client.get(url + "?status__exact=new").status_code, 200)  # the Stage filter still works
         self.client.login(username="boss2", password="a-long-password-123")
         r = self.client.get(url)
         self.assertEqual(r.status_code, 200)  # administrators keep All
