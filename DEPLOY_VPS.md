@@ -49,13 +49,13 @@ sudo ufw status
 
 Once the domain points to the server, Nginx shows "404 Not Found" for it until a site is set up. To show a
 "Coming soon" page instead (logo, a short message, email and phone; plain files, no Django or database), after
-Step 3 (the code is in `/srv/studyinbhutan`). Replace `sdeducation.co` with your domain:
+Step 3 (the code is in `/srv/studyinbhutan`). Replace `studyinbhutan.com` with your domain:
 
 ```bash
 sudo mkdir -p /var/www/studyinbhutan-soon
 sudo cp /srv/studyinbhutan/deploy/coming-soon/* /var/www/studyinbhutan-soon/
 sudo cp /srv/studyinbhutan/deploy/nginx-coming-soon.conf /etc/nginx/sites-available/studyinbhutan-soon
-sudo sed -i 's/YOUR-DOMAIN/sdeducation.co/g' /etc/nginx/sites-available/studyinbhutan-soon
+sudo sed -i 's/YOUR-DOMAIN/studyinbhutan.com/g' /etc/nginx/sites-available/studyinbhutan-soon
 sudo ln -s /etc/nginx/sites-available/studyinbhutan-soon /etc/nginx/sites-enabled/studyinbhutan-soon
 sudo nginx -t
 ```
@@ -64,10 +64,10 @@ Only if it says `syntax is ok` and `test is successful`:
 
 ```bash
 sudo systemctl reload nginx
-sudo certbot --nginx -d sdeducation.co -d www.sdeducation.co
+sudo certbot --nginx -d studyinbhutan.com -d www.studyinbhutan.com
 ```
 
-(choose **Redirect** if asked). The page now opens with a padlock at https://sdeducation.co, and every address on
+(choose **Redirect** if asked). The page now opens with a padlock at https://studyinbhutan.com, and every address on
 the domain shows it.
 
 **Launch day** (after Steps 4-7, with the real site's Nginx file made in Step 8 but not yet linked): only one of
@@ -83,11 +83,26 @@ Only if the test is successful:
 
 ```bash
 sudo systemctl reload nginx
-sudo certbot --nginx -d sdeducation.co -d www.sdeducation.co
+sudo certbot --nginx -d studyinbhutan.com -d www.studyinbhutan.com
 ```
 
 Certbot finds the certificate it already has: choose **Attempt to reinstall this existing certificate**, then
 **Redirect**. To go back to the coming soon page, swap the two links the other way round and reload Nginx.
+
+## SD Education's Coming soon page on sdeducation.co
+
+`sdeducation.co` belongs to SD Education. Until its website is on the server it shows SD Education's own
+Coming soon page (`deploy/sdeducation-soon/`: logo, name, tagline, no contact details), using the Coming soon
+Nginx file and certificate already made for it:
+
+```bash
+sudo mkdir -p /var/www/sdeducation-soon
+sudo cp /srv/studyinbhutan/deploy/sdeducation-soon/* /var/www/sdeducation-soon/
+sudo sed -i 's#/var/www/studyinbhutan-soon#/var/www/sdeducation-soon#' /etc/nginx/sites-available/studyinbhutan-soon
+sudo nginx -t
+```
+
+Only if the test is successful: `sudo systemctl reload nginx`.
 
 ## Step 2 – Install the tools (does not touch existing sites)
 
