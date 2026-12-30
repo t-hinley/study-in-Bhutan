@@ -568,7 +568,8 @@ details p{margin:8px 0 0}
 a:hover{color:#d24a0e}
 .tstrip{background:#ea5a16;color:#fff}.tstrip a,.tstrip-r{color:#fff}.tstrip svg{color:#fff;stroke:#fff}
 .cta2{background:radial-gradient(circle at 88% 0,rgba(255,255,255,.18),transparent 40%),linear-gradient(120deg,#f26a21,#ea5a16 55%,#d24a0e)}
-.cta2-mtn{fill:rgba(10,38,66,.10)}
+.cta2-mtn{height:clamp(70px,8vw,120px);fill:none}
+.cta2-text,.cta2-btn{z-index:1}
 .cta2 .btn.saf{background:#0a2642;border-color:#0a2642;color:#fff}.cta2 .btn.saf:hover{background:#061a2e;border-color:#061a2e}
 .ftile-ask{background:radial-gradient(circle at 100% 0,rgba(255,255,255,.2),transparent 45%),linear-gradient(150deg,#f26a21,#d24a0e)}
 .ftile-ask:hover,.ftile-ask:focus-within{box-shadow:0 16px 34px rgba(210,74,14,.3)}
