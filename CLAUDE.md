@@ -136,16 +136,17 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   the next slide comes when it ends, at most 30 seconds; a video that fails or takes over 20 seconds to be ready is skipped. On the home page (`home.html`, `.hs-*` in `site.css`,
   `site.js` `data-hero-slides`): each slide's photo or video fades in (decided, December 2026: right to left was tried and the fade
   brought back), with its pill (the college's round logo, name and town, or a
-  star and the label, "News" when empty) and headline; the search box stays put (text slides share one grid cell; the text
-  fades in a moment later); no progress line along the bottom (removed, decided); the home page's own first photo 5 seconds (`FIRST_MS`, decided December 2026), every other photo slide 3 seconds (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
-  fails is skipped); it waits while the tab is hidden or the search box is in use. Without JavaScript, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
+  star and the label, "News" when empty) and headline; the text slides share one grid cell, so nothing below moves (the text
+  fades in a moment later; on phones and upright tablets a slide with its words off shows the home page's own heading under it); no progress line along the bottom (removed, decided); the home page's own first photo 5 seconds (`FIRST_MS`, decided December 2026), every other photo slide 3 seconds (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
+  fails is skipped); it waits while the tab is hidden or the search card is in use. Without JavaScript, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
 - Hero photo shape (decided, December 2026: photos and videos looked zoomed and soft): laptops and desktops: the hero
-  grows to 16:9 of the width plus a navy search strip (`--hs-strip`, 108px; never taller than the screen below the
-  header): the search box sits on that strip under the picture, not over it (decided, December 2026: words at the bottom
-  of a slide's video were hidden behind it), the heading stays at the bottom of the picture (`align-content:end`); a video keeps its bottom in view and the top is trimmed (`.hs-video` `object-position:center bottom`,
-  decided: words along the bottom of a college video were cut off); the picture's shading is light (a slight fade at the
-  bottom, darker on the left for the heading) and a slide with its words switched off has none (`.hero.is-plain`, set by
-  `site.js` when the slide's text is empty); phones and upright tablets (760px and under, or
+  is the picture only, 16:9 of the width (`min-height:min(56.25vw, 100svh - 143px)`, never taller than the screen below
+  the header), the heading at the bottom of the picture (`align-content:end`). The search card is not in the hero
+  (decided, December 2026: it covered the bottom of slides, then sat on a navy strip): it sits under the slideshow, before
+  "Why choose Bhutan" (`.hsearch` in `home.html`, a centred white card with a soft shadow). A video keeps its bottom in
+  view and the top is trimmed (`.hs-video` `object-position:center bottom`, decided: words along the bottom of a college
+  video were cut off); the picture's shading is light (a slight fade at the bottom, darker on the left for the heading)
+  and a slide with its words switched off has none (`.hero.is-plain`, set by `site.js` when the slide's text is empty); phones and upright tablets (760px and under, or
   portrait up to 1100px): the whole photo or video as a 16:9 band on top fading into the navy, heading and search below
   it. The slide page asks for 16:9 photos of at least 1920 × 1080 (2400 × 1350 sharpest) and full HD video, and warns
   when the chosen photo is smaller (`data-photo-small`, `.hsl-small`; it can still be saved).
@@ -162,7 +163,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   setting (Windows "Animation effects" off, etc.), because visitors can't be asked to change it: the slideshow,
   card hover lifts, FAQ slide-open and the other animations run for everyone; `site.css` and `site.js` have no
   `prefers-reduced-motion` rules (don't add them back without asking). The admin pages keep theirs.
-- Home hero: "What would you like to study?" + level + Explore (no text search); its heading and line sit higher on the photo while the search box stays at the bottom where it was (decided; `.hero .in>.search` margin makes up the difference, same photo height; the left side of the photo darker for reading).
+- Home search card: "What would you like to study?" + level + Explore (no text search), under the slideshow (`.hsearch`, see Hero photo shape); the left side of the photo darker for reading the heading.
 - Study area page `/programs/<area slug>/` (`views.area`, `core/area.html`, `models.field_slug`/`field_from_slug`):
   header panel (area icon in its colour, "Study <area> at N colleges in Bhutan, at <levels> level", fact chips with
   intakes), "Where you can study it" college cards (levels in this area, link to the college's website), "Enquire about <area>" (form with the area
