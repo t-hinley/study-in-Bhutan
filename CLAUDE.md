@@ -380,7 +380,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   amounts change yearly)), then a maroon link card to that page (`_intl_link.html`, the university's round logo, new
   tab, the whole card is the link, no buttons). Also on the RUB university page, not on college pages. The address is
   `content.INTL_URLS` (by university slug); check RUB's page each year and update the summary if it changes.
-- Home closing call to action (`.cta2*`): a full-width maroon strip (not a card, decided) with faint mountains along the bottom, "Ready to
+- Home closing call to action (`.cta2*`): a full-width orange strip (not a card, decided) with a layered mountain range along the bottom (decided: the old single outline looked too simple; an inline SVG `.cta2-mtn` in `home.html`, three ridges with soft fades (far white, nearer navy), snow on the far peaks, the tall peaks on the right away from the text, stretched to the band with `preserveAspectRatio="none"`), "Ready to
   start your application?", a line, three ticked points (Free of charge, Documents checked, We apply with you) and one
   saffron "Explore study areas" button (full width on phones). Kept compact (decided): `.band.cta2` padding 28-48px, the footer columns 28-40px above and 22-32px below.
 - Logo (decided: the site owner's logo, December 2026; transparent pictures in `static/core/`): header (`base.html`
