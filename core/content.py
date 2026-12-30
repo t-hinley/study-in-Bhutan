@@ -44,6 +44,7 @@ def _social():
 SOCIAL = _social()
 
 WHY = [
+    ("Affordable tuition fees", ""),  # heading only (December 2026); fees are on RUB's page, not here
     ("Taught in English", "English is the language of instruction in Bhutan's universities and colleges, so you can "
      "start your degree without learning a new language first. You'll pick up some Dzongkha along the way."),
     ("A country built on wellbeing", "Gross National Happiness guides national policy. Students in business, "
@@ -62,6 +63,7 @@ WHY = [
 # Icons for the "Why choose Bhutan" headings (design B, decided December 2026: headings only, no paragraphs). SVG
 # paths drawn on a 24 x 24 grid, shown in yellow lines on a navy square.
 WHY_ICONS = {
+    "Affordable tuition fees": '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
     "Taught in English": '<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c-1 4-4 7-7 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',
     "A country built on wellbeing": '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
     "A living lab for the environment": '<path d="M12 21v-8M12 13c-4 0-7-3-7-8 4 0 7 3 7 8zM12 13c3 0 6-2.5 6-6.5-3.2 0-6 2.5-6 6.5z"/>',
