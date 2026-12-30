@@ -135,8 +135,11 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `site.js` `data-hero-slides`): each slide's photo fades in with its pill (the college's round logo, name and town, or a
   star and the label, "News" when empty) and headline; the search box stays put (text slides share one grid cell); a
   yellow line along the bottom fills during each slide; every 3 seconds for a photo slide (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
-  fails is skipped); it waits while the tab is hidden or the search box is in use. Without JavaScript, with reduced
-  motion, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
+  fails is skipped); it waits while the tab is hidden or the search box is in use. Without JavaScript, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
+- Animations on every device (decided, December 2026): the public website ignores the device's "reduce motion"
+  setting (Windows "Animation effects" off, etc.), because visitors can't be asked to change it: the slideshow, fades,
+  card hover lifts, FAQ slide-open and the other animations run for everyone; `site.css` and `site.js` have no
+  `prefers-reduced-motion` rules (don't add them back without asking). The admin pages keep theirs.
 - Home hero: "What would you like to study?" + level + Explore (no text search); its heading and line sit higher on the photo while the search box stays at the bottom where it was (decided; `.hero .in>.search` margin makes up the difference, same photo height; the left side of the photo darker for reading).
 - Study area page `/programs/<area slug>/` (`views.area`, `core/area.html`, `models.field_slug`/`field_from_slug`):
   header panel (area icon in its colour, "Study <area> at N colleges in Bhutan, at <levels> level", fact chips with

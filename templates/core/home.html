@@ -4,7 +4,7 @@
 admin's "Home page slides" (a college or a promotion: a photo or a short video, small label, headline; no buttons,
 decided). A video slide plays muted from the start and moves on when it ends (at most 30 seconds). It changes by
 itself every 3 seconds (a video slide when its video ends) (site.js data-hero-slides, no arrows or dots, decided); the search box stays. Without JavaScript
-or with reduced motion only the first slide shows; later photos load one slide ahead.{% endcomment %}
+only the first slide shows (with reduced motion too it runs, decided); later photos load one slide ahead.{% endcomment %}
 <header class="hero{% if slides %} has-slides{% endif %}" id="top"{% if slides %} data-hero-slides{% endif %}>
   <img class="bgimg hs-img is-on" src="{% static 'images/bhutan-campus.jpg' %}" alt="A red-roofed campus on a forested ridge below mountains in Bhutan">
   {% for s in slides %}{% if s.video %}<video class="bgimg hs-img hs-photo hs-video" muted playsinline preload="none" data-src="{{ s.video_url }}"{% if s.photo %} data-poster="{{ s.photo_url }}"{% endif %} aria-hidden="true"></video>{% else %}<img class="bgimg hs-img hs-photo" data-src="{{ s.photo_url }}" alt="">{% endif %}
