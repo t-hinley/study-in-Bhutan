@@ -376,7 +376,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `.fact-t`) is typed out letter by letter when it comes into view (no cursor, decided), once (decided,
   December 2026; `data-typewriter` in `site.js`, `.tw-c` in `site.css`: the letters are spans already in place but
   invisible, so nothing moves; an `.sr-only` copy for screen readers; plain text again when done; points coming into
-  view together start 0.35 s apart; without JavaScript the text just shows). The intro paragraph is not animated. 4 a row on wide screens (decided;
+  view together start 0.25 s apart; heading 25 ms and text 9 ms a letter, about 2 seconds a point; without JavaScript the text just shows). The intro paragraph is not animated. 4 a row on wide screens (decided;
   6 points = 4 + 2, leaving room beside the second row, e.g. for a promotional video), 2 under 1000px, 1 under 560px.
   On wide screens the two points beside the video sit in the middle of its height (decided), not at its top.
 - Home page video: `HomeVideo` (one row, migration 0008; admin "Home page video" under Settings opens it straight away,

@@ -305,7 +305,7 @@ document.addEventListener("DOMContentLoaded", function () {
         var c = document.createElement("span"); c.className = "tw-c"; c.textContent = ch; vis.appendChild(c);
       });
       el.textContent = ""; el.appendChild(sr); el.appendChild(vis);
-      parts.push({ el: el, text: text, chars: vis.children, card: i, ms: j ? 14 : 38 });
+      parts.push({ el: el, text: text, chars: vis.children, card: i, ms: j ? 9 : 25 });
     });
   });
   function type(part, done) {
@@ -328,7 +328,7 @@ document.addEventListener("DOMContentLoaded", function () {
       var list = cards[Array.prototype.indexOf.call(els, e.target)] || [];
       setTimeout(function () {
         (function next(m) { if (m < list.length) type(list[m], function () { next(m + 1); }); })(0);
-      }, batch++ * 350);
+      }, batch++ * 250);
     });
   }, { threshold: 0.5 });
   els.forEach(function (el) { io.observe(el); });
