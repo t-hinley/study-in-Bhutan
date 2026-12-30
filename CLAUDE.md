@@ -381,13 +381,15 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
   maroon left edge. All start closed (decided); opening one closes the others (`<details name="faq">`); it slides open where the
   browser supports it. No buttons or links in this section (decided). One column under 900px.
-- Home "Why choose Bhutan" (`#why`, `.facts`/`.fact`, points from `content.WHY`): each point (heading, then its text in
-  `.fact-t`) is typed out letter by letter when it comes into view (no cursor, decided), once (decided,
-  December 2026; `data-typewriter` in `site.js`, `.tw-c` in `site.css`: the letters are spans already in place but
-  invisible, so nothing moves; an `.sr-only` copy for screen readers; plain text again when done; points coming into
-  view together start 0.25 s apart; heading 25 ms and text 9 ms a letter, about 2 seconds a point; without JavaScript the text just shows). The intro paragraph is not animated. 4 a row on wide screens (decided;
-  6 points = 4 + 2, leaving room beside the second row, e.g. for a promotional video), 2 under 1000px, 1 under 560px.
-  On wide screens the two points beside the video sit in the middle of its height (decided), not at its top.
+- Home "Why choose Bhutan" (`#why`): the intro paragraph, then design B (decided from two mock-ups, December 2026: the
+  points' paragraphs removed, headings only): each heading (`content.WHY` titles; the texts stay in `content.py`,
+  unused) with a yellow line icon on a navy square (`content.WHY_ICONS`, `.whyb-ic`), between thin lines (`.whyb`,
+  `.whyb-list` in `site.css`). Full screen: the video on the left and all six headings in one column on its right, the
+  pair centred in the section (decided, `.whyb.has-video`); no video: the headings in two columns; under 1000px the video
+  on top and the headings two a row below it; under 560px one column. Each heading is typed out letter by letter when it
+  comes into view (no cursor, decided), once (`data-typewriter` in `site.js`, `.tw-c` in `site.css`: the letters are
+  spans already in place but invisible, so nothing moves; an `.sr-only` copy for screen readers; plain text again when
+  done; headings coming into view together start 0.25 s apart, 25 ms a letter; without JavaScript the text just shows).
 - Home page video: `HomeVideo` (one row, migration 0008; admin "Home page video" under Settings opens it straight away,
   `HomeVideoAdmin`, `admin/core/homevideo/change_form.html`). Two sources, both kept (decided; `source`, migration 0012):
   "Play from" as two option cards (Uploaded video / Facebook link: icon and title only, no line under them (decided); the chosen one maroon with a tick, the other's boxes
@@ -404,8 +406,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   buttons and the two pictures line up (decided; CSS subgrid rows); 16:9 preview,
   `data-cover-editor`; PNG/JPG/WebP up to 2 MB, `validate_logo`, `covers/`, served by `/video-cover/` only while shown;
   none = the home page photo).
-  On the home page (`core/_home_video.html`, `.whyvid*`; redesigned, decided) it spans two columns beside the second
-  row of Why choose Bhutan (full width under 1000px). It must read as a video at first glance (decided): one rounded
+  On the home page (`core/_home_video.html`, `.whyvid*`; redesigned, decided) it sits on the left of the Why choose
+  Bhutan headings (full width above them under 1000px). It must read as a video at first glance (decided): one rounded
   frame with our cover, a "Video" badge with a red dot top left, a saffron play button (64px, 52px on phones, decided) with a soft pulse and
   "Play video" under it, the title, and a player-style bar along the bottom (play icon, track with a saffron
   dot, 0:00, sound and full-screen icons; decoration only, `.whyvid-bar`). On phones "Play video"

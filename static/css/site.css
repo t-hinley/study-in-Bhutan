@@ -100,18 +100,14 @@ nav.top .links a{font-weight:600;font-size:17px;color:#3b2a2e;padding:8px 0}
 .search{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;background:#fff;padding:10px;border-radius:14px;box-shadow:0 8px 0 rgba(10,38,66,.35);max-width:900px}
 .search .btn{margin:0}
 /* why */
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px;margin-top:20px}
-.fact{border-top:4px solid var(--saf);padding-top:14px}
-/* Home "Why choose Bhutan": the intro, each point's text and the note under them are justified (hyphens keep the gaps even in narrow columns). */
-#why .lead,#why .fact,#why .note{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
-#why .fact b{text-align:left}
+/* Home "Why choose Bhutan": the intro and the note under it are justified (hyphens keep the gaps even in narrow columns). */
+#why .lead,#why .note{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 /* Typing animation (decided, December 2026): each point's heading, then its text, appear as if typed when the section
    scrolls into view (site.js data-typewriter); the intro paragraph above stays as it is. The letters are in place from
    the start (only invisible), so nothing on the page moves; screen readers get the whole text (.sr-only copy). */
 .tw-c{opacity:0}
 .tw-c.is-on{opacity:1}
 
-.fact b{display:block;font-size:clamp(24px,2.6vw,30px);color:var(--maroon);line-height:1.05;margin-bottom:4px}
 /* programs */
 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .inst{font-size:15px;color:var(--soft)}
@@ -496,14 +492,24 @@ details p{margin:8px 0 0}
 .soclist a:hover,.soclist a:focus-visible{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.35)}
 .soclist svg{display:block;width:36px;height:36px}
 /* Why choose Bhutan: 4 a row on wide screens (decided; 6 points = 4 + 2), 2 on tablets, 1 on phones */
-#why .facts{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 28px}
-@media(max-width:1000px){#why .facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){#why .facts{grid-template-columns:minmax(0,1fr)}}
 /* Home page video (redesigned, decided): one rounded frame, cover + saffron play button with a soft pulse, the title,
    line and length over the bottom of the picture; our own pause/end panel covers the player (nothing else suggested). */
-#why .facts .whyvid{grid-column:span 2;margin:0;align-self:center}
-/* The two points beside the video sit in the middle of its height (decided), not at its top. */
-@media(min-width:1001px){#why .facts:has(.whyvid) .fact:nth-child(n+5){align-self:center}}
+#why .whyb .whyvid{margin:0}
+/* "Why choose Bhutan" design B (decided, December 2026): the headings only, each with a yellow icon on a navy square,
+   between thin lines. Full screen: the video, then all six headings in one column on its right, the pair centred in
+   the section (decided). No video: the headings in two columns. Under 1000px the video goes on top with the headings
+   in two columns below it; under 560px one column. */
+.whyb{margin-top:26px}
+.whyb-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+.whyb.has-video{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:48px;align-items:center;max-width:1180px;margin-inline:auto}
+.whyb.has-video .whyb-list{grid-template-columns:minmax(0,1fr)}
+.whyb-list li{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.whyb-list li:first-child,.whyb-list:not(.whyb.has-video .whyb-list) li:nth-child(2){border-top:1px solid var(--line)}
+.whyb-ic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--maroon)}
+.whyb-ic svg{width:24px;height:24px;fill:none;stroke:var(--saf);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.whyb-list b{font-size:clamp(19px,1.75vw,23px);line-height:1.15;color:var(--maroon)}
+@media(max-width:1000px){.whyb.has-video{grid-template-columns:minmax(0,1fr)}#why .whyb.has-video .whyvid{margin-bottom:28px}.whyb.has-video .whyb-list{grid-template-columns:repeat(2,minmax(0,1fr))}.whyb.has-video .whyb-list li:nth-child(2){border-top:1px solid var(--line)}}
+@media(max-width:560px){.whyb-list,.whyb.has-video .whyb-list{grid-template-columns:minmax(0,1fr)}.whyb-list li:nth-child(2),.whyb.has-video .whyb-list li:nth-child(2){border-top:0}}
 .whyvid-frame{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#061626;box-shadow:0 22px 48px -14px rgba(16,28,46,.45)}
 /* Double line around the video (decided): a saffron line close to the frame, then a thin maroon line further out,
    with the page colour between them; drawn by .whyvid-ring so the frame keeps its overflow clipping. */
@@ -554,7 +560,6 @@ details p{margin:8px 0 0}
 .whyvid-pbtn:focus-visible,.whyvid-plink:focus-visible{outline:3px solid var(--saf);outline-offset:3px}
 .whyvid-note{display:flex;align-items:center;gap:6px;margin:14px 12px 0;font-size:13px;color:var(--soft)}
 .whyvid-note svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-@media(max-width:1000px){#why .facts .whyvid{grid-column:1 / -1}}
 @media(max-width:560px){.whyvid-frame,.whyvid-ring{border-radius:16px}.whyvid-ring{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--saf),0 0 0 8px var(--bg),0 0 0 9px rgba(10,38,66,.45);margin:9px}.whyvid-play{width:52px;height:52px}.whyvid-play svg{width:20px;height:20px}.whyvid-info{left:14px;right:14px;bottom:44px}.whyvid-info b{font-size:16px}.whyvid-badge{left:10px;top:10px;font-size:12px;padding:4px 10px 4px 8px}.whyvid-cta{display:none}.whyvid-bar{height:36px;gap:9px;padding:0 12px}.whyvid-bo:last-child{display:none}.whyvid-pbtn{font-size:15px}}
 
 /* Logo colours (design B, decided): orange buttons and bands, navy text, yellow only as small touches */
