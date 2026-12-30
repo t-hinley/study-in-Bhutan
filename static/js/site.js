@@ -231,7 +231,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }, 1000);
 });
 
-/* Home photo slideshow (design B, decided): moves on by itself every few seconds (no buttons, arrows or dots, decided).
+/* Home photo slideshow (design B, decided): moves on by itself every 3 seconds (a video slide: as long as its video, at most 30 seconds) (no buttons, arrows or dots, decided).
    A video slide plays muted from the start and moves on when it ends (at most 30 seconds). Each later photo or video
    loads one slide ahead; it waits while the tab is hidden or someone is using the search box, and doesn't run for
    visitors who asked their device to reduce motion. */
@@ -239,7 +239,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var hero = document.querySelector("[data-hero-slides]");
   if (!hero || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
   var media = hero.querySelectorAll(".hs-img"), texts = hero.querySelectorAll(".hs-text");
-  var n = Math.min(media.length, texts.length), cur = 0, MS = 6000, MAX_VIDEO = 30000, timer = null;
+  var n = Math.min(media.length, texts.length), cur = 0, MS = 3000, MAX_VIDEO = 30000, timer = null;
   if (n < 2) return;
   function isVideo(el) { return el.tagName === "VIDEO"; }
   function load(i) {

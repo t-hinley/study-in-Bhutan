@@ -134,7 +134,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   the next slide comes when it ends, at most 30 seconds; a video that fails or takes over 20 seconds to be ready is skipped. On the home page (`home.html`, `.hs-*` in `site.css`,
   `site.js` `data-hero-slides`): each slide's photo fades in with its pill (the college's round logo, name and town, or a
   star and the label, "News" when empty) and headline; the search box stays put (text slides share one grid cell); a
-  yellow line along the bottom fills during each slide; every 6 seconds; later photos load one slide ahead (a photo that
+  yellow line along the bottom fills during each slide; every 3 seconds for a photo slide (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
   fails is skipped); it waits while the tab is hidden or the search box is in use. Without JavaScript, with reduced
   motion, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
 - Home hero: "What would you like to study?" + level + Explore (no text search); its heading and line sit higher on the photo while the search box stays at the bottom where it was (decided; `.hero .in>.search` margin makes up the difference, same photo height; the left side of the photo darker for reading).
