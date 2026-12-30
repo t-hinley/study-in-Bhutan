@@ -132,10 +132,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   while the slide is shown (staff always). `HomeSlide.live()`: switched on, with a photo or video, college slides only
   while the college is shown. A video slide plays muted from the start (its photo as the poster while it loads) and
   the next slide comes when it ends, at most 30 seconds; a video that fails or takes over 20 seconds to be ready is skipped. On the home page (`home.html`, `.hs-*` in `site.css`,
-  `site.js` `data-hero-slides`): each slide's photo or video slides in from the right while the current one leaves to the left (decided, December 2026;
-  `.is-out`, `park()` in `site.js` puts the coming slide back on the right without it crossing), with its pill (the college's round logo, name and town, or a
+  `site.js` `data-hero-slides`): each slide's photo or video fades in (decided, December 2026: right to left was tried and the fade
+  brought back), with its pill (the college's round logo, name and town, or a
   star and the label, "News" when empty) and headline; the search box stays put (text slides share one grid cell; the text
-  follows from the right a moment later); no progress line along the bottom (removed, decided); every 3 seconds for a photo slide (decided; the slide moves in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
+  fades in a moment later); no progress line along the bottom (removed, decided); every 3 seconds for a photo slide (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
   fails is skipped); it waits while the tab is hidden or the search box is in use. Without JavaScript, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
 - Hero photo shape (decided, December 2026: photos and videos looked zoomed and soft): laptops and desktops: the hero
   grows to 16:9 of the width (`min-height:min(56.25vw, 100svh - 143px)`), heading and search keep their places at the
