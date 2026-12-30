@@ -1815,7 +1815,7 @@ class HomePromoTests(HomeSlideTests):
         data = {"tag": "Summer programme", "title": "", "text": "", "button": "Find out more",
                 "link": "https://summerprogramme.dgi.edu.bt/", "show_on_website": "on", "_save": "Save"}
         self.assertContains(self.client.post(url, data), "Type a title before showing it on the website.")
-        data.update(title="Test programme", text="A short line", photo=self.png("p.jpg", "JPEG", (1600, 600)))
+        data.update(title="Test programme", text="A few words", photo=self.png("p.jpg", "JPEG", (1600, 600)))
         self.assertEqual(self.client.post(url, data).status_code, 302)
         p.refresh_from_db(); path = p.photo.path
         self.assertTrue(p.photo.name.startswith("promo-photos/"))

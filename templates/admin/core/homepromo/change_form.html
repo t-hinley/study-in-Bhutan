@@ -1,7 +1,6 @@
 {% extends "admin/change_form.html" %}{% load static %}
 {% comment %}Home page promotion (HomePromo, one row, HomePromoAdmin): a live preview of the banner (design B; words through
-data-promo in admin_ui.js, photo through data-photo-editor), card "Words on it" (Small label, Title, Short line, Button
-text), card "Link and photo"; side panel Show on website, Save, See it on the website. View-only users get the standard page.{% endcomment %}
+data-promo in admin_ui.js, photo through data-photo-editor), card "Words on it" (Title, Small label, Button text, Text), card "Link and photo"; side panel Show on website, Save, See it on the website. View-only users get the standard page.{% endcomment %}
 {% block field_sets %}{% if not has_change_permission %}{{ block.super }}{% else %}
 {% with f=adminform.form %}
 <div class="ia-page" data-promo-form>
@@ -12,8 +11,8 @@ text), card "Link and photo"; side panel Show on website, Save, See it on the we
       <div class="ppx" data-photo-prev>
         <img src="{% if original.photo %}{{ original.photo_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="" data-photo-img data-promo-default="{% static 'images/bhutan-campus.jpg' %}">
         <span class="ppx-in">
-          <span class="ppx-tag" data-promo-out="tag">{{ original.tag }}</span>
           <b data-promo-out="title" data-empty="Title">{{ original.title|default:"Title" }}</b>
+          <span class="ppx-tag" data-promo-out="tag">{{ original.tag }}</span>
           <span class="ppx-text" data-promo-out="text">{{ original.text }}</span>
           <span class="ppx-btn"><span data-promo-out="button" data-empty="Find out more">{{ original.button|default:"Find out more" }}</span> →</span>
         </span>
@@ -23,9 +22,9 @@ text), card "Link and photo"; side panel Show on website, Save, See it on the we
     <section class="ia-card">
       <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span>Words on it</h2>
       <div class="ia-grid">
+        {% include "admin/_ia_field.html" with f=f.title wide=1 %}
         {% include "admin/_ia_field.html" with f=f.tag %}
         {% include "admin/_ia_field.html" with f=f.button %}
-        {% include "admin/_ia_field.html" with f=f.title wide=1 %}
         {% include "admin/_ia_field.html" with f=f.text wide=1 %}
       </div>
     </section>

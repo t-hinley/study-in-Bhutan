@@ -810,7 +810,7 @@ class HomePromoForm(forms.ModelForm):
         widgets = {"photo": forms.ClearableFileInput(attrs={"accept": ".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"}),
                    "tag": forms.TextInput(attrs={"placeholder": "For example Summer programme", "data-promo": "tag"}),
                    "title": forms.TextInput(attrs={"placeholder": "For example the programme's name", "data-promo": "title"}),
-                   "text": forms.TextInput(attrs={"placeholder": "One short line about it", "data-promo": "text"}),
+                   "text": forms.Textarea(attrs={"rows": 3, "placeholder": "A few words about it (optional, up to 300 characters)", "data-promo": "text"}),
                    "button": forms.TextInput(attrs={"placeholder": "Find out more", "data-promo": "button"}),
                    "link": forms.URLInput(attrs={"placeholder": "https://"})}
 

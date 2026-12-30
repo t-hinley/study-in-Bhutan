@@ -1,12 +1,12 @@
 {% load static %}{% comment %}Home page promotion (admin "Home page promotion", HomePromo; design B, decided December 2026): a photo
-banner above the video, beside the Why choose Bhutan headings: small saffron label, title, short line and a white
+banner above the video, beside the Why choose Bhutan headings: title, small saffron label under it (decided), text and a white
 button in the bottom right corner; the whole banner is the link (new tab). No photo uploaded: the campus photo.{% endcomment %}
 <a class="whypromo" href="{{ promo.link }}" target="_blank" rel="noopener noreferrer">
   <img src="{% if promo.photo_url %}{{ promo.photo_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="" loading="lazy" width="1280" height="480">
   <span class="whypromo-in">
-    {% if promo.tag %}<span class="whypromo-tag">{{ promo.tag }}</span>{% endif %}
     <b>{{ promo.title }}</b>
-    {% if promo.text %}<span class="whypromo-text">{{ promo.text }}</span>{% endif %}
+    {% if promo.tag %}<span class="whypromo-tag">{{ promo.tag }}</span>{% endif %}
+    {% if promo.text %}<span class="whypromo-text">{{ promo.text|linebreaksbr }}</span>{% endif %}
     <span class="whypromo-btn">{{ promo.button|default:"Find out more" }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
   </span>
   <span class="sr"> (opens in a new tab)</span>
