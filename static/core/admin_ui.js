@@ -272,12 +272,17 @@ document.addEventListener("change", function (e) {
    Content-Security-Policy allows); "Remove the photo" shows the icon card again. */
 (function () {
   document.querySelectorAll("[data-photo-editor]").forEach(function (ed) {
-    var input = ed.querySelector("[data-photo-input]"), name = ed.querySelector("[data-photo-name]"),
-        img = ed.querySelector("[data-photo-img]"), prev = ed.querySelector("[data-photo-prev]"),
-        clear = ed.querySelector("[data-photo-clear]");
+    var box = ed.closest("[data-promo-form]") || ed;  // the promotion page has its preview and file box in two cards
+    var input = box.querySelector("[data-photo-input]"), name = box.querySelector("[data-photo-name]"),
+        img = box.querySelector("[data-photo-img]"), prev = box.querySelector("[data-photo-prev]"),
+        clear = box.querySelector("[data-photo-clear]");
     if (!input) return;
     var saved = img.getAttribute("src"), had = !img.hidden, savedText = name.textContent;
-    function show(src) { if (src) { img.src = src; img.hidden = false; prev.classList.add("has-photo"); } else { img.hidden = true; prev.classList.remove("has-photo"); } }
+    var fallback = img.getAttribute("data-promo-default");
+    function show(src) {
+      if (fallback) { img.src = src || fallback; return; }  // promotion banner: no photo = the campus photo
+      if (src) { img.src = src; img.hidden = false; prev.classList.add("has-photo"); } else { img.hidden = true; prev.classList.remove("has-photo"); }
+    }
     function restore() { name.textContent = savedText; show(had ? saved : ""); }
     input.addEventListener("change", function () {
       var f = input.files && input.files[0];
@@ -347,5 +352,17 @@ document.addEventListener("change", function (e) {
   input.addEventListener("change", function () {
     var f = input.files && input.files[0];
     name.textContent = f ? f.name + " (" + Math.max(1, Math.round(f.size / 1048576)) + " MB)" + (f.size > 100 * 1048576 ? ": larger than 100 MB" : "") : saved;
+  });
+})();
+
+/* Home page promotion page: keep the preview's words in step with the boxes. */
+(function () {
+  var form = document.querySelector("[data-promo-form]");
+  if (!form) return;
+  form.querySelectorAll("[data-promo]").forEach(function (input) {
+    var out = form.querySelector('[data-promo-out="' + input.getAttribute("data-promo") + '"]');
+    if (!out) return;
+    function sync() { var v = input.value.trim(); out.textContent = v || out.getAttribute("data-empty") || ""; out.hidden = !v && !out.hasAttribute("data-empty"); }
+    input.addEventListener("input", sync); sync();
   });
 })();

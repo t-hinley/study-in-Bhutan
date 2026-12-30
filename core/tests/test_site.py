@@ -1795,3 +1795,41 @@ class IntlPhotoTests(HomeSlideTests):
         self.client.post(url, {"photo-clear": "on", "alt": "", "_save": "Save"})
         self.assertFalse(os.path.exists(path))
         self.assertContains(self.client.get(page), 'class="ahero-ico"')
+
+
+class HomePromoTests(HomeSlideTests):
+    """Home page promotion (design B): a photo banner above the video beside Why choose Bhutan, off until switched on."""
+
+    def test_promo(self):
+        import os
+        from core.models import HomePromo
+        home = reverse("core:home")
+        self.assertNotContains(self.client.get(home), 'class="whypromo"')
+        r = self.client.get(reverse("admin:core_homepromo_changelist"))
+        p = HomePromo.objects.get()
+        self.assertFalse(p.show_on_website)
+        self.assertEqual(p.link, "https://summerprogramme.dgi.edu.bt/")
+        url = reverse("admin:core_homepromo_change", args=[p.pk])
+        self.assertRedirects(r, url)
+        self.assertContains(self.client.get(url), "Promotion above the home page video")
+        data = {"tag": "Summer programme", "title": "", "text": "", "button": "Find out more",
+                "link": "https://summerprogramme.dgi.edu.bt/", "show_on_website": "on", "_save": "Save"}
+        self.assertContains(self.client.post(url, data), "Type a title before showing it on the website.")
+        data.update(title="Test programme", text="A short line", photo=self.png("p.jpg", "JPEG", (1600, 600)))
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        p.refresh_from_db(); path = p.photo.path
+        self.assertTrue(p.photo.name.startswith("promo-photos/"))
+        html = self.client.get(home)
+        self.assertContains(html, 'whyb has-video')
+        self.assertContains(html, '<a class="whypromo" href="https://summerprogramme.dgi.edu.bt/" target="_blank" rel="noopener noreferrer">', html=False)
+        self.assertContains(html, "Test programme")
+        self.assertContains(html, p.photo_url)
+        self.client.logout()
+        self.assertEqual(self.client.get(p.photo_url).status_code, 200)
+        HomePromo.objects.update(show_on_website=False)
+        self.assertEqual(self.client.get(p.photo_url).status_code, 404)
+        self.assertNotContains(self.client.get(home), 'class="whypromo"')
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.get(username="boss"))
+        self.client.post(url, {**{k: v for k, v in data.items() if k not in ("photo", "show_on_website")}, "photo-clear": "on"})
+        self.assertFalse(os.path.exists(path))

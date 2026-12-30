@@ -8,7 +8,7 @@ from django.utils.html import format_html
 
 from .admin_lists import FilterBarMixin
 from . import airtable
-from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomePhoto, HomeSlide, HomeVideo, Institution, IntlPhoto, Offering,
+from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomePhoto, HomeSlide, HomePromo, HomeVideo, Institution, IntlPhoto, Offering,
                      StudyAreaPhoto,
                      ReportDownload)
 
@@ -801,6 +801,50 @@ class IntlPhotoAdmin(admin.ModelAdmin):
         messages.success(request, "Saved. The International students page shows this photo." if obj.photo
                          else "Saved. The International students page shows the globe (no photo).")
         return redirect("admin:core_intlphoto_change", obj.pk)
+
+
+class HomePromoForm(forms.ModelForm):
+    class Meta:
+        model = HomePromo
+        fields = ("show_on_website", "tag", "title", "text", "button", "link", "photo")
+        widgets = {"photo": forms.ClearableFileInput(attrs={"accept": ".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"}),
+                   "tag": forms.TextInput(attrs={"placeholder": "For example Summer programme", "data-promo": "tag"}),
+                   "title": forms.TextInput(attrs={"placeholder": "For example the programme's name", "data-promo": "title"}),
+                   "text": forms.TextInput(attrs={"placeholder": "One short line about it", "data-promo": "text"}),
+                   "button": forms.TextInput(attrs={"placeholder": "Find out more", "data-promo": "button"}),
+                   "link": forms.URLInput(attrs={"placeholder": "https://"})}
+
+
+@admin.register(HomePromo)
+class HomePromoAdmin(admin.ModelAdmin):
+    """One row (migration 0026): the sidebar opens it straight away. Card page `admin/core/homepromo/change_form.html`:
+    a live preview of the banner, the words, the link and the photo; side panel Show on website, Save, See it on the
+    website."""
+    form = HomePromoForm
+    change_form_template = "admin/core/homepromo/change_form.html"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        from django.shortcuts import redirect
+        obj = HomePromo.objects.first() or HomePromo.objects.create()
+        return redirect("admin:core_homepromo_change", obj.pk)
+
+    def render_change_form(self, request, context, *args, **kwargs):
+        from .models import photo_size
+        context["photo_size"] = photo_size(context.get("original").photo) if context.get("original") else None
+        return super().render_change_form(request, context, *args, **kwargs)
+
+    def response_change(self, request, obj):
+        from django.contrib import messages
+        from django.shortcuts import redirect
+        messages.success(request, "Saved. The promotion is on the home page, above the video." if HomePromo.current()
+                         else "Saved. The promotion is not shown on the website (switch on Show on website).")
+        return redirect("admin:core_homepromo_change", obj.pk)
 
 
 class StudyAreaPhotoForm(forms.ModelForm):

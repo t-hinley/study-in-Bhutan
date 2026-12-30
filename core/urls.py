@@ -17,6 +17,7 @@ urlpatterns = [
     path("slides/<int:pk>/photo/", views.slide_photo, name="slide_photo"),
     path("home-photo/", views.home_photo, name="home_photo"),
     path("international-students/photo/", views.intl_photo, name="intl_photo"),
+    path("promotion/photo/", views.home_promo_photo, name="home_promo_photo"),
     path("slides/<int:pk>/video/", views.slide_video, name="slide_video"),
     path("international-students/", views.international, name="international"),
     path("apply/", views.apply, name="apply"),

@@ -400,6 +400,16 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   comes into view (no cursor, decided), once (`data-typewriter` in `site.js`, `.tw-c` in `site.css`: the letters are
   spans already in place but invisible, so nothing moves; an `.sr-only` copy for screen readers; plain text again when
   done; headings coming into view together start 0.25 s apart, 25 ms a letter; without JavaScript the text just shows).
+- Home page promotion (design B, decided December 2026): `HomePromo` (one row made by migration 0026, off until switched
+  on; admin "Home page promotion" under Settings opens it straight away, `HomePromoAdmin`,
+  `admin/core/homepromo/change_form.html`: a live preview of the banner (`data-promo` + `data-photo-editor` in
+  `admin_ui.js`, `.ppx-*` in admin.css), cards "Words on it" (Small label, Button text, Title, Short line) and "Link and
+  photo"; Show on website needs a Title). On the home page a photo banner (`core/_home_promo.html`, `.whypromo*` CSS) above
+  the video beside the Why choose Bhutan headings, both in `.whyside`, centred against the headings: small saffron label,
+  title, short line, white button; the whole banner is the link (new tab). No photo: the campus photo; its photo is served
+  by `home_promo_photo` (`/promotion/photo/`, only while shown, staff can preview). Switched off, the video is alone as
+  before; with no video the banner is there on its own. First promotion: the summer programme
+  (https://summerprogramme.dgi.edu.bt/, the default link; its title and line come from the owner, not made up).
 - Home page video: `HomeVideo` (one row, migration 0008; admin "Home page video" under Settings opens it straight away,
   `HomeVideoAdmin`, `admin/core/homevideo/change_form.html`). Two sources, both kept (decided; `source`, migration 0012):
   "Play from" as two option cards (Uploaded video / Facebook link: icon and title only, no line under them (decided); the chosen one maroon with a tick, the other's boxes
