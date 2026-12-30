@@ -132,12 +132,19 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   while the slide is shown (staff always). `HomeSlide.live()`: switched on, with a photo or video, college slides only
   while the college is shown. A video slide plays muted from the start (its photo as the poster while it loads) and
   the next slide comes when it ends, at most 30 seconds; a video that fails or takes over 20 seconds to be ready is skipped. On the home page (`home.html`, `.hs-*` in `site.css`,
-  `site.js` `data-hero-slides`): each slide's photo fades in with its pill (the college's round logo, name and town, or a
-  star and the label, "News" when empty) and headline; the search box stays put (text slides share one grid cell); a
-  yellow line along the bottom fills during each slide; every 3 seconds for a photo slide (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
+  `site.js` `data-hero-slides`): each slide's photo or video slides in from the right while the current one leaves to the left (decided, December 2026;
+  `.is-out`, `park()` in `site.js` puts the coming slide back on the right without it crossing), with its pill (the college's round logo, name and town, or a
+  star and the label, "News" when empty) and headline; the search box stays put (text slides share one grid cell; the text
+  follows from the right a moment later); no progress line along the bottom (removed, decided); every 3 seconds for a photo slide (decided; the slide moves in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
   fails is skipped); it waits while the tab is hidden or the search box is in use. Without JavaScript, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
+- Hero photo shape (decided, December 2026: photos and videos looked zoomed and soft): laptops and desktops: the hero
+  grows to 16:9 of the width (`min-height:min(56.25vw, 100svh - 143px)`), heading and search keep their places at the
+  bottom (`align-content:end`), so a 16:9 slide is cropped little; phones and upright tablets (760px and under, or
+  portrait up to 1100px): the whole photo or video as a 16:9 band on top fading into the navy, heading and search below
+  it. The slide page asks for 16:9 photos of at least 1920 × 1080 (2400 × 1350 sharpest) and full HD video, and warns
+  when the chosen photo is smaller (`data-photo-small`, `.hsl-small`; it can still be saved).
 - Animations on every device (decided, December 2026): the public website ignores the device's "reduce motion"
-  setting (Windows "Animation effects" off, etc.), because visitors can't be asked to change it: the slideshow, fades,
+  setting (Windows "Animation effects" off, etc.), because visitors can't be asked to change it: the slideshow,
   card hover lifts, FAQ slide-open and the other animations run for everyone; `site.css` and `site.js` have no
   `prefers-reduced-motion` rules (don't add them back without asking). The admin pages keep theirs.
 - Home hero: "What would you like to study?" + level + Explore (no text search); its heading and line sit higher on the photo while the search box stays at the bottom where it was (decided; `.hero .in>.search` margin makes up the difference, same photo height; the left side of the photo darker for reading).

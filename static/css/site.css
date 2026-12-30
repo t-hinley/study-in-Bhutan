@@ -572,12 +572,17 @@ a:hover{color:#d24a0e}
 /* Home photo slideshow (design B, decided): each slide's photo fades in with its own small label and headline;
    no buttons, arrows or dots (decided): it moves on by itself (site.js data-hero-slides) and a yellow line along the
    bottom fills while each slide shows. Text slides stack in one grid cell, so the search box never moves. */
-.hero .hs-img{opacity:0;transition:opacity .9s ease}
-.hero .hs-img.is-on{opacity:1}
+/* Slides move from right to left (decided, December 2026; no progress line along the bottom): the next photo or video
+   comes in from the right while the current one leaves to the left; its text follows a moment later. */
+.hero .hs-img{transform:translateX(100%);transition:transform .9s cubic-bezier(.65,0,.35,1)}
+.hero .hs-img.is-on{transform:none}
+.hero .hs-img.is-out{transform:translateX(-100%)}
+.hero .hs-img.hs-reset,.hs-text.hs-reset{transition:none}
 .hero .hs-photo{object-position:center;filter:none}
 .hs-texts{display:grid}
-.hs-text{grid-area:1/1;display:grid;gap:18px;align-content:start;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .8s ease,transform .8s ease,visibility 0s .8s}
-.hs-text.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .8s ease .25s,transform .8s ease .25s,visibility 0s}
+.hs-text{grid-area:1/1;display:grid;gap:18px;align-content:start;opacity:0;visibility:hidden;transform:translateX(80px);transition:opacity .6s ease,transform .7s ease,visibility 0s .7s}
+.hs-text.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease .3s,transform .8s cubic-bezier(.2,.7,.3,1) .3s,visibility 0s}
+.hs-text.is-out{transform:translateX(-80px)}
 .hs-pill{display:inline-flex;align-items:center;gap:10px;width:max-content;max-width:100%;padding:6px 16px 6px 6px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;font-size:16px;line-height:1.2;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);text-shadow:0 1px 6px rgba(0,0,0,.4)}
 .hs-logo,.hs-star{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--ic,#d24a0e);color:#fff;font-size:10px;font-weight:800;overflow:hidden;text-shadow:none}
 .hs-logo.has-logo{background:#fff}
@@ -585,7 +590,10 @@ a:hover{color:#d24a0e}
 .hs-star{background:#d24a0e}
 .hs-star svg{width:17px;height:17px;fill:#fff}
 .hero .hs-h{font-size:clamp(38px,6vw,64px);font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;max-width:16ch;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.45);margin:0}
-.hs-bar{position:absolute;left:0;bottom:0;z-index:2;height:4px;width:0;background:var(--saf)}
-.hero.hs-run .hs-bar{animation:hsbar var(--hs-ms,3000ms) linear forwards}
-@keyframes hsbar{to{width:100%}}
+/* Photo shape (decided, December 2026: photos and videos were cropped and enlarged). Laptops and desktops: the hero grows
+   to the 16:9 shape of a slide (never taller than the screen below the header), the heading and search keep their places
+   at the bottom, so a 16:9 photo is cropped little. Phones and upright tablets: the whole photo or video as a 16:9 band on top, fading into
+   the navy, with the heading and search box below it (no zooming into the middle third of the photo). */
+@media(min-width:761px){.hero{display:flex;flex-direction:column;min-height:min(56.25vw,calc(100svh - 143px))}.hero .in{flex:1;width:100%;align-content:end}}
+@media(max-width:760px),(orientation:portrait) and (max-width:1100px){.hero .bgimg{bottom:auto;height:auto;aspect-ratio:16/9}.hero::after{bottom:auto;height:calc(56.25vw + 1px);background:linear-gradient(180deg,rgba(10,26,44,0) 62%,#0a1a2c 100%)}.hero .in{padding-top:calc(56.25vw + 20px)}.hero .in>.search{margin-top:6px}}
 @media (max-width:700px){.hs-pill{font-size:14px}.hs-logo,.hs-star{width:28px;height:28px}}

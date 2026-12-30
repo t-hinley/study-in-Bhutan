@@ -49,7 +49,8 @@ data-photo-editor). Side panel Show on website, Order in lists, Save, All slides
           <span class="ia-filename" data-photo-name>{% if original.photo %}A photo is uploaded{% else %}No photo yet{% endif %}</span>
           <input type="file" name="photo" id="{{ f.photo.id_for_label }}" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-photo-input>
         </div>
-        <p class="ia-hint">PNG, JPG or WebP, up to 5 MB. A wide landscape photo, at least 1600 × 900 pixels; the left side sits behind the text.</p>
+        <p class="ia-hint">PNG, JPG or WebP, up to 5 MB. A wide 16:9 landscape photo, at least 1920 × 1080 pixels (2400 × 1350 looks sharpest on large screens); the left side sits behind the text.</p>
+        <p class="hsl-small" data-photo-small hidden></p>
         {% if original.photo %}<label class="ia-remove"><input type="checkbox" name="photo-clear" id="photo-clear_id" data-photo-clear> Remove the photo</label>{% endif %}
         {% if f.photo.errors %}<div class="ia-err">{{ f.photo.errors|join:" " }}</div>{% endif %}
       </div>
@@ -61,7 +62,7 @@ data-photo-editor). Side panel Show on website, Order in lists, Save, All slides
           <span class="ia-filename" data-video-name>{% if original.video %}A video is uploaded{% else %}No video{% endif %}</span>
           <input type="file" name="video" id="{{ f.video.id_for_label }}" accept=".mp4,.webm,video/mp4,video/webm" data-video-input>
         </div>
-        <p class="ia-hint">MP4 or WebM, up to 100 MB. A short landscape clip, about 10 to 30 seconds; it plays without sound.</p>
+        <p class="ia-hint">MP4 or WebM, up to 100 MB. A short 16:9 landscape clip in full HD (1920 × 1080), about 10 to 30 seconds; it plays without sound.</p>
         {% if original.video %}<label class="ia-remove"><input type="checkbox" name="video-clear" id="video-clear_id"> Remove the video</label>{% endif %}
         {% if f.video.errors %}<div class="ia-err">{{ f.video.errors|join:" " }}</div>{% endif %}
       </div>

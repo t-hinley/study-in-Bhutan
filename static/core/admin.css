@@ -804,3 +804,4 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 #changelist #result_list img.hsl-thumb{display:block;width:96px;height:54px;object-fit:cover;border-radius:8px}
 .hsl-video{margin-top:18px;padding-top:18px;border-top:1px solid var(--hairline-color)}
 .hsl-vprev{display:block;width:100%;max-width:420px;aspect-ratio:16/9;border-radius:10px;background:#0a2642;margin:4px 0 10px}
+.hsl-small{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:#fff4e5;color:#8a4500;font-size:14px}

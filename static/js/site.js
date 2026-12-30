@@ -251,12 +251,16 @@ document.addEventListener("DOMContentLoaded", function () {
     return el;
   }
   function ready(el) { return isVideo(el) ? el.readyState >= 3 : (el.complete && el.naturalWidth > 0); }
-  function bar(ms) { hero.style.setProperty("--hs-ms", ms + "ms"); hero.classList.remove("hs-run"); void hero.offsetWidth; hero.classList.add("hs-run"); }
   function busy() { return document.hidden || (hero.contains(document.activeElement) && document.activeElement.closest("form")); }
+  function park(el) {  // put the coming slide back on the right, without it sliding across
+    el.classList.add("hs-reset"); el.classList.remove("is-out"); void el.offsetWidth; el.classList.remove("hs-reset");
+  }
   function show(next) {
     var old = media[cur];
-    old.classList.remove("is-on"); texts[cur].classList.remove("is-on"); texts[cur].setAttribute("aria-hidden", "true");
-    if (isVideo(old)) old.pause();
+    park(media[next]); park(texts[next]);
+    old.classList.remove("is-on"); old.classList.add("is-out");
+    texts[cur].classList.remove("is-on"); texts[cur].classList.add("is-out"); texts[cur].setAttribute("aria-hidden", "true");
+    if (isVideo(old)) setTimeout(function () { old.pause(); }, 900);
     media[next].classList.add("is-on"); texts[next].classList.add("is-on"); texts[next].removeAttribute("aria-hidden");
     cur = next; load(cur + 1);
     var el = media[cur], ms = MS;
@@ -266,7 +270,7 @@ document.addEventListener("DOMContentLoaded", function () {
       var p = el.play(); if (p && p.catch) p.catch(function () {});
       el.onended = function () { clearTimeout(timer); tick(); };
     }
-    bar(ms); clearTimeout(timer); timer = setTimeout(tick, ms);
+    clearTimeout(timer); timer = setTimeout(tick, ms);
   }
   function tick() {
     var next = (cur + 1) % n, tries = 0;
@@ -280,5 +284,5 @@ document.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("visibilitychange", function () {
     var el = media[cur]; if (isVideo(el)) { if (document.hidden) el.pause(); else { var p = el.play(); if (p && p.catch) p.catch(function () {}); } }
   });
-  load(1); bar(MS); timer = setTimeout(tick, MS);
+  load(1); timer = setTimeout(tick, MS);
 })();
