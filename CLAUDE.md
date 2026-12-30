@@ -137,7 +137,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `site.js` `data-hero-slides`): each slide's photo or video fades in (decided, December 2026: right to left was tried and the fade
   brought back), with its pill (the college's round logo, name and town, or a
   star and the label, "News" when empty) and headline; the search box stays put (text slides share one grid cell; the text
-  fades in a moment later); no progress line along the bottom (removed, decided); every 3 seconds for a photo slide (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
+  fades in a moment later); no progress line along the bottom (removed, decided); the home page's own first photo 5 seconds (`FIRST_MS`, decided December 2026), every other photo slide 3 seconds (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
   fails is skipped); it waits while the tab is hidden or the search box is in use. Without JavaScript, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
 - Hero photo shape (decided, December 2026: photos and videos looked zoomed and soft): laptops and desktops: the hero
   grows to 16:9 of the width plus a navy search strip (`--hs-strip`, 108px; never taller than the screen below the
