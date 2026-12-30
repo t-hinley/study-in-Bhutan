@@ -267,3 +267,29 @@ document.addEventListener("change", function (e) {
     else card.querySelectorAll(".ia-err").forEach(function (e) { e.hidden = true; });
   });
 })();
+
+/* Study area photos: choosing a photo shows it on that area's small card straight away (a data: picture, which the
+   Content-Security-Policy allows); "Remove the photo" shows the icon card again. */
+(function () {
+  document.querySelectorAll("[data-photo-editor]").forEach(function (ed) {
+    var input = ed.querySelector("[data-photo-input]"), name = ed.querySelector("[data-photo-name]"),
+        img = ed.querySelector("[data-photo-img]"), prev = ed.querySelector("[data-photo-prev]"),
+        clear = ed.querySelector("[data-photo-clear]");
+    if (!input) return;
+    var saved = img.getAttribute("src"), had = !img.hidden, savedText = name.textContent;
+    function show(src) { if (src) { img.src = src; img.hidden = false; prev.classList.add("has-photo"); } else { img.hidden = true; prev.classList.remove("has-photo"); } }
+    function restore() { name.textContent = savedText; show(had ? saved : ""); }
+    input.addEventListener("change", function () {
+      var f = input.files && input.files[0];
+      if (!f) { restore(); return; }
+      name.textContent = f.name + " (" + Math.max(1, Math.round(f.size / 1024)) + " KB)" + (f.size > 5 * 1024 * 1024 ? ": larger than 5 MB" : "");
+      if (clear) clear.checked = false;
+      if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return;
+      var r = new FileReader(); r.onload = function () { show(r.result); }; r.readAsDataURL(f);
+    });
+    if (clear) clear.addEventListener("change", function () {
+      if (clear.checked) { input.value = ""; name.textContent = "The photo will be removed when you save"; show(""); }
+      else restore();
+    });
+  });
+})();

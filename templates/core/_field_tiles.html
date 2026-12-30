@@ -1,11 +1,11 @@
-{% comment %}Study area tiles (views._field_tiles, icons in content.FIELD_ICONS), each opening its area page, then a "Not sure yet?" tile. Used on the home page and /programs/.{% endcomment %}
+{% comment %}Study area tiles (views._field_tiles, icons in content.FIELD_ICONS; a photo across the top when one is uploaded in the admin, StudyAreaPhoto, design A), each opening its area page (the whole card is the link: no Explore row, decided), then a "Not sure yet?" tile. Used on the home page and /programs/.{% endcomment %}
 <ul class="ftiles">{% for t in field_tiles %}
-  <li class="ftile {{ t.colour }}">
+  <li class="ftile {{ t.colour }}{% if t.photo %} has-photo{% endif %}">
+    {% if t.photo %}<img class="ftile-ph" src="{{ t.photo }}" alt="" loading="lazy" decoding="async" width="400" height="150">{% endif %}
     <span class="ftile-ico" aria-hidden="true"><svg viewBox="0 0 24 24">{{ t.icon|safe }}</svg></span>
     <h3><a href="{% url 'core:area' t.slug %}">{{ t.name }}</a></h3>
     <p class="ftile-n">{{ t.colleges }} college{{ t.colleges|pluralize }}</p>
     {% if t.levels %}<p class="ftile-lv">{% for l in t.levels %}<span>{{ l }}</span>{% endfor %}</p>{% endif %}
-    <span class="igo"><span>Explore</span><span class="igo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
   </li>{% endfor %}
   <li class="ftile ftile-ask">
     <span class="fask-free">Free</span>

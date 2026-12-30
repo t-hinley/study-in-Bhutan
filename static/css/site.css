@@ -218,9 +218,12 @@ details p{margin:8px 0 0}
 .ftile-n b{color:var(--ink)}
 .ftile-lv{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 14px}
 .ftile-lv span{font-size:12px;font-weight:700;color:var(--fc);background:var(--fc-soft);border-radius:6px;padding:2px 8px}
-.ftile .igo{color:var(--fc)}
-.ftile .igo-ico{background:var(--fc-soft);color:var(--fc)}
-.ftile:hover .igo-ico,.ftile:focus-within .igo-ico{background:var(--fc);color:#fff;transform:translateX(3px)}
+/* Study area photo (admin "Study area photos", design A, decided): the photo across the top, the icon overlapping its edge */
+.ftile.has-photo{padding:0 0 6px;overflow:hidden}
+.ftile-ph{display:block;width:100%;height:150px;object-fit:cover;background:var(--fc-soft)}
+.ftile.has-photo .ftile-ico{position:relative;width:46px;height:46px;margin:-23px 0 10px 20px;border:3px solid var(--bg);box-shadow:0 4px 10px rgba(42,18,22,.12)}
+.ftile.has-photo .ftile-ico svg{width:24px;height:24px}
+.ftile.has-photo>:not(.ftile-ph):not(.ftile-ico){margin-left:20px;margin-right:20px}
 .fc0{--fc:#1d5fa8;--fc-soft:#e6eefa}.fc1{--fc:#8a4b14;--fc-soft:#f8ecdf}.fc2{--fc:#7a1e2c;--fc-soft:#f8e6e9}.fc3{--fc:#6b3fa0;--fc-soft:#efe8f8}
 .fc4{--fc:#b3261e;--fc-soft:#fbe9e7}.fc5{--fc:#0f7b6c;--fc-soft:#e1f3f0}.fc6{--fc:#2f7d32;--fc-soft:#e6f3e6}.fc7{--fc:#a0610a;--fc-soft:#fdf0d9}
 .ftile-ask{background:radial-gradient(circle at 100% 0,rgba(242,168,29,.28),transparent 45%),radial-gradient(circle at 0 100%,rgba(255,255,255,.08),transparent 40%),linear-gradient(150deg,#8a2433,#4a1019);border-color:transparent;--fc:#fff;--fc-soft:rgba(255,255,255,.14);overflow:hidden}
@@ -259,7 +262,7 @@ details p{margin:8px 0 0}
 .has-logo img{display:block;width:84%;height:84%;object-fit:contain}
 @media (prefers-reduced-motion:reduce){.ftile{transition:none}.ftile:hover{transform:none}}
 @media(max-width:1000px){.ftiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.ftiles{grid-template-columns:minmax(0,1fr);gap:12px}.ftile{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;align-items:start;padding:16px}.ftile-ico{grid-row:1/span 3;width:48px;height:48px;margin:0}.ftile-ico svg{width:26px;height:26px}.ftile h3{font-size:19px;margin:2px 0 4px}.ftile-lv{margin:0}.ftile .igo{display:none}.ftile-ask .ftile-n{margin:0}}
+@media(max-width:600px){.ftiles{grid-template-columns:minmax(0,1fr);gap:12px}.ftile{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;align-items:start;padding:16px}.ftile-ico{grid-row:1/span 3;width:48px;height:48px;margin:0}.ftile-ico svg{width:26px;height:26px}.ftile h3{font-size:19px;margin:2px 0 4px}.ftile-lv{margin:0}.ftile-ask .ftile-n{margin:0}.ftile.has-photo{padding:16px}.ftile.has-photo .ftile-ph{grid-row:1/span 3;width:48px;height:48px;border-radius:12px}.ftile.has-photo .ftile-ico{display:none}.ftile.has-photo>:not(.ftile-ph):not(.ftile-ico){margin-left:0;margin-right:0}}
 
 /* ---- Study area page (area.html) ---- */
 .ahero-ico{display:grid;place-items:center;width:150px;height:150px;border-radius:24px;background:var(--fc-soft);color:var(--fc)}

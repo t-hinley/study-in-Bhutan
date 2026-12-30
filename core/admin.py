@@ -9,6 +9,7 @@ from django.utils.html import format_html
 from .admin_lists import FilterBarMixin
 from . import airtable
 from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomeVideo, Institution, Offering,
+                     StudyAreaPhoto,
                      ReportDownload)
 
 
@@ -652,6 +653,64 @@ class HomeVideoAdmin(admin.ModelAdmin):
         else:
             messages.success(request, "Saved. The video is not shown on the website (switch on Show on website).")
         return redirect("admin:core_homevideo_change", obj.pk)
+
+
+class StudyAreaPhotoForm(forms.ModelForm):
+    class Meta:
+        model = StudyAreaPhoto
+        fields = ("photo",)
+
+
+@admin.register(StudyAreaPhoto)
+class StudyAreaPhotoAdmin(admin.ModelAdmin):
+    """One page for every study area's card photo (`admin/core/studyareaphoto/photos.html`): a card per area with a
+    preview of its card, Choose photo and Remove, one Save. The rows are fixed (migration 0019): no add or delete."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_urls(self):
+        return [u for u in super().get_urls() if u.name and u.name.endswith("_changelist")]
+
+    def changelist_view(self, request, extra_context=None):
+        from django.contrib import messages
+        from django.core.exceptions import PermissionDenied
+        from django.forms import modelformset_factory
+        from django.shortcuts import redirect
+        from django.template.response import TemplateResponse
+
+        from . import content
+        from .models import field_slug
+        if not self.has_view_or_change_permission(request):
+            raise PermissionDenied
+        for field, _ in FIELDS:
+            StudyAreaPhoto.objects.get_or_create(field=field)
+        order = {f: i for i, (f, _) in enumerate(FIELDS)}
+        rows = sorted(StudyAreaPhoto.objects.filter(field__in=order), key=lambda r: order[r.field])
+        can_change = self.has_change_permission(request)
+        FormSet = modelformset_factory(StudyAreaPhoto, form=StudyAreaPhotoForm, extra=0)
+        qs = StudyAreaPhoto.objects.filter(pk__in=[r.pk for r in rows])
+        if request.method == "POST":
+            if not can_change:
+                raise PermissionDenied
+            formset = FormSet(request.POST, request.FILES, queryset=qs)
+            if formset.is_valid():
+                changed = formset.save()
+                messages.success(request, "Saved. The photos are on the study area cards." if changed
+                                 else "Nothing changed.")
+                return redirect("admin:core_studyareaphoto_changelist")
+            messages.error(request, "Please correct the photos marked below.")
+        else:
+            formset = FormSet(queryset=qs)
+        forms_by_pk = {f.instance.pk: f for f in formset.forms}
+        cards = [{"row": r, "form": forms_by_pk[r.pk], "icon": content.FIELD_ICONS.get(r.field, ""),
+                  "colour": "fc%d" % order[r.field], "slug": field_slug(r.field)} for r in rows]
+        return TemplateResponse(request, "admin/core/studyareaphoto/photos.html", {
+            **self.admin_site.each_context(request), "title": "Study area photos", "opts": self.model._meta,
+            "formset": formset, "cards": cards, "can_change": can_change})
 
 
 @admin.register(AuthenticatorDevice)

@@ -11,7 +11,8 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import content, security
 from .forms import EnquiryForm
-from .models import FIELDS, LEVELS, CostItem, Faq, HomeVideo, Institution, Offering, Program, field_from_slug, field_slug
+from .models import (FIELDS, LEVELS, CostItem, Faq, HomeVideo, Institution, Offering, Program, StudyAreaPhoto,
+                     field_from_slug, field_slug)
 from .notifications import send_student_email, send_team_email
 
 def _common():
@@ -84,13 +85,14 @@ def _field_tiles(offers):
         r = rows.setdefault(field, {"levels": set(), "colleges": set()})
         r["levels"].add(level)
         r["colleges"].add(inst)
+    photos = {p.field: p.photo_url for p in StudyAreaPhoto.objects.exclude(photo="")}
     tiles = []
     for i, (field, _) in enumerate(FIELDS):
         if field in rows:
             r = rows[field]
             tiles.append({"name": field, "slug": field_slug(field), "colleges": len(r["colleges"]),
                           "colour": "fc%d" % (i % 8), "icon": content.FIELD_ICONS.get(field, ""),
-                          "levels": _level_labels(r["levels"])})
+                          "levels": _level_labels(r["levels"]), "photo": photos.get(field, "")})
     return tiles
 
 
@@ -339,6 +341,20 @@ def home_video_file(request):
     if resp.status_code == 206:
         resp["Content-Range"] = f"bytes {start}-{end}/{size}"
     resp["Cache-Control"] = cache
+    resp["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
+def area_photo(request, slug):
+    """A study area's card photo (study areas are always public, so no hidden case)."""
+    row = StudyAreaPhoto.objects.filter(field=field_from_slug(slug) or "").first()
+    if not row or not row.photo:
+        raise Http404
+    try:
+        resp = FileResponse(row.photo.open("rb"))
+    except OSError:
+        raise Http404
+    resp["Cache-Control"] = "public, max-age=86400"
     resp["X-Content-Type-Options"] = "nosniff"
     return resp
 

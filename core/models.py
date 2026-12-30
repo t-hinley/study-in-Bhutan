@@ -519,6 +519,74 @@ def _remove_logo_of_deleted(sender, instance, **kwargs):
         _delete_file(instance.logo)
 
 
+PHOTO_MAX_BYTES = 5 * 1024 * 1024
+
+
+def validate_photo(f):
+    """Study area photos: real PNG, JPG or WebP pictures up to 5 MB (checked with Pillow, like logos; no SVG)."""
+    ext = os.path.splitext(f.name)[1].lower()
+    if ext not in LOGO_TYPES:
+        raise ValidationError("The photo must be a PNG, JPG or WebP picture.")
+    if f.size > PHOTO_MAX_BYTES:
+        raise ValidationError("The photo is larger than 5 MB. Please use a smaller picture.")
+    from PIL import Image
+    try:
+        f.seek(0)
+        with Image.open(f) as im:
+            kind = im.format
+            im.verify()
+    except Exception:
+        raise ValidationError("This file is damaged or not a picture.")
+    finally:
+        f.seek(0)
+    if kind != LOGO_TYPES[ext]:
+        raise ValidationError("This file does not look like a real PNG, JPG or WebP picture.")
+
+
+def area_photo_path(instance, filename):
+    return f"area-photos/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
+class StudyAreaPhoto(models.Model):
+    """A photo for a study area's card on the home page and /programs/ (design A, decided: the photo across the top of
+    the card, the icon overlapping its lower edge). One row per FIELDS value (migration 0019); no photo = the icon card."""
+    field = models.CharField(max_length=40, choices=FIELDS, unique=True, verbose_name="Study area")
+    photo = models.ImageField(upload_to=area_photo_path, blank=True, validators=[validate_photo])
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "study area photo"
+        verbose_name_plural = "study area photos"
+
+    def __str__(self):
+        return self.field
+
+    @property
+    def photo_url(self):
+        if not self.photo:
+            return ""
+        version = os.path.splitext(os.path.basename(self.photo.name))[0][:8]
+        return reverse("core:area_photo", args=[field_slug(self.field)]) + "?v=" + version
+
+
+@receiver(models.signals.pre_save, sender="core.StudyAreaPhoto")
+def _remove_old_area_photo(sender, instance, **kwargs):
+    """A replaced or removed study area photo is deleted from the disk."""
+    if not instance.pk:
+        return
+    old = StudyAreaPhoto.objects.filter(pk=instance.pk).values_list("photo", flat=True).first()
+    if old and old != (instance.photo.name if instance.photo else ""):
+        try:
+            instance.photo.storage.delete(old)
+        except OSError:
+            pass
+
+
+@receiver(models.signals.post_delete, sender="core.StudyAreaPhoto")
+def _remove_photo_of_deleted_area(sender, instance, **kwargs):
+    _delete_file(instance.photo)
+
+
 class ReportDownload(models.Model):
     """Audit log: every report downloaded from the admin Reports page (who, which report, period, file type, rows)."""
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")

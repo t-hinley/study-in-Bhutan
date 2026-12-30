@@ -1469,3 +1469,94 @@ class AdminAddressTests(TestCase):
         from django.contrib.auth.models import User
         self.client.force_login(User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1"))
         return self.client.get("/adm/").content.decode()
+
+
+class StudyAreaPhotoTests(TestCase):
+    """Study area photos (design A): uploaded on one admin page, shown across the top of the study area cards."""
+
+    def setUp(self):
+        import shutil
+        import tempfile
+        from django.contrib.auth.models import User
+        from core.models import Offering
+        self.media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.media, True)
+        over = override_settings(MEDIA_ROOT=self.media, STORAGES=STATIC)
+        over.enable(); self.addCleanup(over.disable)
+        cst = Institution.objects.create(name="College of Science and Technology", short_name="CST")
+        Offering.objects.create(institution=cst, field="Engineering & IT", level="Bachelor")
+        self.client.force_login(User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1"))
+        self.url = reverse("admin:core_studyareaphoto_changelist")
+
+    def picture(self, name="lab.jpg", fmt="JPEG"):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        buf = __import__("io").BytesIO()
+        Image.new("RGB", (80, 50), (30, 90, 160)).save(buf, fmt)
+        return SimpleUploadedFile(name, buf.getvalue(), content_type="image/jpeg")
+
+    def data(self, **files):
+        from core.models import FIELDS, StudyAreaPhoto
+        rows = [StudyAreaPhoto.objects.get(field=f) for f, _ in FIELDS]
+        d = {"form-TOTAL_FORMS": str(len(rows)), "form-INITIAL_FORMS": str(len(rows)),
+             "form-MIN_NUM_FORMS": "0", "form-MAX_NUM_FORMS": "1000"}
+        qs_order = list(StudyAreaPhoto.objects.filter(pk__in=[r.pk for r in rows]).values_list("pk", flat=True))
+        for i, pk in enumerate(qs_order):
+            d[f"form-{i}-id"] = str(pk)
+        self.order = qs_order
+        return d
+
+    def index_of(self, field):
+        from core.models import StudyAreaPhoto
+        return self.order.index(StudyAreaPhoto.objects.get(field=field).pk)
+
+    def test_page_lists_every_area_without_add_or_delete(self):
+        r = self.client.get(self.url)
+        self.assertContains(r, "Study area photos")
+        for text in ("Engineering &amp; IT", "Humanities &amp; culture", "Choose photo", "No photo yet"):
+            self.assertContains(r, text)
+        self.assertEqual(self.client.get(self.url + "add/").status_code, 404)
+
+    def test_upload_shows_on_card_and_is_served(self):
+        from core.models import StudyAreaPhoto
+        r = self.client.get(reverse("core:home"))
+        self.assertNotContains(r, "has-photo")
+        self.assertNotContains(r, ">Explore</span>")  # the whole card is the link (decided)
+        d = self.data()
+        d[f"form-{self.index_of('Engineering & IT')}-photo"] = self.picture()
+        r = self.client.post(self.url, d)
+        self.assertRedirects(r, self.url)
+        row = StudyAreaPhoto.objects.get(field="Engineering & IT")
+        self.assertTrue(row.photo.name.startswith("area-photos/") and "lab" not in row.photo.name)
+        r = self.client.get(reverse("core:home"))
+        self.assertContains(r, "ftile fc0 has-photo")
+        self.assertContains(r, row.photo_url)
+        self.client.logout()
+        resp = self.client.get(row.photo_url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("public", resp["Cache-Control"])
+        self.assertEqual(self.client.get(reverse("core:area_photo", args=["business"])).status_code, 404)
+
+    def test_wrong_file_rejected_and_remove_deletes_file(self):
+        import os
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from core.models import StudyAreaPhoto
+        i = None
+        d = self.data(); i = self.index_of("Business")
+        d[f"form-{i}-photo"] = SimpleUploadedFile("x.jpg", b"not a picture", content_type="image/jpeg")
+        r = self.client.post(self.url, d)
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(StudyAreaPhoto.objects.get(field="Business").photo)
+        d = self.data(); d[f"form-{i}-photo"] = self.picture("b.png", "PNG")
+        self.client.post(self.url, d)
+        path = StudyAreaPhoto.objects.get(field="Business").photo.path
+        self.assertTrue(os.path.exists(path))
+        d = self.data(); d[f"form-{i}-photo-clear"] = "on"
+        self.client.post(self.url, d)
+        self.assertFalse(StudyAreaPhoto.objects.get(field="Business").photo)
+        self.assertFalse(os.path.exists(path))
+
+    def test_staff_without_access_cannot_open_it(self):
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.create_user("pema", "p@example.com", "a-long-password-1", is_staff=True))
+        self.assertEqual(self.client.get(self.url).status_code, 403)
