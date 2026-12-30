@@ -406,7 +406,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `admin_ui.js`, `.ppx-*` in admin.css), cards "Words on it" (Small label, Button text, Title, Short line) and "Link and
   photo"; Show on website needs a Title). On the home page a photo banner (`core/_home_promo.html`, `.whypromo*` CSS) above
   the video beside the Why choose Bhutan headings, both in `.whyside`, centred against the headings: small saffron label,
-  title, short line, white button; the whole banner is the link (new tab). No photo: the campus photo; its photo is served
+  title, short line, white button in the bottom right corner (decided); the whole banner is the link (new tab). No photo: the campus photo; its photo is served
   by `home_promo_photo` (`/promotion/photo/`, only while shown, staff can preview). Switched off, the video is alone as
   before; with no video the banner is there on its own. First promotion: the summer programme
   (https://summerprogramme.dgi.edu.bt/, the default link; its title and line come from the owner, not made up).
