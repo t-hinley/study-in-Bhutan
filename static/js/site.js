@@ -252,14 +252,10 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   function ready(el) { return isVideo(el) ? el.readyState >= 3 : (el.complete && el.naturalWidth > 0); }
   function busy() { return document.hidden || (hero.contains(document.activeElement) && document.activeElement.closest("form")); }
-  function park(el) {  // put the coming slide back on the right, without it sliding across
-    el.classList.add("hs-reset"); el.classList.remove("is-out"); void el.offsetWidth; el.classList.remove("hs-reset");
-  }
   function show(next) {
     var old = media[cur];
-    park(media[next]); park(texts[next]);
-    old.classList.remove("is-on"); old.classList.add("is-out");
-    texts[cur].classList.remove("is-on"); texts[cur].classList.add("is-out"); texts[cur].setAttribute("aria-hidden", "true");
+    old.classList.remove("is-on");
+    texts[cur].classList.remove("is-on"); texts[cur].setAttribute("aria-hidden", "true");
     if (isVideo(old)) setTimeout(function () { old.pause(); }, 900);
     media[next].classList.add("is-on"); texts[next].classList.add("is-on"); texts[next].removeAttribute("aria-hidden");
     cur = next; load(cur + 1);
