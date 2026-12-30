@@ -311,9 +311,8 @@ document.addEventListener("DOMContentLoaded", function () {
   function type(part, done) {
     var k = 0, n = part.chars.length;
     (function step() {
-      if (k) part.chars[k - 1].classList.remove("tw-cur");
       if (k >= n) { part.el.textContent = part.text; done(); return; }  // plain text again (hyphens, copy and paste)
-      part.chars[k].classList.add("is-on", "tw-cur"); k++;
+      part.chars[k].classList.add("is-on"); k++;
       setTimeout(step, part.ms);
     })();
   }
