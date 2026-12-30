@@ -286,3 +286,51 @@ document.addEventListener("DOMContentLoaded", function () {
   });
   load(1); timer = setTimeout(tick, MS);
 })();
+
+
+/* Home "Why choose Bhutan": each point is typed out, heading first, when the section scrolls into view (decided,
+   December 2026; the intro paragraph stays as it is). Each letter becomes its own span, already in place but invisible,
+   so the layout never moves; a whole copy stays for screen readers. When a point is done its plain text comes back. */
+(function () {
+  var box = document.querySelector("[data-typewriter]");
+  if (!box || !("IntersectionObserver" in window)) return;
+  var parts = [];
+  box.querySelectorAll(".fact").forEach(function (card, i) {
+    [card.querySelector("b"), card.querySelector(".fact-t")].forEach(function (el, j) {
+      if (!el) return;
+      var text = el.textContent, sr = document.createElement("span"), vis = document.createElement("span");
+      sr.className = "sr-only"; sr.textContent = text;
+      vis.setAttribute("aria-hidden", "true");
+      Array.prototype.forEach.call(text, function (ch) {
+        var c = document.createElement("span"); c.className = "tw-c"; c.textContent = ch; vis.appendChild(c);
+      });
+      el.textContent = ""; el.appendChild(sr); el.appendChild(vis);
+      parts.push({ el: el, text: text, chars: vis.children, card: i, ms: j ? 14 : 38 });
+    });
+  });
+  function type(part, done) {
+    var k = 0, n = part.chars.length;
+    (function step() {
+      if (k) part.chars[k - 1].classList.remove("tw-cur");
+      if (k >= n) { part.el.textContent = part.text; done(); return; }  // plain text again (hyphens, copy and paste)
+      part.chars[k].classList.add("is-on", "tw-cur"); k++;
+      setTimeout(step, part.ms);
+    })();
+  }
+  var cards = {};
+  parts.forEach(function (p) { (cards[p.card] = cards[p.card] || []).push(p); });
+  var els = box.querySelectorAll(".fact");
+  // each point starts when it comes into view; points that come into view together start a moment apart
+  var io = new IntersectionObserver(function (es) {
+    var batch = 0;
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      var list = cards[Array.prototype.indexOf.call(els, e.target)] || [];
+      setTimeout(function () {
+        (function next(m) { if (m < list.length) type(list[m], function () { next(m + 1); }); })(0);
+      }, batch++ * 350);
+    });
+  }, { threshold: 0.5 });
+  els.forEach(function (el) { io.observe(el); });
+})();

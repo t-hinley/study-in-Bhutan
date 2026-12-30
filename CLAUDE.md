@@ -372,7 +372,11 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
   maroon left edge. All start closed (decided); opening one closes the others (`<details name="faq">`); it slides open where the
   browser supports it. No buttons or links in this section (decided). One column under 900px.
-- Home "Why choose Bhutan" (`#why`, `.facts`/`.fact`, points from `content.WHY`): 4 a row on wide screens (decided;
+- Home "Why choose Bhutan" (`#why`, `.facts`/`.fact`, points from `content.WHY`): each point (heading, then its text in
+  `.fact-t`) is typed out letter by letter with a blinking orange cursor when it comes into view, once (decided,
+  December 2026; `data-typewriter` in `site.js`, `.tw-c` in `site.css`: the letters are spans already in place but
+  invisible, so nothing moves; an `.sr-only` copy for screen readers; plain text again when done; points coming into
+  view together start 0.35 s apart; without JavaScript the text just shows). The intro paragraph is not animated. 4 a row on wide screens (decided;
   6 points = 4 + 2, leaving room beside the second row, e.g. for a promotional video), 2 under 1000px, 1 under 560px.
   On wide screens the two points beside the video sit in the middle of its height (decided), not at its top.
 - Home page video: `HomeVideo` (one row, migration 0008; admin "Home page video" under Settings opens it straight away,
