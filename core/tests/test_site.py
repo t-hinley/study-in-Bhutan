@@ -1560,3 +1560,40 @@ class StudyAreaPhotoTests(TestCase):
         from django.contrib.auth.models import User
         self.client.force_login(User.objects.create_user("pema", "p@example.com", "a-long-password-1", is_staff=True))
         self.assertEqual(self.client.get(self.url).status_code, 403)
+
+
+class CampusPhotoTests(LogoTests):
+    """Campus photo (design A): uploaded on the admin college page, shown behind the logo on the college's card."""
+
+    def test_upload_shows_on_cards_and_is_served(self):
+        import os
+        from core.models import Offering
+        area = reverse("core:area", args=["engineering-it"])
+        self.assertContains(self.client.get(reverse("admin:core_institution_change", args=[self.cst.pk])), "Campus photo")
+        r = self.post(photo=self.png("campus.jpg", "JPEG", (120, 80)))
+        self.assertEqual(r.status_code, 302)
+        self.cst.refresh_from_db()
+        Offering.objects.get_or_create(institution=self.cst, field="Engineering & IT", level="Bachelor")
+        self.assertTrue(self.cst.photo.name.startswith("campus-photos/") and "campus" not in self.cst.photo.name[14:])
+        r = self.client.get(area)
+        self.assertContains(r, "ilogobox has-photo")
+        self.assertContains(r, self.cst.photo_url)
+        self.client.logout()
+        self.assertEqual(self.client.get(self.cst.photo_url).status_code, 200)
+        # hidden college: only staff see the photo
+        self.cst.show_on_website = False; self.cst.save()
+        self.assertEqual(self.client.get(self.cst.photo_url).status_code, 404)
+
+    def test_wrong_file_rejected_and_remove_deletes_file(self):
+        import os
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        r = self.post(photo=SimpleUploadedFile("x.jpg", b"not a picture", content_type="image/jpeg"))
+        self.assertEqual(r.status_code, 200)
+        self.cst.refresh_from_db(); self.assertFalse(self.cst.photo)
+        self.post(photo=self.png("c.png"))
+        self.cst.refresh_from_db(); path = self.cst.photo.path
+        self.assertTrue(os.path.exists(path))
+        self.post(**{"photo-clear": "on"})
+        self.cst.refresh_from_db()
+        self.assertFalse(self.cst.photo)
+        self.assertFalse(os.path.exists(path))

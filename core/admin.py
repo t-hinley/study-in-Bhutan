@@ -453,7 +453,7 @@ class InstitutionForm(forms.ModelForm):
     class Meta:
         model = Institution
         fields = ("name", "short_name", "website_url", "description", "parent", "town", "district",
-                  "logo", "colour", "show_on_website", "sort_order", "intakes")
+                  "logo", "colour", "photo", "show_on_website", "sort_order", "intakes")
         widgets = {
             "name": forms.TextInput(attrs={"placeholder": "For example College of Science and Technology"}),
             "short_name": forms.TextInput(attrs={"placeholder": "For example CST"}),

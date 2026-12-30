@@ -180,6 +180,11 @@ details p{margin:8px 0 0}
 .icard:hover .ibody h3 a{color:var(--maroon)}
 .ilogobox{display:grid;place-items:center;height:122px;background:color-mix(in srgb,var(--ic) 10%,#fff);border-bottom:1px solid var(--line)}
 .ilogobox span{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--ic);color:#fff;font-weight:800;font-size:16px;line-height:1.1;padding:6px;text-align:center;overflow-wrap:anywhere;box-shadow:0 0 0 7px color-mix(in srgb,var(--ic) 16%,#fff),0 6px 14px color-mix(in srgb,var(--ic) 28%,transparent)}
+/* Campus photo behind the logo (design A, decided): the photo as it is, slightly darker towards the bottom */
+.ilogobox.has-photo{position:relative;height:150px;overflow:hidden;background:var(--soft-bg,#e9e4df)}
+.ilogo-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ilogobox.has-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,18,34,.04),rgba(6,18,34,.42));pointer-events:none}
+.ilogobox.has-photo>span{position:relative;z-index:1}
 .ibody{flex:1;display:flex;flex-direction:column;padding:16px 18px 18px}
 .ichips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
 .ichips span{font-size:12px;font-weight:700;color:var(--maroon);background:var(--saf2);border-radius:6px;padding:2px 8px}
@@ -199,7 +204,7 @@ details p{margin:8px 0 0}
 .icta-btns .btn{margin:0;min-height:50px}
 @media (prefers-reduced-motion:reduce){.icard,.igo-ico,.ilogobox span{transition:none}.icard:hover,.icard:has(:focus-visible){transform:none}.icard:hover .ilogobox span{transform:none}}
 @media(max-width:1000px){.igrid>.icard{flex-basis:calc((100% - 40px)/3)}}
-@media(max-width:760px){.ihero{grid-template-columns:1fr}.ihero-logo{width:104px;height:104px}.ihero-logo span{width:80px;height:80px;font-size:17px;padding:6px}.ilogobox{height:104px}.ilogobox span{width:70px;height:70px;font-size:14px}.igrid{gap:14px}.igrid>.icard{flex-basis:calc((100% - 14px)/2)}.icta{grid-template-columns:1fr;text-align:center;padding:28px 20px}.icta p{margin:8px auto 0}}
+@media(max-width:760px){.ihero{grid-template-columns:1fr}.ihero-logo{width:104px;height:104px}.ihero-logo span{width:80px;height:80px;font-size:17px;padding:6px}.ilogobox{height:104px}.ilogobox.has-photo{height:128px}.ilogobox span{width:70px;height:70px;font-size:14px}.igrid{gap:14px}.igrid>.icard{flex-basis:calc((100% - 14px)/2)}.icta{grid-template-columns:1fr;text-align:center;padding:28px 20px}.icta p{margin:8px auto 0}}
 @media(max-width:480px){.igrid>.icard{flex-basis:100%}.ihero-btns .btn,.icta-btns .btn{width:100%}}
 
 /* ---- Programs page (programs.html): header band with a filter card, results bar ---- */

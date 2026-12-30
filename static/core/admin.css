@@ -775,3 +775,14 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .sap-foot{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-top:20px;padding:18px 22px;background:#fff;border:1px solid var(--hairline-color);border-radius:16px}
 .sap-foot .ia-hint{margin:0;flex:1 1 320px}
 .sap-save{width:auto;min-width:160px;padding:0 28px}
+
+/* College page, "Campus photo" card: a small copy of the college card's top (photo, darker at the bottom, round logo) */
+.ia-campus{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+.ia-campus-prev{position:relative;display:grid;place-items:center;height:130px;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--ic) 10%,#fff);border:1px solid var(--hairline-color)}
+.ia-campus-prev>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ia-campus-prev>img[hidden]{display:none}
+.ia-campus-prev.has-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,18,34,.04),rgba(6,18,34,.42))}
+.ia-campus-logo{position:relative;z-index:1;display:grid;place-items:center;width:70px;height:70px;border-radius:50%;background:var(--ic);color:#fff;font-weight:800;font-size:13px;text-align:center;overflow:hidden;box-shadow:0 0 0 6px color-mix(in srgb,var(--ic) 18%,#fff)}
+.ia-campus-logo img{width:84%;height:84%;object-fit:contain}
+.ia-campus-logo:has(img){background:#fff}
+@media(max-width:700px){.ia-campus{grid-template-columns:1fr}}
