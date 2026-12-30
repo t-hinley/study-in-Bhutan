@@ -384,7 +384,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
   maroon left edge. All start closed (decided); opening one closes the others (`<details name="faq">`); it slides open where the
   browser supports it. No buttons or links in this section (decided). One column under 900px.
-- Home "Why choose Bhutan" (`#why`): the intro paragraph, then design B (decided from two mock-ups, December 2026: the
+- Home "Why choose Bhutan" (`#why`): the intro (the owner's text, December 2026: four short paragraphs in
+  `.lead.why-intro`, from "In Bhutan, the lesson doesn't end at the classroom window." to "Study in Bhutan."), then design B (decided from two mock-ups, December 2026: the
   points' paragraphs removed, headings only): each heading (`content.WHY` titles; the texts stay in `content.py`,
   unused) with a yellow line icon on a navy square (`content.WHY_ICONS`, `.whyb-ic`), between thin lines (`.whyb`,
   `.whyb-list` in `site.css`). Full screen: "Why choose Bhutan", the intro and the six headings in one column on the left,

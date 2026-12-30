@@ -503,6 +503,8 @@ details p{margin:8px 0 0}
 .whyb.has-video{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h v" "l v" "u v";column-gap:56px;align-items:start}
 .whyb.has-video>h2{grid-area:h}
 .whyb.has-video>.lead{grid-area:l;margin-bottom:0}
+/* The intro is four short paragraphs (the owner's text, December 2026). */
+.why-intro p{margin:0 0 12px}.why-intro p:last-child{margin-bottom:0}
 #why .whyb.has-video>.whyvid{grid-area:v;align-self:center;margin:0}
 .whyb.has-video>.whyb-list{grid-area:u;grid-template-columns:minmax(0,1fr)}
 .whyb-list li{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
