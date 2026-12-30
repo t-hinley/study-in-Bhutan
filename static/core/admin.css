@@ -828,10 +828,10 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 [data-college-opt][hidden],[data-college-req][hidden]{display:none}
 
 /* Home page promotion: a small copy of the banner (design B). */
-.ppx{position:relative;display:block;overflow:hidden;border-radius:18px;aspect-ratio:16/6;min-height:170px;max-width:620px;color:#fff;isolation:isolate;margin-top:6px}
+.ppx{position:relative;display:flex;overflow:hidden;border-radius:18px;min-height:200px;max-width:620px;color:#fff;isolation:isolate;margin-top:6px}
 .ppx img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.ppx::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,26,48,.86),rgba(10,26,48,.4) 60%,rgba(10,26,48,.05))}
-.ppx-in{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;box-sizing:border-box;min-height:100%;max-width:80%;padding:18px 22px 50px}
+.ppx b,.ppx-text{text-shadow:0 1px 3px rgba(0,0,0,.75),0 2px 14px rgba(0,0,0,.5)}
+.ppx-in{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;box-sizing:border-box;flex:1;max-width:80%;padding:18px 22px 50px}
 .ppx-tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#f5b400;color:#1b1b1b;padding:2px 9px;border-radius:99px}
 .ppx b{font-size:21px;line-height:1.1}.ppx-text{font-size:14px;opacity:.92}
 .ppx-btn{position:absolute;right:16px;bottom:14px;background:#fff;color:#0a2642;font-weight:700;font-size:13px;padding:6px 13px;border-radius:99px}
