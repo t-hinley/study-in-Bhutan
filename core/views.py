@@ -359,6 +359,20 @@ def area_photo(request, slug):
     return resp
 
 
+def institution_photo(request, slug):
+    """A college's campus photo (behind its logo on its card). Hidden colleges' photos only for staff (admin preview)."""
+    inst = get_object_or_404(Institution, slug=slug)
+    if not inst.photo or not (inst.show_on_website or request.user.is_staff):
+        raise Http404
+    try:
+        resp = FileResponse(inst.photo.open("rb"))
+    except OSError:
+        raise Http404
+    resp["Cache-Control"] = "public, max-age=86400" if inst.show_on_website else "private, no-store"
+    resp["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
 def institution_logo(request, slug):
     """A college's logo. Hidden colleges' logos are shown only to staff (for the admin preview)."""
     inst = get_object_or_404(Institution, slug=slug)

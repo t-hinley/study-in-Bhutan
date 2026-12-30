@@ -28,7 +28,7 @@ names), then a maroon band.{% endcomment %}
   <h2>Our {{ colleges|length }} college{{ colleges|length|pluralize }}</h2>
   <ul class="igrid">{% for c in colleges %}
     <li class="icard" style="--ic:{{ c.colour }}">
-      <div class="ilogobox">{% include "core/_logo.html" with i=c lazy=1 %}</div>
+      <div class="ilogobox{% if c.photo %} has-photo{% endif %}">{% if c.photo %}<img class="ilogo-ph" src="{{ c.photo_url }}" alt="" loading="lazy" decoding="async" width="400" height="150">{% endif %}{% include "core/_logo.html" with i=c lazy=1 %}</div>
       <div class="ibody">
         {% if c.levels %}<p class="ichips">{% for l in c.levels %}<span>{{ l }}</span>{% endfor %}</p>{% endif %}
         <h3><a href="{{ c.get_absolute_url }}">{{ c.name }}</a></h3>

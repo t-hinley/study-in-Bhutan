@@ -112,6 +112,38 @@ def logo_path(instance, filename):
     return f"logos/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
 
 
+PHOTO_MAX_BYTES = 5 * 1024 * 1024
+
+
+def validate_photo(f):
+    """Study area photos: real PNG, JPG or WebP pictures up to 5 MB (checked with Pillow, like logos; no SVG)."""
+    ext = os.path.splitext(f.name)[1].lower()
+    if ext not in LOGO_TYPES:
+        raise ValidationError("The photo must be a PNG, JPG or WebP picture.")
+    if f.size > PHOTO_MAX_BYTES:
+        raise ValidationError("The photo is larger than 5 MB. Please use a smaller picture.")
+    from PIL import Image
+    try:
+        f.seek(0)
+        with Image.open(f) as im:
+            kind = im.format
+            im.verify()
+    except Exception:
+        raise ValidationError("This file is damaged or not a picture.")
+    finally:
+        f.seek(0)
+    if kind != LOGO_TYPES[ext]:
+        raise ValidationError("This file does not look like a real PNG, JPG or WebP picture.")
+
+
+def campus_photo_path(instance, filename):
+    return f"campus-photos/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
+def area_photo_path(instance, filename):
+    return f"area-photos/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
 class Institution(models.Model):
     name = models.CharField(max_length=160, unique=True)
     short_name = models.CharField(max_length=20, blank=True, help_text="For example CST. Shown on cards.")
@@ -125,6 +157,8 @@ class Institution(models.Model):
     colour = models.CharField(max_length=7, default="#7A1E2C", help_text="Badge colour on the cards, e.g. #7A1E2C.")
     logo = models.ImageField(upload_to=logo_path, blank=True, validators=[validate_logo],
                              help_text="PNG, JPG or WebP, up to 2 MB. Square pictures look best (shown in a circle).")
+    photo = models.ImageField(upload_to=campus_photo_path, blank=True, validators=[validate_photo], verbose_name="Campus photo",
+                              help_text="PNG, JPG or WebP, up to 5 MB. Shown behind the logo on the college's card.")
     show_on_website = models.BooleanField(default=True)
     sort_order = models.PositiveIntegerField(default=100)
     slug = models.SlugField(max_length=80, unique=True, blank=True, help_text="Web address. Filled in automatically.")
@@ -143,6 +177,14 @@ class Institution(models.Model):
     @property
     def label(self):
         return self.short_name or self.name
+
+    @property
+    def photo_url(self):
+        """The campus photo through our own address (hidden colleges' photos aren't shown), with a version for caching."""
+        if not self.photo:
+            return ""
+        version = os.path.splitext(os.path.basename(self.photo.name))[0][:8]
+        return reverse("core:institution_photo", args=[self.slug]) + "?v=" + version
 
     @property
     def logo_url(self):
@@ -496,9 +538,10 @@ def _delete_file(field_file):
 def _replace_logo(sender, instance, **kwargs):
     if sender is not Institution or not instance.pk:
         return
-    old = Institution.objects.filter(pk=instance.pk).values_list("logo", flat=True).first()
-    if old and old != (instance.logo.name if instance.logo else ""):
-        instance._old_logo = old
+    old = Institution.objects.filter(pk=instance.pk).values("logo", "photo").first() or {}
+    gone = [old[n] for n in ("logo", "photo") if old.get(n) and old[n] != (getattr(instance, n).name if getattr(instance, n) else "")]
+    if gone:
+        instance._old_logo = gone
 
 
 @receiver(models.signals.post_save, sender="core.Institution")
@@ -506,10 +549,11 @@ def _remove_replaced_logo(sender, instance, **kwargs):
     old = getattr(instance, "_old_logo", None) if sender is Institution else None
     if old:
         from django.core.files.storage import default_storage
-        try:
-            default_storage.delete(old)
-        except OSError:
-            pass
+        for name in old:  # a replaced or removed logo or campus photo
+            try:
+                default_storage.delete(name)
+            except OSError:
+                pass
         del instance._old_logo
 
 
@@ -517,34 +561,7 @@ def _remove_replaced_logo(sender, instance, **kwargs):
 def _remove_logo_of_deleted(sender, instance, **kwargs):
     if sender is Institution:
         _delete_file(instance.logo)
-
-
-PHOTO_MAX_BYTES = 5 * 1024 * 1024
-
-
-def validate_photo(f):
-    """Study area photos: real PNG, JPG or WebP pictures up to 5 MB (checked with Pillow, like logos; no SVG)."""
-    ext = os.path.splitext(f.name)[1].lower()
-    if ext not in LOGO_TYPES:
-        raise ValidationError("The photo must be a PNG, JPG or WebP picture.")
-    if f.size > PHOTO_MAX_BYTES:
-        raise ValidationError("The photo is larger than 5 MB. Please use a smaller picture.")
-    from PIL import Image
-    try:
-        f.seek(0)
-        with Image.open(f) as im:
-            kind = im.format
-            im.verify()
-    except Exception:
-        raise ValidationError("This file is damaged or not a picture.")
-    finally:
-        f.seek(0)
-    if kind != LOGO_TYPES[ext]:
-        raise ValidationError("This file does not look like a real PNG, JPG or WebP picture.")
-
-
-def area_photo_path(instance, filename):
-    return f"area-photos/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+        _delete_file(instance.photo)
 
 
 class StudyAreaPhoto(models.Model):
