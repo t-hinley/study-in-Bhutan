@@ -122,7 +122,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   label, Headline (a college's empty = "Study at <name>"; a promotion's required), card "Photo and video": Photo with a
   live preview of the slide (`data-slide-form` + `data-photo-editor` in `admin_ui.js`, `.hsl-*`) and Video (decided: a
   slide can play a short video too; the saved one in a small player, Remove the video); a photo, a video or both (one
-  is required); side panel Show on website, Order in lists, Save; list with thumbnails and "Plays" Photo/Video; access
+  is required); side panel Show on website, "Show words over it" (`HomeSlide.show_text`, migration 0024, on by default; off = no pill or
+  headline over the slide, only its photo or video, for a video with its own words (decided, December 2026); a promotion then
+  needs no headline; the preview hides them too, `data-slide-words`), Order in lists, Save; list with thumbnails and "Plays" Photo/Video; access
   row "Home page slides" under Website pages). Photo PNG/JPG/WebP up to 5 MB (`validate_photo`), random name in
   `home-slides/`; video MP4/WebM up to 100 MB (`validate_slide_video`, the home video's file check), random name in
   `videos/slides/` (so Nginx sends it from the same internal `/protected-media/videos/` location; the admin address
@@ -138,8 +140,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   fades in a moment later); no progress line along the bottom (removed, decided); every 3 seconds for a photo slide (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
   fails is skipped); it waits while the tab is hidden or the search box is in use. Without JavaScript, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
 - Hero photo shape (decided, December 2026: photos and videos looked zoomed and soft): laptops and desktops: the hero
-  grows to 16:9 of the width (`min-height:min(56.25vw, 100svh - 143px)`), heading and search keep their places at the
-  bottom (`align-content:end`), so a 16:9 slide is cropped little; phones and upright tablets (760px and under, or
+  grows to 16:9 of the width plus a navy search strip (`--hs-strip`, 108px; never taller than the screen below the
+  header): the search box sits on that strip under the picture, not over it (decided, December 2026: words at the bottom
+  of a slide's video were hidden behind it), the heading stays at the bottom of the picture (`align-content:end`); phones and upright tablets (760px and under, or
   portrait up to 1100px): the whole photo or video as a 16:9 band on top fading into the navy, heading and search below
   it. The slide page asks for 16:9 photos of at least 1920 × 1080 (2400 × 1350 sharpest) and full HD video, and warns
   when the chosen photo is smaller (`data-photo-small`, `.hsl-small`; it can still be saved).
@@ -381,13 +384,16 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
   maroon left edge. All start closed (decided); opening one closes the others (`<details name="faq">`); it slides open where the
   browser supports it. No buttons or links in this section (decided). One column under 900px.
-- Home "Why choose Bhutan" (`#why`, `.facts`/`.fact`, points from `content.WHY`): each point (heading, then its text in
-  `.fact-t`) is typed out letter by letter when it comes into view (no cursor, decided), once (decided,
-  December 2026; `data-typewriter` in `site.js`, `.tw-c` in `site.css`: the letters are spans already in place but
-  invisible, so nothing moves; an `.sr-only` copy for screen readers; plain text again when done; points coming into
-  view together start 0.25 s apart; heading 25 ms and text 9 ms a letter, about 2 seconds a point; without JavaScript the text just shows). The intro paragraph is not animated. 4 a row on wide screens (decided;
-  6 points = 4 + 2, leaving room beside the second row, e.g. for a promotional video), 2 under 1000px, 1 under 560px.
-  On wide screens the two points beside the video sit in the middle of its height (decided), not at its top.
+- Home "Why choose Bhutan" (`#why`): the intro paragraph, then design B (decided from two mock-ups, December 2026: the
+  points' paragraphs removed, headings only): each heading (`content.WHY` titles; the texts stay in `content.py`,
+  unused) with a yellow line icon on a navy square (`content.WHY_ICONS`, `.whyb-ic`), between thin lines (`.whyb`,
+  `.whyb-list` in `site.css`). Full screen: "Why choose Bhutan", the intro and the six headings in one column on the left,
+  the video on the right in the middle of their height (decided; `.whyb.has-video`, grid areas h/l/u beside v); no video:
+  the headings in two columns; under 1000px one column: heading, intro, the video, then the headings two a row; under
+  560px one a row. Each heading is typed out letter by letter when it
+  comes into view (no cursor, decided), once (`data-typewriter` in `site.js`, `.tw-c` in `site.css`: the letters are
+  spans already in place but invisible, so nothing moves; an `.sr-only` copy for screen readers; plain text again when
+  done; headings coming into view together start 0.25 s apart, 25 ms a letter; without JavaScript the text just shows).
 - Home page video: `HomeVideo` (one row, migration 0008; admin "Home page video" under Settings opens it straight away,
   `HomeVideoAdmin`, `admin/core/homevideo/change_form.html`). Two sources, both kept (decided; `source`, migration 0012):
   "Play from" as two option cards (Uploaded video / Facebook link: icon and title only, no line under them (decided); the chosen one maroon with a tick, the other's boxes
@@ -404,8 +410,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   buttons and the two pictures line up (decided; CSS subgrid rows); 16:9 preview,
   `data-cover-editor`; PNG/JPG/WebP up to 2 MB, `validate_logo`, `covers/`, served by `/video-cover/` only while shown;
   none = the home page photo).
-  On the home page (`core/_home_video.html`, `.whyvid*`; redesigned, decided) it spans two columns beside the second
-  row of Why choose Bhutan (full width under 1000px). It must read as a video at first glance (decided): one rounded
+  On the home page (`core/_home_video.html`, `.whyvid*`; redesigned, decided) it sits on the right of the Why choose
+  Bhutan heading, intro and headings, in the middle of their height (full width above the headings under 1000px). It must read as a video at first glance (decided): one rounded
   frame with our cover, a "Video" badge with a red dot top left, a saffron play button (64px, 52px on phones, decided) with a soft pulse and
   "Play video" under it, the title, and a player-style bar along the bottom (play icon, track with a saffron
   dot, 0:00, sound and full-screen icons; decoration only, `.whyvid-bar`). On phones "Play video"

@@ -24,7 +24,7 @@ def home(request):
     tiles = _field_tiles(offers)
     return render(request, "core/home.html", {
         **_common(),
-        "why": content.WHY, "steps": content.STEPS, "visa_url": content.VISA_GUIDE_URL,
+        "why": [(t, content.WHY_ICONS.get(t, content.WHY_ICON_DEFAULT)) for t, _ in content.WHY], "steps": content.STEPS, "visa_url": content.VISA_GUIDE_URL,
         "faqs": Faq.objects.filter(is_active=True), **_costs(),
         "field_tiles": tiles, "universities": _top_institutions(),
         "levels_offered": _levels_offered(offers), "video": HomeVideo.current(),

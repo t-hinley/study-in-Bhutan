@@ -635,6 +635,8 @@ class HomeSlide(models.Model):
     headline = models.CharField(max_length=90, blank=True)
     photo = models.ImageField(upload_to=slide_photo_path, blank=True, validators=[validate_photo])
     video = models.FileField(upload_to=slide_video_path, blank=True, validators=[validate_slide_video])
+    show_text = models.BooleanField("Show words over it", default=True,
+                                    help_text="Off: only the photo or video shows (for a video with its own words).")
     is_active = models.BooleanField("Show on website", default=True)
     sort_order = models.PositiveIntegerField("Order in lists", default=100)
     updated_at = models.DateTimeField(auto_now=True)
@@ -651,7 +653,7 @@ class HomeSlide(models.Model):
         from django.core.exceptions import ValidationError
         if self.kind == self.COLLEGE and not self.institution_id:
             raise ValidationError({"institution": "Choose the college this slide shows."})
-        if self.kind == self.PROMO and not self.headline.strip():
+        if self.kind == self.PROMO and self.show_text and not self.headline.strip():
             raise ValidationError({"headline": "Write the headline for this promotion."})
         if not self.photo and not self.video:
             raise ValidationError({"photo": "Upload a photo or a video for this slide."})

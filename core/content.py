@@ -59,6 +59,18 @@ WHY = [
      "easy place to settle, focus and make friends from across South Asia and beyond."),
 ]
 
+# Icons for the "Why choose Bhutan" headings (design B, decided December 2026: headings only, no paragraphs). SVG
+# paths drawn on a 24 x 24 grid, shown in yellow lines on a navy square.
+WHY_ICONS = {
+    "Taught in English": '<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c-1 4-4 7-7 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',
+    "A country built on wellbeing": '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    "A living lab for the environment": '<path d="M12 21v-8M12 13c-4 0-7-3-7-8 4 0 7 3 7 8zM12 13c3 0 6-2.5 6-6.5-3.2 0-6 2.5-6 6.5z"/>',
+    "Small classes, real attention": '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15 14.2c3 0 5.5 1.8 5.5 4.8"/>',
+    "Culture you live, not visit": '<path d="M3 21h18M5 21V11h14v10M4 11l8-6 8 6M10 21v-5h4v5M12 5V3"/>',
+    "Calm, safe and welcoming": '<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+}
+WHY_ICON_DEFAULT = '<path d="M5 12l4 4 10-10"/>'
+
 STEPS = [
     ("Choose a study area", "See the levels, colleges and intakes in the area you want to study.", "#1d5fa8", "#fff"),
     ("Send your details", "Fill in the short enquiry form. A counsellor helps you choose a course and checks your documents.", "#f2a81d", "#2a1216"),

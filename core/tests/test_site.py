@@ -1608,7 +1608,7 @@ class HomeSlideTests(LogoTests):
         self.cst.parent = self.uni; self.cst.town = "Phuentsholing"; self.cst.save()
 
     def add(self, **extra):
-        data = {"kind": "college", "institution": self.cst.pk, "label": "", "headline": "", "is_active": "on",
+        data = {"kind": "college", "institution": self.cst.pk, "label": "", "headline": "", "is_active": "on", "show_text": "on",
                 "sort_order": "100", "photo": self.png("slide.jpg", "JPEG", (160, 90)), "_save": "Save", **extra}
         return self.client.post(reverse("admin:core_homeslide_add"), data)
 
@@ -1682,6 +1682,23 @@ class HomeSlideVideoTests(HomeSlideTests):
         self.assertEqual(r["Content-Type"], "video/mp4")
         self.cst.show_on_website = False; self.cst.save()
         self.assertEqual(self.client.get(s.video_url).status_code, 404)
+
+    def test_words_over_the_slide_can_be_switched_off(self):
+        from core.models import HomeSlide
+        self.add(photo="", video=self.mp4(), show_text="on")
+        s = HomeSlide.objects.get()
+        self.assertTrue(s.show_text)
+        self.assertContains(self.client.get(reverse("core:home")), '<p class="hs-h">%s</p>' % s.heading, html=False)
+        s.show_text = False; s.save()
+        home = self.client.get(reverse("core:home")).content.decode()
+        self.assertNotIn('<p class="hs-h">', home)
+        self.assertEqual(home.count('<div class="hs-text" aria-hidden="true">'), 1)  # an empty text slide keeps the slides in step
+        # a promotion with the words switched off needs no headline
+        HomeSlide.objects.all().delete()
+        r = self.add(photo="", video=self.mp4(), kind="promo", institution="")
+        self.assertContains(r, "Write the headline for this promotion.")
+        r = self.add(photo="", video=self.mp4(), kind="promo", institution="", show_text="")
+        self.assertEqual(r.status_code, 302)
 
     def test_needs_photo_or_video_and_a_real_video(self):
         from django.core.files.uploadedfile import SimpleUploadedFile

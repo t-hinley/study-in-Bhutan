@@ -37,7 +37,7 @@ data-photo-editor). Side panel Show on website, Order in lists, Save, All slides
       <p class="ia-note">A photo, a short video, or both: a video plays muted from the start and the next slide comes when it ends (at most 30 seconds); its photo shows while the video loads.</p>
       <div class="hsl-prev{% if original.photo %} has-photo{% endif %}" data-photo-prev>
         <img src="{{ original.photo_url }}" alt="" data-photo-img{% if not original.photo %} hidden{% endif %}>
-        <div class="hsl-prev-text">
+        <div class="hsl-prev-text" data-slide-words{% if original and not original.show_text %} hidden{% endif %}>
           <span class="hsl-prev-pill" data-slide-pill>{% if original %}{{ original.pill }}{% else %}College name · Town{% endif %}</span>
           <b data-slide-head>{% if original %}{{ original.heading }}{% else %}Headline{% endif %}</b>
         </div>
@@ -72,6 +72,7 @@ data-photo-editor). Side panel Show on website, Order in lists, Save, All slides
   <aside class="ia-side">
     <section class="ia-card ia-save">
       <label class="ia-switch" for="{{ f.is_active.id_for_label }}"><span>Show on website</span>{{ f.is_active }}<i aria-hidden="true"></i></label>
+      <label class="ia-switch" for="{{ f.show_text.id_for_label }}" title="Off: only the photo or video shows, for a video with its own words."><span>Show words over it</span>{{ f.show_text }}<i aria-hidden="true"></i></label>
       <div class="ia-field ia-order{% if f.sort_order.errors %} has-error{% endif %}" title="Smaller numbers come first. The home page's own photo is always first.">
         <label for="{{ f.sort_order.id_for_label }}">Order in lists</label>{{ f.sort_order }}
         {% if f.sort_order.errors %}<div class="ia-err">{{ f.sort_order.errors|join:" " }}</div>{% endif %}
