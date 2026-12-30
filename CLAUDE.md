@@ -138,8 +138,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   fades in a moment later); no progress line along the bottom (removed, decided); every 3 seconds for a photo slide (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
   fails is skipped); it waits while the tab is hidden or the search box is in use. Without JavaScript, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
 - Hero photo shape (decided, December 2026: photos and videos looked zoomed and soft): laptops and desktops: the hero
-  grows to 16:9 of the width (`min-height:min(56.25vw, 100svh - 143px)`), heading and search keep their places at the
-  bottom (`align-content:end`), so a 16:9 slide is cropped little; phones and upright tablets (760px and under, or
+  grows to 16:9 of the width plus a navy search strip (`--hs-strip`, 108px; never taller than the screen below the
+  header): the search box sits on that strip under the picture, not over it (decided, December 2026: words at the bottom
+  of a slide's video were hidden behind it), the heading stays at the bottom of the picture (`align-content:end`); phones and upright tablets (760px and under, or
   portrait up to 1100px): the whole photo or video as a 16:9 band on top fading into the navy, heading and search below
   it. The slide page asks for 16:9 photos of at least 1920 × 1080 (2400 × 1350 sharpest) and full HD video, and warns
   when the chosen photo is smaller (`data-photo-small`, `.hsl-small`; it can still be saved).
