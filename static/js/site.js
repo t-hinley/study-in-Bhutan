@@ -256,16 +256,17 @@ document.addEventListener("DOMContentLoaded", function () {
     var old = media[cur];
     old.classList.remove("is-on");
     texts[cur].classList.remove("is-on"); texts[cur].setAttribute("aria-hidden", "true");
-    if (isVideo(old)) setTimeout(function () { old.pause(); }, 900);
+    if (isVideo(old)) { old.onended = null; setTimeout(function () { old.pause(); }, 900); }  // its late "ended" must not skip this slide
     media[next].classList.add("is-on"); texts[next].classList.add("is-on"); texts[next].removeAttribute("aria-hidden");
     hero.classList.toggle("is-plain", !texts[next].textContent.trim());  // no words over it: no shading
     cur = next; load(cur + 1);
     var el = media[cur], ms = cur === 0 ? FIRST_MS : MS;  // the home page's own photo stays 5 s (decided)
     if (isVideo(el)) {
-      ms = isFinite(el.duration) && el.duration > 0 ? Math.min(el.duration * 1000, MAX_VIDEO) : MAX_VIDEO;
+      // the video's own end moves on; the timer is only a back-up (a little longer, as playback starts a moment late)
+      ms = isFinite(el.duration) && el.duration > 0 ? Math.min(el.duration * 1000 + 1500, MAX_VIDEO) : MAX_VIDEO;
       try { el.currentTime = 0; } catch (e) {}
       var p = el.play(); if (p && p.catch) p.catch(function () {});
-      el.onended = function () { clearTimeout(timer); tick(); };
+      el.onended = function () { el.onended = null; if (media[cur] === el) { clearTimeout(timer); tick(); } };
     }
     clearTimeout(timer); timer = setTimeout(tick, ms);
   }
