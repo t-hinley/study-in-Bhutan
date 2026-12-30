@@ -142,7 +142,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Hero photo shape (decided, December 2026: photos and videos looked zoomed and soft): laptops and desktops: the hero
   grows to 16:9 of the width plus a navy search strip (`--hs-strip`, 108px; never taller than the screen below the
   header): the search box sits on that strip under the picture, not over it (decided, December 2026: words at the bottom
-  of a slide's video were hidden behind it), the heading stays at the bottom of the picture (`align-content:end`); phones and upright tablets (760px and under, or
+  of a slide's video were hidden behind it), the heading stays at the bottom of the picture (`align-content:end`); a video keeps its bottom in view and the top is trimmed (`.hs-video` `object-position:center bottom`,
+  decided: words along the bottom of a college video were cut off); the picture's shading is light (a slight fade at the
+  bottom, darker on the left for the heading) and a slide with its words switched off has none (`.hero.is-plain`, set by
+  `site.js` when the slide's text is empty); phones and upright tablets (760px and under, or
   portrait up to 1100px): the whole photo or video as a 16:9 band on top fading into the navy, heading and search below
   it. The slide page asks for 16:9 photos of at least 1920 × 1080 (2400 × 1350 sharpest) and full HD video, and warns
   when the chosen photo is smaller (`data-photo-small`, `.hsl-small`; it can still be saved).

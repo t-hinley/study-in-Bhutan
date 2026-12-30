@@ -258,6 +258,7 @@ document.addEventListener("DOMContentLoaded", function () {
     texts[cur].classList.remove("is-on"); texts[cur].setAttribute("aria-hidden", "true");
     if (isVideo(old)) setTimeout(function () { old.pause(); }, 900);
     media[next].classList.add("is-on"); texts[next].classList.add("is-on"); texts[next].removeAttribute("aria-hidden");
+    hero.classList.toggle("is-plain", !texts[next].textContent.trim());  // no words over it: no shading
     cur = next; load(cur + 1);
     var el = media[cur], ms = cur === 0 ? FIRST_MS : MS;  // the home page's own photo stays 5 s (decided)
     if (isVideo(el)) {
