@@ -3,7 +3,7 @@
 {% comment %}Home photo slideshow (design B, decided): the first slide is the home page's own photo and heading; then the
 admin's "Home page slides" (a college or a promotion: a photo or a short video, small label, headline; no buttons,
 decided). A video slide plays muted from the start and moves on when it ends (at most 30 seconds). It changes by
-itself every few seconds (site.js data-hero-slides, no arrows or dots, decided); the search box stays. Without JavaScript
+itself every 3 seconds (a video slide when its video ends) (site.js data-hero-slides, no arrows or dots, decided); the search box stays. Without JavaScript
 or with reduced motion only the first slide shows; later photos load one slide ahead.{% endcomment %}
 <header class="hero{% if slides %} has-slides{% endif %}" id="top"{% if slides %} data-hero-slides{% endif %}>
   <img class="bgimg hs-img is-on" src="{% static 'images/bhutan-campus.jpg' %}" alt="A red-roofed campus on a forested ridge below mountains in Bhutan">

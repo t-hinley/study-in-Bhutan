@@ -580,7 +580,7 @@ a:hover{color:#d24a0e}
 /* Home photo slideshow (design B, decided): each slide's photo fades in with its own small label and headline;
    no buttons, arrows or dots (decided): it moves on by itself (site.js data-hero-slides) and a yellow line along the
    bottom fills while each slide shows. Text slides stack in one grid cell, so the search box never moves. */
-.hero .hs-img{opacity:0;transition:opacity 1.2s ease}
+.hero .hs-img{opacity:0;transition:opacity .9s ease}
 .hero .hs-img.is-on{opacity:1}
 .hero .hs-photo{object-position:center;filter:none}
 .hs-texts{display:grid}
@@ -594,7 +594,7 @@ a:hover{color:#d24a0e}
 .hs-star svg{width:17px;height:17px;fill:#fff}
 .hero .hs-h{font-size:clamp(38px,6vw,64px);font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;max-width:16ch;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.45);margin:0}
 .hs-bar{position:absolute;left:0;bottom:0;z-index:2;height:4px;width:0;background:var(--saf)}
-.hero.hs-run .hs-bar{animation:hsbar var(--hs-ms,6000ms) linear forwards}
+.hero.hs-run .hs-bar{animation:hsbar var(--hs-ms,3000ms) linear forwards}
 @keyframes hsbar{to{width:100%}}
 @media (max-width:700px){.hs-pill{font-size:14px}.hs-logo,.hs-star{width:28px;height:28px}}
 @media (prefers-reduced-motion:reduce){.hero .hs-img,.hs-text{transition:none}.hs-bar{display:none}}
