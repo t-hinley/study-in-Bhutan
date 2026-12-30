@@ -233,11 +233,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
 /* Home photo slideshow (design B, decided): moves on by itself every 3 seconds (a video slide: as long as its video, at most 30 seconds) (no buttons, arrows or dots, decided).
    A video slide plays muted from the start and moves on when it ends (at most 30 seconds). Each later photo or video
-   loads one slide ahead; it waits while the tab is hidden or someone is using the search box, and doesn't run for
-   visitors who asked their device to reduce motion. */
+   loads one slide ahead; it waits while the tab is hidden or someone is using the search box. It runs on every device,
+   also those set to reduce motion (decided: visitors can't be asked to change that setting). */
 (function () {
   var hero = document.querySelector("[data-hero-slides]");
-  if (!hero || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  if (!hero) return;  // runs on every device, whatever its "reduce motion" setting (decided)
   var media = hero.querySelectorAll(".hs-img"), texts = hero.querySelectorAll(".hs-text");
   var n = Math.min(media.length, texts.length), cur = 0, MS = 3000, MAX_VIDEO = 30000, timer = null;
   if (n < 2) return;
