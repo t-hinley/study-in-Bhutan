@@ -1,0 +1,78 @@
+{% extends "admin/change_form.html" %}
+{% comment %}A home page slide in cards: "Slide" (What it shows: a college or a promotion; College, or Small label;
+Headline) and "Photo" with a live preview of the slide as it looks on the home page (admin_ui.js data-slide-preview and
+data-photo-editor). Side panel Show on website, Order in lists, Save, All slides, Delete.{% endcomment %}
+
+{% block field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% else %}
+{% with f=adminform.form %}
+{% if f.non_field_errors %}<div class="ia-err ia-err-top">{{ f.non_field_errors|join:" " }}</div>{% endif %}
+<div class="ia-page" data-slide-form>
+  <div class="ia-main">
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h8M6 14h5"/></svg></span>Slide</h2>
+      <div class="ia-grid">
+        <div class="ia-field ia-wide{% if f.kind.errors %} has-error{% endif %}">
+          <span class="ia-label">What it shows</span>
+          <div class="hsl-kinds">{% for r in f.kind %}<label class="hsl-kind">{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div>
+          {% if f.kind.errors %}<div class="ia-err">{{ f.kind.errors|join:" " }}</div>{% endif %}
+        </div>
+        <div class="ia-field ia-wide{% if f.institution.errors %} has-error{% endif %}" data-slide-for="college">
+          <label for="{{ f.institution.id_for_label }}">College <span class="ia-req" aria-hidden="true">*</span></label>{{ f.institution }}
+          {% if f.institution.errors %}<div class="ia-err">{{ f.institution.errors|join:" " }}</div>{% endif %}
+        </div>
+        <div class="ia-field ia-wide{% if f.label.errors %} has-error{% endif %}" data-slide-for="promo">
+          <label for="{{ f.label.id_for_label }}">Small label <span class="eq-opt">Optional</span></label>{{ f.label }}
+          {% if f.label.errors %}<div class="ia-err">{{ f.label.errors|join:" " }}</div>{% endif %}
+        </div>
+        <div class="ia-field ia-wide{% if f.headline.errors %} has-error{% endif %}">
+          <label for="{{ f.headline.id_for_label }}">Headline <span class="eq-opt" data-slide-for="college">Optional</span><span class="ia-req" aria-hidden="true" data-slide-for="promo">*</span></label>{{ f.headline }}
+          <p class="ia-hint" data-slide-for="college">Empty: "Study at" and the college's name.</p>
+          {% if f.headline.errors %}<div class="ia-err">{{ f.headline.errors|join:" " }}</div>{% endif %}
+        </div>
+      </div>
+    </section>
+
+    <section class="ia-card" data-photo-editor>
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span>Photo</h2>
+      <div class="hsl-prev{% if original.photo %} has-photo{% endif %}" data-photo-prev>
+        <img src="{{ original.photo_url }}" alt="" data-photo-img{% if not original.photo %} hidden{% endif %}>
+        <div class="hsl-prev-text">
+          <span class="hsl-prev-pill" data-slide-pill>{% if original %}{{ original.pill }}{% else %}College name · Town{% endif %}</span>
+          <b data-slide-head>{% if original %}{{ original.heading }}{% else %}Headline{% endif %}</b>
+        </div>
+      </div>
+      <div class="ia-field{% if f.photo.errors %} has-error{% endif %}">
+        <label for="{{ f.photo.id_for_label }}">Upload photo <span class="ia-req" aria-hidden="true">*</span></label>
+        <div class="ia-file">
+          <label class="ia-filebtn" for="{{ f.photo.id_for_label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Choose photo</label>
+          <span class="ia-filename" data-photo-name>{% if original.photo %}A photo is uploaded{% else %}No photo yet{% endif %}</span>
+          <input type="file" name="photo" id="{{ f.photo.id_for_label }}" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-photo-input>
+        </div>
+        <p class="ia-hint">PNG, JPG or WebP, up to 5 MB. A wide landscape photo, at least 1600 × 900 pixels; the left side sits behind the text.</p>
+        {% if f.photo.errors %}<div class="ia-err">{{ f.photo.errors|join:" " }}</div>{% endif %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="ia-side">
+    <section class="ia-card ia-save">
+      <label class="ia-switch" for="{{ f.is_active.id_for_label }}"><span>Show on website</span>{{ f.is_active }}<i aria-hidden="true"></i></label>
+      <div class="ia-field ia-order{% if f.sort_order.errors %} has-error{% endif %}" title="Smaller numbers come first. The home page's own photo is always first.">
+        <label for="{{ f.sort_order.id_for_label }}">Order in lists</label>{{ f.sort_order }}
+        {% if f.sort_order.errors %}<div class="ia-err">{{ f.sort_order.errors|join:" " }}</div>{% endif %}
+      </div>
+      <button type="submit" name="_save" class="ia-btn">Save</button>
+      <div class="ia-links">
+        <a href="{% url 'admin:core_homeslide_changelist' %}">All slides</a>
+        {% if original and has_delete_permission %}<a class="ia-del" href="{% url 'admin:core_homeslide_delete' original.pk %}">Delete</a>{% endif %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endwith %}
+{% endif %}{% endblock %}
+
+{% block inline_field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}{% if not has_change_permission and not add %}{{ block.super }}{% endif %}{% endblock %}
+{% block object-tools %}{% endblock %}
+{% block content_subtitle %}{% endblock %}

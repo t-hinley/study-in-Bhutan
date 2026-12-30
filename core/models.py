@@ -604,6 +604,87 @@ def _remove_photo_of_deleted_area(sender, instance, **kwargs):
     _delete_file(instance.photo)
 
 
+def slide_photo_path(instance, filename):
+    return f"home-slides/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
+class HomeSlide(models.Model):
+    """One slide of the home page photo slideshow (design B, decided): a college or a promotion, each with its own photo,
+    a small label and a headline; no buttons (decided). The first slide is always the home page's own photo and heading."""
+    COLLEGE, PROMO = "college", "promo"
+    KINDS = [(COLLEGE, "A college"), (PROMO, "A promotion")]
+    kind = models.CharField("What it shows", max_length=10, choices=KINDS, default=COLLEGE)
+    institution = models.ForeignKey(Institution, null=True, blank=True, on_delete=models.CASCADE, related_name="slides",
+                                    verbose_name="College")
+    label = models.CharField("Small label", max_length=40, blank=True)
+    headline = models.CharField(max_length=90, blank=True)
+    photo = models.ImageField(upload_to=slide_photo_path, validators=[validate_photo])
+    is_active = models.BooleanField("Show on website", default=True)
+    sort_order = models.PositiveIntegerField("Order in lists", default=100)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        verbose_name = "home page slide"
+        verbose_name_plural = "home page slides"
+
+    def __str__(self):
+        return self.heading
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.kind == self.COLLEGE and not self.institution_id:
+            raise ValidationError({"institution": "Choose the college this slide shows."})
+        if self.kind == self.PROMO and not self.headline.strip():
+            raise ValidationError({"headline": "Write the headline for this promotion."})
+        if self.kind == self.PROMO:
+            self.institution = None
+
+    @property
+    def heading(self):
+        if self.headline:
+            return self.headline
+        return f"Study at {self.institution.name}" if self.institution_id else "Slide"
+
+    @property
+    def pill(self):
+        """The small label above the headline: the college's name and town, else the label (or "News")."""
+        if self.kind == self.COLLEGE and self.institution_id:
+            i = self.institution
+            return f"{i.name} · {i.town}" if i.town else i.name
+        return self.label or "News"
+
+    @property
+    def photo_url(self):
+        if not self.photo:
+            return ""
+        version = os.path.splitext(os.path.basename(self.photo.name))[0][:8]
+        return reverse("core:slide_photo", args=[self.pk]) + "?v=" + version
+
+    @classmethod
+    def live(cls):
+        """Slides shown on the website: switched on, with a photo, and (college slides) a college shown on the website."""
+        return [s for s in cls.objects.filter(is_active=True).select_related("institution").exclude(photo="")
+                if s.kind == cls.PROMO or (s.institution and s.institution.show_on_website)]
+
+
+@receiver(models.signals.pre_save, sender="core.HomeSlide")
+def _remove_old_slide_photo(sender, instance, **kwargs):
+    if not instance.pk:
+        return
+    old = HomeSlide.objects.filter(pk=instance.pk).values_list("photo", flat=True).first()
+    if old and old != (instance.photo.name if instance.photo else ""):
+        try:
+            instance.photo.storage.delete(old)
+        except OSError:
+            pass
+
+
+@receiver(models.signals.post_delete, sender="core.HomeSlide")
+def _remove_photo_of_deleted_slide(sender, instance, **kwargs):
+    _delete_file(instance.photo)
+
+
 class ReportDownload(models.Model):
     """Audit log: every report downloaded from the admin Reports page (who, which report, period, file type, rows)."""
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")

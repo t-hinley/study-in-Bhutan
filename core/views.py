@@ -11,7 +11,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import content, security
 from .forms import EnquiryForm
-from .models import (FIELDS, LEVELS, CostItem, Faq, HomeVideo, Institution, Offering, Program, StudyAreaPhoto,
+from .models import (FIELDS, LEVELS, CostItem, Faq, HomeSlide, HomeVideo, Institution, Offering, Program, StudyAreaPhoto,
                      field_from_slug, field_slug)
 from .notifications import send_student_email, send_team_email
 
@@ -28,6 +28,7 @@ def home(request):
         "faqs": Faq.objects.filter(is_active=True), **_costs(),
         "field_tiles": tiles, "universities": _top_institutions(),
         "levels_offered": _levels_offered(offers), "video": HomeVideo.current(),
+        "slides": HomeSlide.live(),
     })
 
 
@@ -355,6 +356,21 @@ def area_photo(request, slug):
     except OSError:
         raise Http404
     resp["Cache-Control"] = "public, max-age=86400"
+    resp["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
+def slide_photo(request, pk):
+    """A home page slide's photo (only while the slide is shown; staff always, for the admin preview)."""
+    slide = get_object_or_404(HomeSlide.objects.select_related("institution"), pk=pk)
+    shown = slide in HomeSlide.live()
+    if not slide.photo or not (shown or request.user.is_staff):
+        raise Http404
+    try:
+        resp = FileResponse(slide.photo.open("rb"))
+    except OSError:
+        raise Http404
+    resp["Cache-Control"] = "public, max-age=86400" if shown else "private, no-store"
     resp["X-Content-Type-Options"] = "nosniff"
     return resp
 

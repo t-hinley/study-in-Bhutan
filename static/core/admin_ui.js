@@ -293,3 +293,24 @@ document.addEventListener("change", function (e) {
     });
   });
 })();
+
+/* Home page slide page: show the College box or the Small label for what the slide shows, and keep the preview's
+   label pill and headline in step with the boxes. */
+(function () {
+  var form = document.querySelector("[data-slide-form]");
+  if (!form) return;
+  var kinds = form.querySelectorAll('input[name="kind"]'), col = form.querySelector('select[name="institution"]'),
+      label = form.querySelector('input[name="label"]'), head = form.querySelector('input[name="headline"]'),
+      pill = form.querySelector("[data-slide-pill]"), out = form.querySelector("[data-slide-head]");
+  function kind() { var k = "college"; kinds.forEach(function (r) { if (r.checked) k = r.value; }); return k; }
+  function colName() { var o = col && col.options[col.selectedIndex]; return o && o.value ? o.text : ""; }
+  function update() {
+    var k = kind();
+    form.classList.toggle("is-promo", k === "promo"); form.classList.toggle("is-college", k !== "promo");
+    if (pill) pill.textContent = k === "promo" ? (label.value.trim() || "News") : (colName() || "College name");
+    if (out) out.textContent = head.value.trim() || (k === "promo" ? "Headline" : (colName() ? "Study at " + colName() : "Headline"));
+  }
+  [col, label, head].forEach(function (el) { if (el) { el.addEventListener("input", update); el.addEventListener("change", update); } });
+  kinds.forEach(function (r) { r.addEventListener("change", update); });
+  update();
+})();

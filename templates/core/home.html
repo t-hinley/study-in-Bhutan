@@ -1,16 +1,30 @@
 {% extends "base.html" %}{% load static %}
 {% block content %}
-<header class="hero" id="top">
-  <img class="bgimg" src="{% static 'images/bhutan-campus.jpg' %}" alt="A red-roofed campus on a forested ridge below mountains in Bhutan">
-  <div class="in">
-    <h1>Study where the mountains teach too</h1>
-    <p>Choose what you'd like to study at a Bhutanese college, enquire with free help from our counsellors, and get ready for life in Thimphu, Paro or beyond.</p>
+{% comment %}Home photo slideshow (design B, decided): the first slide is the home page's own photo and heading; then the
+admin's "Home page slides" (a college or a promotion: photo, small label, headline; no buttons, decided). It changes by
+itself every few seconds (site.js data-hero-slides, no arrows or dots, decided); the search box stays. Without JavaScript
+or with reduced motion only the first slide shows; later photos load one slide ahead.{% endcomment %}
+<header class="hero{% if slides %} has-slides{% endif %}" id="top"{% if slides %} data-hero-slides{% endif %}>
+  <img class="bgimg hs-img is-on" src="{% static 'images/bhutan-campus.jpg' %}" alt="A red-roofed campus on a forested ridge below mountains in Bhutan">
+  {% for s in slides %}<img class="bgimg hs-img hs-photo" data-src="{{ s.photo_url }}" alt="">
+  {% endfor %}<div class="in">
+    <div class="hs-texts">
+      <div class="hs-text is-on">
+        <h1>Study where the mountains teach too</h1>
+        <p>Choose what you'd like to study at a Bhutanese college, enquire with free help from our counsellors, and get ready for life in Thimphu, Paro or beyond.</p>
+      </div>{% for s in slides %}
+      <div class="hs-text" aria-hidden="true">
+        <span class="hs-pill">{% if s.kind == "college" %}{% include "core/_logo.html" with i=s.institution cls="hs-logo" %}{% else %}<span class="hs-star" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>{% endif %}{{ s.pill }}</span>
+        <p class="hs-h">{{ s.heading }}</p>
+      </div>{% endfor %}
+    </div>
     <form class="search" action="{% url 'core:programs' %}" method="get">
       <select name="field" aria-label="What would you like to study?" required><option value="">What would you like to study?</option>{% for t in field_tiles %}<option value="{{ t.name }}">{{ t.name }}</option>{% endfor %}</select>
       <select name="level" aria-label="Study level"><option value="">Any level</option>{% for v, l in levels_offered %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
       <button class="btn" type="submit">Explore<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </form>
   </div>
+  {% if slides %}<span class="hs-bar" aria-hidden="true"></span>{% endif %}
 </header>
 
 <section class="band" id="why"><div class="wrap">

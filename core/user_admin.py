@@ -43,11 +43,12 @@ AREAS = [
     ("costitem", "Living costs", None),
     ("homevideo", "Home page video", ("view", "change")),
     ("studyareaphoto", "Study area photos", ("view", "change")),
+    ("homeslide", "Home page slides", None),
 ]
 ACCESS_GROUPS = [
     ("Students", ["enquiry"]),
     ("Colleges", ["institution"]),
-    ("Website pages", ["faq", "costitem", "homevideo", "studyareaphoto"]),
+    ("Website pages", ["faq", "costitem", "homeslide", "homevideo", "studyareaphoto"]),
 ]
 
 

@@ -114,7 +114,23 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   button; `.ftile-ask`, `.fask-*`), and `_where.html` "Where you can study" (redesigned: a card per university with a 68px round logo, name, "9 colleges across
   Bhutan" (no town, decided: "9 colleges · Thimphu" read as if all were in Thimphu), its colleges as short-name chips, a filled "View university" button; `.fwhere*`). Used on the home
   page ("Choose a study area"; there "Where you can study" comes first, above the heading, and both headings are the same, a little smaller than other section headings, `#programs .hd h2, #programs .fwhere-t`, decided) and `/programs/` ("What would you like to study?", no line under the heading, decided; "Where you can study" comes first there too, above the tiles, with no heading: `no_heading` on the include, decided). 4 a row, 2 on tablets, one compact
-  row each on phones. Home hero: "What would you like to study?" + level + Explore (no text search); its heading and line sit higher on the photo while the search box stays at the bottom where it was (decided; `.hero .in>.search` margin makes up the difference, same photo height; the left side of the photo darker for reading).
+  row each on phones.
+- Home photo slideshow (design B, decided from two mock-ups, December 2026; no buttons, arrows, dots or college badges,
+  decided: it moves on by itself): the first slide is always the home page's own photo, heading and line; then the admin's
+  "Home page slides" (`HomeSlide`, migration 0021; admin under Settings, `HomeSlideAdmin`, card page
+  `admin/core/homeslide/change_form.html`: "What it shows" A college / A promotion, College (colleges only) or Small
+  label, Headline (a college's empty = "Study at <name>"; a promotion's required), Photo with a live preview of the slide
+  (`data-slide-form` + `data-photo-editor` in `admin_ui.js`, `.hsl-*`); side panel Show on website, Order in lists, Save;
+  list with thumbnails; access row "Home page slides" under Website pages). Photo PNG/JPG/WebP up to 5 MB
+  (`validate_photo`), random name in `home-slides/`, old file removed when replaced or the slide deleted; served at
+  `/slides/<pk>/photo/` (`views.slide_photo`) only while the slide is shown (staff always). `HomeSlide.live()`: switched
+  on, with a photo, college slides only while the college is shown. On the home page (`home.html`, `.hs-*` in `site.css`,
+  `site.js` `data-hero-slides`): each slide's photo fades in with its pill (the college's round logo, name and town, or a
+  star and the label, "News" when empty) and headline; the search box stays put (text slides share one grid cell); a
+  yellow line along the bottom fills during each slide; every 6 seconds; later photos load one slide ahead (a photo that
+  fails is skipped); it waits while the tab is hidden or the search box is in use. Without JavaScript, with reduced
+  motion, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
+- Home hero: "What would you like to study?" + level + Explore (no text search); its heading and line sit higher on the photo while the search box stays at the bottom where it was (decided; `.hero .in>.search` margin makes up the difference, same photo height; the left side of the photo darker for reading).
 - Study area page `/programs/<area slug>/` (`views.area`, `core/area.html`, `models.field_slug`/`field_from_slug`):
   header panel (area icon in its colour, "Study <area> at N colleges in Bhutan, at <levels> level", fact chips with
   intakes), "Where you can study it" college cards (levels in this area, link to the college's website), "Enquire about <area>" (form with the area

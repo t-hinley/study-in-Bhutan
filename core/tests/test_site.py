@@ -1597,3 +1597,64 @@ class CampusPhotoTests(LogoTests):
         self.cst.refresh_from_db()
         self.assertFalse(self.cst.photo)
         self.assertFalse(os.path.exists(path))
+
+
+class HomeSlideTests(LogoTests):
+    """Home page slideshow (design B): slides added in the admin show after the home page's own photo, no buttons."""
+
+    def setUp(self):
+        super().setUp()
+        self.uni = Institution.objects.create(name="Royal University of Bhutan", short_name="RUB")
+        self.cst.parent = self.uni; self.cst.town = "Phuentsholing"; self.cst.save()
+
+    def add(self, **extra):
+        data = {"kind": "college", "institution": self.cst.pk, "label": "", "headline": "", "is_active": "on",
+                "sort_order": "100", "photo": self.png("slide.jpg", "JPEG", (160, 90)), "_save": "Save", **extra}
+        return self.client.post(reverse("admin:core_homeslide_add"), data)
+
+    def test_no_slides_keeps_the_still_home_page(self):
+        r = self.client.get(reverse("core:home"))
+        self.assertNotContains(r, "data-hero-slides")
+        self.assertContains(r, "Study where the mountains teach too")
+
+    def test_college_and_promo_slides_on_home_page(self):
+        from core.models import HomeSlide
+        self.assertContains(self.client.get(reverse("admin:core_homeslide_add")), "What it shows")
+        self.assertEqual(self.add().status_code, 302)
+        r = self.add(kind="promo", institution="", label="Applications open", headline="Apply between March and May")
+        self.assertEqual(r.status_code, 302)
+        s1, s2 = HomeSlide.objects.order_by("id")
+        self.assertTrue(s1.photo.name.startswith("home-slides/"))
+        self.assertIsNone(s2.institution)
+        r = self.client.get(reverse("core:home"))
+        self.assertContains(r, "data-hero-slides")
+        self.assertContains(r, "Study at College of Science and Technology")
+        self.assertContains(r, "College of Science and Technology · Phuentsholing")
+        self.assertContains(r, "Apply between March and May")
+        self.assertContains(r, 'data-src="%s"' % s1.photo_url)
+        self.client.logout()
+        self.assertEqual(self.client.get(s1.photo_url).status_code, 200)
+        # a hidden college's slide leaves the website, its photo too
+        self.cst.show_on_website = False; self.cst.save()
+        self.assertNotContains(self.client.get(reverse("core:home")), "Study at College")
+        self.assertEqual(self.client.get(s1.photo_url).status_code, 404)
+
+    def test_checks(self):
+        from core.models import HomeSlide
+        r = self.add(institution="")
+        self.assertContains(r, "Choose the college this slide shows.")
+        r = self.add(kind="promo", institution="", headline="")
+        self.assertContains(r, "Write the headline for this promotion.")
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        r = self.add(photo=SimpleUploadedFile("x.jpg", b"not a picture", content_type="image/jpeg"))
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(HomeSlide.objects.exists())
+
+    def test_deleting_a_slide_removes_its_photo(self):
+        import os
+        from core.models import HomeSlide
+        self.add()
+        s = HomeSlide.objects.get(); path = s.photo.path
+        self.assertTrue(os.path.exists(path))
+        s.delete()
+        self.assertFalse(os.path.exists(path))

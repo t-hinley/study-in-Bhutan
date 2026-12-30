@@ -8,7 +8,7 @@ from django.utils.html import format_html
 
 from .admin_lists import FilterBarMixin
 from . import airtable
-from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomeVideo, Institution, Offering,
+from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomeSlide, HomeVideo, Institution, Offering,
                      StudyAreaPhoto,
                      ReportDownload)
 
@@ -554,6 +554,59 @@ class FaqAdmin(FilterBarMixin, admin.ModelAdmin):
     list_subtitle = "Questions and answers on the website"
     search_placeholder = "Search questions and answers…"
     add_label = "Add FAQ"
+
+
+class HomeSlideForm(forms.ModelForm):
+    """A home page slide: what it shows (a college or a promotion), its photo, small label and headline. The College box
+    is declared here, so the admin adds no add/edit icons beside it."""
+    institution = forms.ModelChoiceField(queryset=Institution.objects.none(), required=False, label="College",
+                                         empty_label="Choose a college")
+
+    class Meta:
+        model = HomeSlide
+        fields = ("kind", "institution", "label", "headline", "photo", "is_active", "sort_order")
+        widgets = {
+            "kind": forms.RadioSelect(attrs={"class": "sd-native"}),
+            "label": forms.TextInput(attrs={"placeholder": "For example Applications open"}),
+            "headline": forms.TextInput(attrs={"placeholder": "For example Engineering and IT in the foothills"}),
+            "photo": forms.ClearableFileInput(attrs={"accept": ".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"}),
+            "sort_order": forms.NumberInput(attrs={"min": 0}),
+            "is_active": forms.CheckboxInput(attrs={"class": "sd-native"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["institution"].queryset = Institution.objects.filter(parent__isnull=False).order_by("sort_order", "name")
+        self.fields["photo"].help_text = ""
+
+
+@admin.register(HomeSlide)
+class HomeSlideAdmin(FilterBarMixin, admin.ModelAdmin):
+    """Home page slideshow (design B): cards page `admin/core/homeslide/change_form.html` with a live preview of the slide;
+    list with a small photo, the slide, what it shows, order and Show on website."""
+    form = HomeSlideForm
+    change_form_template = "admin/core/homeslide/change_form.html"
+    list_display = ("thumb", "heading_cell", "kind", "sort_order", "is_active")
+    list_display_links = ("heading_cell",)
+    list_editable = ("sort_order", "is_active")
+    search_fields = ("headline", "label", "institution__name")
+    list_tabs = (("All", {}, ""), ("Shown", {"is_active__exact": "1"}, ""), ("Hidden", {"is_active__exact": "0"}, ""))
+    list_title = "Home page slides"
+    list_subtitle = "The photos that change by themselves at the top of the home page, after its own photo"
+    search_placeholder = "Search slides…"
+    add_label = "Add slide"
+    actions = None
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("institution")
+
+    @admin.display(description="Photo")
+    def thumb(self, obj):
+        return format_html('<img class="hsl-thumb" src="{}" alt="">', obj.photo_url) if obj.photo else "-"
+
+    @admin.display(description="Slide", ordering="headline")
+    def heading_cell(self, obj):
+        return obj.heading
 
 
 class CostItemForm(forms.ModelForm):
