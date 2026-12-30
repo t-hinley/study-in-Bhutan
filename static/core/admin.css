@@ -812,3 +812,15 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .hsl-first-txt b{color:var(--primary)}
 .hsl-first .fb-link{flex:none}
 @media(max-width:700px){.hsl-first{flex-wrap:wrap}}
+
+/* International students photo page: a small copy of the page's header (design B), photo left, text lines right. */
+.ipx-prev{display:grid;grid-template-columns:42% 1fr;border:1px solid #eadfd2;border-radius:16px;overflow:hidden;background:#fff;margin:6px 0 16px;min-height:170px}
+.ipx-ph{position:relative;background:#fff3ea;display:grid;place-items:center}
+.ipx-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ipx-ph img[hidden]{display:none}
+.ipx-globe svg{width:56px;height:56px;fill:none;stroke:#0a2642;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ipx-prev.has-photo .ipx-globe{display:none}
+.ipx-txt{display:grid;align-content:center;gap:9px;padding:18px 22px}
+.ipx-txt b{color:#0a2642;font-size:22px;line-height:1.1}
+.ipx-txt span{height:8px;border-radius:4px;background:#eee6dc}.ipx-txt span+span{width:70%}
+.ipx-txt i{width:110px;height:24px;border-radius:8px;background:#d24a0e;margin-top:4px}

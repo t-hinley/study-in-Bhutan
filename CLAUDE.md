@@ -137,7 +137,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `site.js` `data-hero-slides`): each slide's photo or video fades in (decided, December 2026: right to left was tried and the fade
   brought back), with its pill (the college's round logo, name and town, or a
   star and the label, "News" when empty) and headline; the search box stays put (text slides share one grid cell; the text
-  fades in a moment later); no progress line along the bottom (removed, decided); every 3 seconds for a photo slide (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
+  fades in a moment later); no progress line along the bottom (removed, decided); the home page's own first photo 5 seconds (`FIRST_MS`, decided December 2026), every other photo slide 3 seconds (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
   fails is skipped); it waits while the tab is hidden or the search box is in use. Without JavaScript, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
 - Hero photo shape (decided, December 2026: photos and videos looked zoomed and soft): laptops and desktops: the hero
   grows to 16:9 of the width plus a navy search strip (`--hs-strip`, 108px; never taller than the screen below the
@@ -384,7 +384,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
   maroon left edge. All start closed (decided); opening one closes the others (`<details name="faq">`); it slides open where the
   browser supports it. No buttons or links in this section (decided). One column under 900px.
-- Home "Why choose Bhutan" (`#why`): the intro paragraph, then design B (decided from two mock-ups, December 2026: the
+- Home "Why choose Bhutan" (`#why`): the intro (the owner's text, December 2026: four short paragraphs in
+  `.lead.why-intro`, from "In Bhutan, the lesson doesn't end at the classroom window." to "Study in Bhutan."), then design B (decided from two mock-ups, December 2026: the
   points' paragraphs removed, headings only): each heading (`content.WHY` titles; the texts stay in `content.py`,
   unused) with a yellow line icon on a navy square (`content.WHY_ICONS`, `.whyb-ic`), between thin lines (`.whyb`,
   `.whyb-list` in `site.css`). Full screen: "Why choose Bhutan", the intro and the six headings in one column on the left,
@@ -433,7 +434,14 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `core/international.html`, url `core:international`, in the sitemap; 404 while the university is hidden). Header panel
   like the study area pages (globe icon, "International students", a line, chips Taught in English / IELTS 5.5 /
   Applications usually March to May, "Ask a counsellor" and "Explore study areas"), then the four cards (`#intl`,
-  `.intl-*`) and the link card. "International students" in the top menu between Study areas and How to apply, and in
+  `.intl-*`) and the link card. Header photo (design B, decided from two mock-ups, December 2026): `IntlPhoto` (one row,
+  migration 0025; admin "International students photo" under Settings opens it straight away, `IntlPhotoAdmin`,
+  `admin/core/intlphoto/change_form.html`: a small copy of the header as live preview (`data-photo-editor`, `.ipx-*` in
+  `admin.css`), Choose photo, Remove the photo, "Describe the photo" (its alt text), Save, See it on the website; access
+  row "International students photo" (View / Edit) under Website pages). PNG/JPG/WebP up to 5 MB (`validate_photo`),
+  random name in `intl-photos/`, old file removed when replaced or removed; served at `/international-students/photo/`
+  (`views.intl_photo`, public). With a photo it fills the left 42% of the header card edge to edge, the text on the
+  right (`.intl-hero.has-photo`, `.intl-ph`); on phones a 16:9 band on top; no photo = the globe icon as before. "International students" in the top menu between Study areas and How to apply, and in
   the footer, both linking to this page (decided). Top menu: Why Bhutan, Study areas,
   International students, How to apply, then Apply now (no Living here or FAQ, removed, decided; both stay in the footer). The page is a short summary of RUB's international students page (read December 2026, FY 2026-27:
   ways to study, entry requirements (IELTS 5.5), how to apply (March to May, US$100 fee, documents, insurance),

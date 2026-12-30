@@ -20,6 +20,7 @@ ICONS = {
     "homevideo": '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>',
     "homeslide": '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 15l5-4 4 3 4-5 7 6"/><circle cx="8" cy="9" r="1.5"/>',
     "studyareaphoto": '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+    "intlphoto": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
     "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
     "group": '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 5a3 3 0 0 1 0 6M22 19c0-2.5-1.5-4.5-4-5"/>',
     "authenticatordevice": '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
@@ -55,10 +56,10 @@ class SiteAdmin(admin.AdminSite):
     enable_nav_sidebar = False  # we draw our own sidebar
 
     MAIN = ["enquiry", "institution"]
-    CONTENT = ["faq", "costitem", "homeslide", "homevideo", "studyareaphoto"]
+    CONTENT = ["faq", "costitem", "homeslide", "homevideo", "studyareaphoto", "intlphoto"]
     SETTINGS = ["user", "authenticatordevice", "reportdownload"]
     SHORT = {"institution": "Colleges", "costitem": "Living costs", "homevideo": "Home page video",
-             "studyareaphoto": "Study area photos", "homeslide": "Home page slides", "authenticatordevice": "Authenticator apps",
+             "studyareaphoto": "Study area photos", "intlphoto": "International students photo", "homeslide": "Home page slides", "authenticatordevice": "Authenticator apps",
              "reportdownload": "Report downloads"}
 
     def get_urls(self):

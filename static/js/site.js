@@ -239,7 +239,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var hero = document.querySelector("[data-hero-slides]");
   if (!hero) return;  // runs on every device, whatever its "reduce motion" setting (decided)
   var media = hero.querySelectorAll(".hs-img"), texts = hero.querySelectorAll(".hs-text");
-  var n = Math.min(media.length, texts.length), cur = 0, MS = 3000, MAX_VIDEO = 30000, timer = null;
+  var n = Math.min(media.length, texts.length), cur = 0, MS = 3000, FIRST_MS = 5000, MAX_VIDEO = 30000, timer = null;
   if (n < 2) return;
   function isVideo(el) { return el.tagName === "VIDEO"; }
   function load(i) {
@@ -259,7 +259,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (isVideo(old)) setTimeout(function () { old.pause(); }, 900);
     media[next].classList.add("is-on"); texts[next].classList.add("is-on"); texts[next].removeAttribute("aria-hidden");
     cur = next; load(cur + 1);
-    var el = media[cur], ms = MS;
+    var el = media[cur], ms = cur === 0 ? FIRST_MS : MS;  // the home page's own photo stays 5 s (decided)
     if (isVideo(el)) {
       ms = isFinite(el.duration) && el.duration > 0 ? Math.min(el.duration * 1000, MAX_VIDEO) : MAX_VIDEO;
       try { el.currentTime = 0; } catch (e) {}
@@ -280,7 +280,7 @@ document.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("visibilitychange", function () {
     var el = media[cur]; if (isVideo(el)) { if (document.hidden) el.pause(); else { var p = el.play(); if (p && p.catch) p.catch(function () {}); } }
   });
-  load(1); timer = setTimeout(tick, MS);
+  load(1); timer = setTimeout(tick, FIRST_MS);
 })();
 
 

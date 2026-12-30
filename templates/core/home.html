@@ -34,7 +34,12 @@ only the first slide shows (with reduced motion too it runs, decided); later pho
   come into view (site.js data-typewriter).{% endcomment %}
   <div class="whyb{% if video %} has-video{% endif %}" data-typewriter>
     <h2>Why choose Bhutan</h2>
-    <p class="lead">Bhutan is one of the few places where what you learn in class is visible from your window. It is a small Himalayan kingdom that measures progress by wellbeing as well as wealth, keeps most of its land under forest, and teaches in English. For an international student that means a degree with real substance, and years in a culture very few people ever get to live inside.</p>
+    <div class="lead why-intro">
+      <p>In Bhutan, the lesson doesn't end at the classroom window. It begins there.</p>
+      <p>This is the Himalayan kingdom that gave the world Gross National Happiness (GNH), the belief that a nation's progress should be measured by the wellbeing of its people, and not by wealth alone. You can see it from your window, in a country that keeps most of its land under forest and its culture alive. And you will study it all in English.</p>
+      <p>Come for a degree with real substance. Stay for years inside a culture that very few people ever get to call home, and leave with a different idea of what success means.</p>
+      <p>Study where happiness is a national goal. Study in Bhutan.</p>
+    </div>
     {% if video %}{% include "core/_home_video.html" %}{% endif %}
     <ul class="whyb-list">{% for title, icon in why %}<li class="fact"><span class="whyb-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{{ icon|safe }}</svg></span><b>{{ title }}</b></li>{% endfor %}</ul>
   </div>

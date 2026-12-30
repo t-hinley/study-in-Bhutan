@@ -503,6 +503,8 @@ details p{margin:8px 0 0}
 .whyb.has-video{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h v" "l v" "u v";column-gap:56px;align-items:start}
 .whyb.has-video>h2{grid-area:h}
 .whyb.has-video>.lead{grid-area:l;margin-bottom:0}
+/* The intro is four short paragraphs (the owner's text, December 2026). */
+.why-intro p{margin:0 0 12px}.why-intro p:last-child{margin-bottom:0}
 #why .whyb.has-video>.whyvid{grid-area:v;align-self:center;margin:0}
 .whyb.has-video>.whyb-list{grid-area:u;grid-template-columns:minmax(0,1fr)}
 .whyb-list li{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -611,3 +613,10 @@ a:hover{color:#d24a0e}
    hero stays no taller than the screen below the header. */
 @media(min-width:1101px),(min-width:761px) and (orientation:landscape){.hero{--hs-strip:108px;min-height:min(calc(56.25vw + var(--hs-strip)),calc(100svh - 143px))}.hero .bgimg,.hero::after{bottom:auto;height:calc(100% - var(--hs-strip))}.hero .in{padding-bottom:20px}}
 @media (max-width:700px){.hs-pill{font-size:14px}.hs-logo,.hs-star{width:28px;height:28px}}
+
+/* International students header with a photo (design B, decided December 2026): the photo fills the left 42% of the
+   card, edge to edge and the card's full height; the text on the right. Phones: the photo a 16:9 band on top. */
+.intl-hero.has-photo{grid-template-columns:42% minmax(0,1fr);padding:0;gap:0;overflow:hidden;align-items:stretch}
+.intl-hero.has-photo .intl-ph{display:block;width:100%;height:100%;min-height:300px;object-fit:cover}
+.intl-hero.has-photo .ihero-txt{padding:36px 40px;align-self:center}
+@media(max-width:760px){.intl-hero.has-photo{grid-template-columns:minmax(0,1fr)}.intl-hero.has-photo .intl-ph{height:auto;min-height:0;aspect-ratio:16/9}.intl-hero.has-photo .ihero-txt{padding:22px}}

@@ -740,6 +740,49 @@ class HomePhoto(models.Model):
         return reverse("core:home_photo") + "?v=" + os.path.splitext(os.path.basename(self.photo.name))[0][:8]
 
 
+def intl_photo_path(instance, filename):
+    return f"intl-photos/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
+class IntlPhoto(models.Model):
+    """The photo on the left of the International students page's header (design B, decided December 2026: it fills
+    the left part of the card). One row, made when first needed; empty = the globe icon as before. Admin
+    "International students photo" under Settings opens it straight away."""
+    photo = models.ImageField(upload_to=intl_photo_path, blank=True, validators=[validate_photo])
+    alt = models.CharField("Describe the photo", max_length=150, blank=True,
+                           help_text="For people who can't see it, for example Students outside a college in Bhutan.")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "international students photo"
+        verbose_name_plural = "international students photo"
+
+    def __str__(self):
+        return "International students photo"
+
+    @classmethod
+    def current(cls):
+        return cls.objects.first()
+
+    @property
+    def photo_url(self):
+        if not self.photo:
+            return ""
+        return reverse("core:intl_photo") + "?v=" + os.path.splitext(os.path.basename(self.photo.name))[0][:8]
+
+
+@receiver(models.signals.pre_save, sender="core.IntlPhoto")
+def _remove_old_intl_photo(sender, instance, **kwargs):
+    if not instance.pk:
+        return
+    old = IntlPhoto.objects.filter(pk=instance.pk).values_list("photo", flat=True).first()
+    if old and old != (instance.photo.name if instance.photo else ""):
+        try:
+            instance.photo.storage.delete(old)
+        except OSError:
+            pass
+
+
 def photo_size(field_file):
     """(width, height) of an uploaded photo, or None if it can't be read."""
     try:
