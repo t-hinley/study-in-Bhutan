@@ -230,3 +230,33 @@ document.addEventListener("DOMContentLoaded", function () {
     if (left <= 0) { clearInterval(t); window.location.replace(box.getAttribute("data-back")); }
   }, 1000);
 });
+
+/* Home photo slideshow (design B, decided): moves on by itself every few seconds (no buttons, arrows or dots, decided).
+   Each later photo loads one slide ahead; it waits while the tab is hidden or someone is using the search box, and
+   doesn't run for visitors who asked their device to reduce motion. */
+(function () {
+  var hero = document.querySelector("[data-hero-slides]");
+  if (!hero || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  var imgs = hero.querySelectorAll(".hs-img"), texts = hero.querySelectorAll(".hs-text");
+  var n = Math.min(imgs.length, texts.length), cur = 0, MS = 6000, timer = null;
+  if (n < 2) return;
+  hero.style.setProperty("--hs-ms", MS + "ms");
+  function load(i) { var im = imgs[i % n]; if (im.dataset.src && !im.getAttribute("src")) im.src = im.dataset.src; return im; }
+  function ready(im) { return im.complete && im.naturalWidth > 0; }
+  function restartBar() { hero.classList.remove("hs-run"); void hero.offsetWidth; hero.classList.add("hs-run"); }
+  function busy() { return document.hidden || hero.contains(document.activeElement) && document.activeElement.closest("form"); }
+  function go(next) {
+    imgs[cur].classList.remove("is-on"); texts[cur].classList.remove("is-on"); texts[cur].setAttribute("aria-hidden", "true");
+    imgs[next].classList.add("is-on"); texts[next].classList.add("is-on"); texts[next].removeAttribute("aria-hidden");
+    cur = next; load(cur + 1); restartBar();
+  }
+  function tick() {
+    var next = (cur + 1) % n, tries = 0;
+    while (imgs[next].dataset.failed && tries++ < n) next = (next + 1) % n;  // a photo that didn't load is skipped
+    var im = load(next);
+    if (busy() || !ready(im)) { timer = setTimeout(tick, 1000); return; }  // try again shortly
+    go(next); timer = setTimeout(tick, MS);
+  }
+  load(1); restartBar(); timer = setTimeout(tick, MS);
+  Array.prototype.forEach.call(imgs, function (im, i) { if (i) im.addEventListener("error", function () { im.dataset.failed = "1"; }); });
+})();

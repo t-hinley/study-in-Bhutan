@@ -786,3 +786,19 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .ia-campus-logo img{width:84%;height:84%;object-fit:contain}
 .ia-campus-logo:has(img){background:#fff}
 @media(max-width:700px){.ia-campus{grid-template-columns:1fr}}
+
+/* Home page slides: "What it shows" as two option cards, a preview of the slide (photo, label pill, headline), list thumbnails */
+.hsl-kinds{display:flex;flex-wrap:wrap;gap:10px}
+.hsl-kind{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--hairline-color);border-radius:12px;cursor:pointer;font-weight:700;background:#fff}
+.hsl-kind:has(input:checked){border-color:#7A1E2C;box-shadow:0 0 0 2px rgba(122,30,44,.15);color:#7A1E2C}
+.hsl-kind input{accent-color:#7A1E2C;margin:0}
+.ia-label{display:block;font-weight:700;margin-bottom:6px}
+.hsl-prev{position:relative;aspect-ratio:16/6;min-height:150px;border-radius:12px;overflow:hidden;background:linear-gradient(120deg,#0a2642,#14406e);margin-bottom:16px}
+.hsl-prev>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hsl-prev>img[hidden]{display:none}
+.hsl-prev::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,18,34,.65),rgba(6,18,34,.1) 70%)}
+.hsl-prev-text{position:absolute;z-index:1;left:22px;top:50%;transform:translateY(-50%);display:grid;gap:8px;max-width:60%}
+.hsl-prev-pill{width:max-content;max-width:100%;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;font-size:12px;font-weight:700}
+.hsl-prev-text b{color:#fff;font-size:clamp(18px,2.2vw,28px);line-height:1.1;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+[data-slide-form].is-promo [data-slide-for="college"],[data-slide-form].is-college [data-slide-for="promo"]{display:none}
+#changelist #result_list img.hsl-thumb{display:block;width:96px;height:54px;object-fit:cover;border-radius:8px}
