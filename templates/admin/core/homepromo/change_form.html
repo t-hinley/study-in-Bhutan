@@ -1,0 +1,63 @@
+{% extends "admin/change_form.html" %}{% load static %}
+{% comment %}Home page promotion (HomePromo, one row, HomePromoAdmin): a live preview of the banner (design B; words through
+data-promo in admin_ui.js, photo through data-photo-editor), card "Words on it" (Small label, Title, Short line, Button
+text), card "Link and photo"; side panel Show on website, Save, See it on the website. View-only users get the standard page.{% endcomment %}
+{% block field_sets %}{% if not has_change_permission %}{{ block.super }}{% else %}
+{% with f=adminform.form %}
+<div class="ia-page" data-promo-form>
+  <div class="ia-main">
+    <section class="ia-card" data-photo-editor>
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></span>Promotion above the home page video</h2>
+      <p class="ia-note">Shown beside "Why choose Bhutan", above the video. The whole banner opens the link in a new tab.</p>
+      <div class="ppx" data-photo-prev>
+        <img src="{% if original.photo %}{{ original.photo_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="" data-photo-img data-promo-default="{% static 'images/bhutan-campus.jpg' %}">
+        <span class="ppx-in">
+          <span class="ppx-tag" data-promo-out="tag">{{ original.tag }}</span>
+          <b data-promo-out="title" data-empty="Title">{{ original.title|default:"Title" }}</b>
+          <span class="ppx-text" data-promo-out="text">{{ original.text }}</span>
+          <span class="ppx-btn"><span data-promo-out="button" data-empty="Find out more">{{ original.button|default:"Find out more" }}</span> →</span>
+        </span>
+      </div>
+    </section>
+
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span>Words on it</h2>
+      <div class="ia-grid">
+        {% include "admin/_ia_field.html" with f=f.tag %}
+        {% include "admin/_ia_field.html" with f=f.button %}
+        {% include "admin/_ia_field.html" with f=f.title wide=1 %}
+        {% include "admin/_ia_field.html" with f=f.text wide=1 %}
+      </div>
+    </section>
+
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>Link and photo</h2>
+      {% include "admin/_ia_field.html" with f=f.link %}
+      <div class="ia-field{% if f.photo.errors %} has-error{% endif %}">
+        <label for="{{ f.photo.id_for_label }}">Photo</label>
+        <div class="ia-file">
+          <label class="ia-filebtn" for="{{ f.photo.id_for_label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Choose photo</label>
+          <span class="ia-filename" data-photo-name>{% if original.photo %}A photo is uploaded{% if photo_size %} ({{ photo_size.0 }} × {{ photo_size.1 }}){% endif %}{% else %}No photo (the campus photo shows){% endif %}</span>
+          <input type="file" name="photo" id="{{ f.photo.id_for_label }}" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-photo-input>
+        </div>
+        <p class="ia-hint">PNG, JPG or WebP, up to 5 MB. A landscape photo, at least 1200 pixels wide; the left side sits under the words.</p>
+        {% if original.photo %}<label class="ia-remove"><input type="checkbox" name="photo-clear" id="photo-clear_id" data-photo-clear> Remove the photo (show the campus photo)</label>{% endif %}
+        {% if f.photo.errors %}<div class="ia-err">{{ f.photo.errors|join:" " }}</div>{% endif %}
+      </div>
+    </section>
+  </div>
+  <aside class="ia-side">
+    <section class="ia-card ia-save">
+      <label class="ia-switch" for="{{ f.show_on_website.id_for_label }}"><span>Show on website</span>{{ f.show_on_website }}<i aria-hidden="true"></i></label>
+      {% if f.show_on_website.errors %}<div class="ia-err">{{ f.show_on_website.errors|join:" " }}</div>{% endif %}
+      <button type="submit" name="_save" class="ia-btn">Save</button>
+      <div class="ia-links">{% if original.show_on_website and original.title %}<a href="{% url 'core:home' %}#why" target="_blank" rel="noopener">See it on the website</a>{% endif %}<a href="{{ original.link }}" target="_blank" rel="noopener noreferrer">Open the link</a></div>
+    </section>
+  </aside>
+</div>
+{% endwith %}
+{% endif %}{% endblock %}
+{% block inline_field_sets %}{% if not has_change_permission %}{{ block.super }}{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}{% if not has_change_permission %}{{ block.super }}{% endif %}{% endblock %}
+{% block object-tools %}{% endblock %}
+{% block content_subtitle %}{% endblock %}

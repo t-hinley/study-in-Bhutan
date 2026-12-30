@@ -784,6 +784,60 @@ def _remove_old_intl_photo(sender, instance, **kwargs):
             pass
 
 
+def promo_photo_path(instance, filename):
+    return f"promo-photos/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
+class HomePromo(models.Model):
+    """A promotion above the home page video, beside "Why choose Bhutan" (design B, decided December 2026: a photo banner
+    with a small label, title, short line and a button; first one: the summer programme). One row, made by migration
+    0026, switched off until its title is filled in. The link opens in a new tab. With no video the banner sits there
+    on its own; switched off, the video is alone as before."""
+    show_on_website = models.BooleanField("Show on website", default=False)
+    tag = models.CharField("Small label", max_length=30, blank=True, default="Summer programme")
+    title = models.CharField(max_length=80, blank=True)
+    text = models.CharField("Short line", max_length=140, blank=True)
+    button = models.CharField("Button text", max_length=30, default="Find out more")
+    link = models.URLField("Link", max_length=500, default="https://summerprogramme.dgi.edu.bt/")
+    photo = models.ImageField(upload_to=promo_photo_path, blank=True, validators=[validate_photo])
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "home page promotion"
+        verbose_name_plural = "home page promotion"
+
+    def __str__(self):
+        return "Home page promotion"
+
+    def clean(self):
+        if self.show_on_website and not self.title.strip():
+            raise ValidationError({"title": "Type a title before showing it on the website."})
+
+    @classmethod
+    def current(cls):
+        """The promotion to show on the home page, or None."""
+        p = cls.objects.filter(show_on_website=True).first()
+        return p if p and p.title.strip() and p.link else None
+
+    @property
+    def photo_url(self):
+        if not self.photo:
+            return ""
+        return reverse("core:home_promo_photo") + "?v=" + os.path.splitext(os.path.basename(self.photo.name))[0][:8]
+
+
+@receiver(models.signals.pre_save, sender="core.HomePromo")
+def _remove_old_promo_photo(sender, instance, **kwargs):
+    if not instance.pk:
+        return
+    old = HomePromo.objects.filter(pk=instance.pk).values_list("photo", flat=True).first()
+    if old and old != (instance.photo.name if instance.photo else ""):
+        try:
+            instance.photo.storage.delete(old)
+        except OSError:
+            pass
+
+
 def photo_size(field_file):
     """(width, height) of an uploaded photo, or None if it can't be read."""
     try:

@@ -11,7 +11,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import content, security
 from .forms import EnquiryForm
-from .models import (FIELDS, LEVELS, CostItem, Faq, HomePhoto, IntlPhoto, HomeSlide, HomeVideo, Institution, Offering, Program, StudyAreaPhoto,
+from .models import (FIELDS, LEVELS, CostItem, Faq, HomePhoto, HomePromo, IntlPhoto, HomeSlide, HomeVideo, Institution, Offering, Program, StudyAreaPhoto,
                      field_from_slug, field_slug)
 from .notifications import send_student_email, send_team_email
 
@@ -27,7 +27,7 @@ def home(request):
         "why": [(t, content.WHY_ICONS.get(t, content.WHY_ICON_DEFAULT)) for t, _ in content.WHY], "steps": content.STEPS, "visa_url": content.VISA_GUIDE_URL,
         "faqs": Faq.objects.filter(is_active=True), **_costs(),
         "field_tiles": tiles, "universities": _top_institutions(),
-        "levels_offered": _levels_offered(offers), "video": HomeVideo.current(),
+        "levels_offered": _levels_offered(offers), "video": HomeVideo.current(), "promo": HomePromo.current(),
         "slides": HomeSlide.live(), "home_photo": HomePhoto.current(),
     })
 
@@ -399,6 +399,22 @@ def intl_photo(request):
     except OSError:
         raise Http404
     resp["Cache-Control"] = "public, max-age=86400"
+    resp["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
+def home_promo_photo(request):
+    """The home page promotion's photo (admin "Home page promotion"). Public while it is shown; staff can see it
+    before (the admin preview)."""
+    p = HomePromo.objects.first()
+    shown = bool(p and HomePromo.current())
+    if not p or not p.photo or not (shown or request.user.is_staff):
+        raise Http404
+    try:
+        resp = FileResponse(p.photo.open("rb"))
+    except OSError:
+        raise Http404
+    resp["Cache-Control"] = "public, max-age=86400" if shown else "private, no-store"
     resp["X-Content-Type-Options"] = "nosniff"
     return resp
 

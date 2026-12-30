@@ -45,11 +45,12 @@ AREAS = [
     ("studyareaphoto", "Study area photos", ("view", "change")),
     ("homeslide", "Home page slides", None),
     ("intlphoto", "International students photo", ("view", "change")),
+    ("homepromo", "Home page promotion", ("view", "change")),
 ]
 ACCESS_GROUPS = [
     ("Students", ["enquiry"]),
     ("Colleges", ["institution"]),
-    ("Website pages", ["faq", "costitem", "homeslide", "homevideo", "studyareaphoto", "intlphoto"]),
+    ("Website pages", ["faq", "costitem", "homeslide", "homevideo", "homepromo", "studyareaphoto", "intlphoto"]),
 ]
 
 

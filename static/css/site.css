@@ -494,8 +494,8 @@ details p{margin:8px 0 0}
    line and length over the bottom of the picture; our own pause/end panel covers the player (nothing else suggested). */
 #why .whyb .whyvid{margin:0}
 /* "Why choose Bhutan" design B (decided, December 2026): the headings only, each with a yellow icon on a navy square,
-   between thin lines. Full screen: "Why choose Bhutan" and the intro across the full width, then the six headings on
-   the left and the video on the right in the middle of their height (decided). No video: the headings in two columns. Under 1000px one
+   between thin lines. Full screen: "Why choose Bhutan" and the intro across the full width, then the seven headings
+   on the left and the promotion banner and video on the right in the middle of their height (decided). No video: the headings in two columns. Under 1000px one
    column: heading, intro, the video, then the headings two a row; under 560px one a row. */
 .whyb-list{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
 .whyb.has-video{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h" "l l" "u v";column-gap:56px;align-items:start}
@@ -503,14 +503,29 @@ details p{margin:8px 0 0}
 .whyb.has-video>.lead{grid-area:l;margin-bottom:0;max-width:none}
 /* The intro is four short paragraphs (the owner's text, December 2026). */
 .why-intro p{margin:0 0 12px;max-width:none}.why-intro p:last-child{margin-bottom:0}
-#why .whyb.has-video>.whyvid{grid-area:v;align-self:center;margin:0}
+#why .whyb.has-video>.whyside{grid-area:v;align-self:center;display:grid;gap:18px;min-width:0}
+/* Home page promotion (admin "Home page promotion", design B, decided December 2026): a photo banner above the video,
+   the words on a navy fade on the left, a white button; the whole banner is the link. */
+.whypromo{position:relative;display:block;overflow:hidden;border-radius:22px;aspect-ratio:16/6;min-height:200px;color:#fff;text-decoration:none;box-shadow:0 10px 26px rgba(10,38,66,.14);isolation:isolate}
+.whypromo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .5s ease}
+.whypromo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,26,48,.86),rgba(10,26,48,.4) 60%,rgba(10,26,48,.05))}
+.whypromo-in{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;box-sizing:border-box;min-height:100%;max-width:78%;padding:22px 26px}
+.whypromo-tag{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--saf);color:#1b1b1b;padding:3px 10px;border-radius:99px}
+.whypromo b{font-size:clamp(22px,2vw,27px);line-height:1.1;margin-top:2px}
+.whypromo-text{font-size:16px;opacity:.92;line-height:1.35}
+.whypromo-btn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:#fff;color:var(--maroon);font-weight:700;font-size:15px;padding:8px 16px;border-radius:99px;transition:background .2s,color .2s}
+.whypromo-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.whypromo:hover img{transform:scale(1.04)}.whypromo:hover .whypromo-btn{background:var(--saf);color:#1b1b1b}.whypromo:hover .whypromo-btn svg{transform:translateX(3px)}
+.whypromo:focus-visible{outline:3px solid var(--saf);outline-offset:3px}
+@media(max-width:560px){.whypromo{aspect-ratio:auto}.whypromo-in{max-width:100%;padding:18px 20px}}
+@media(prefers-reduced-motion:reduce){.whypromo img,.whypromo-btn,.whypromo-btn svg{transition:none}}
 .whyb.has-video>.whyb-list{grid-area:u;grid-template-columns:minmax(0,1fr)}
 .whyb-list li{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
 .whyb-list li:first-child,.whyb-list:not(.whyb.has-video .whyb-list) li:nth-child(2){border-top:1px solid var(--line)}
 .whyb-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--maroon)}
 .whyb-ic svg{width:24px;height:24px;fill:none;stroke:var(--saf);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .whyb-list b{font-size:clamp(19px,1.75vw,23px);line-height:1.15;color:var(--maroon)}
-@media(max-width:1000px){.whyb.has-video{grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "l" "v" "u"}#why .whyb.has-video>.whyvid{margin:24px 0 6px}.whyb.has-video>.whyb-list{grid-template-columns:repeat(2,minmax(0,1fr))}.whyb.has-video .whyb-list li:nth-child(2){border-top:1px solid var(--line)}}
+@media(max-width:1000px){.whyb.has-video{grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "l" "v" "u"}#why .whyb.has-video>.whyside{margin:24px 0 6px}.whyb.has-video>.whyb-list{grid-template-columns:repeat(2,minmax(0,1fr))}.whyb.has-video .whyb-list li:nth-child(2){border-top:1px solid var(--line)}}
 @media(max-width:560px){.whyb-list,.whyb.has-video>.whyb-list{grid-template-columns:minmax(0,1fr)}.whyb-list li:nth-child(2),.whyb.has-video .whyb-list li:nth-child(2){border-top:0}}
 .whyvid-frame{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#061626;box-shadow:0 22px 48px -14px rgba(16,28,46,.45)}
 /* Double line around the video (decided): a saffron line close to the frame, then a thin maroon line further out,
