@@ -162,10 +162,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `data-photo-editor` in `admin_ui.js`). Use the college's own photos or ones used with its permission.
 - Admin college page (`InstitutionAdmin`, `InstitutionForm`, `admin/core/institution/change_form.html` + `admin/_ia_field.html`,
   `.ia-*` in `admin.css`): cards "Institution" (Name, Short name and Website, Description), "Where it is" (Part of: only
-  universities, no add/edit icons, "Not part of a university"; Town; Dzongkhag), "Logo", "Campus photo" (see Campus photos) (round preview "How it looks on
+  universities, no add/edit icons, "Not part of a university"; Town; Dzongkhag), "Logo" (round preview "How it looks on
   the website", "Choose picture" with the file name, "Remove the logo", Colour picker; live preview in `admin_ui.js`
   `data-logo-editor`, a data: picture the CSP allows; the preview's outer ring is thin, 8px, as on the website,
-  decided), "What you can study here" (layout A, decided: a table of study areas down the side and levels across, a tick
+  decided), "Campus photo" (see Campus photos), "What you can study here" (layout A, decided: a table of study areas down the side and levels across, a tick
   each = `Offering`, "N ticked", then Intakes; `InstitutionForm.offers`/`offer_grid`/`save_offers`, saved in
   `InstitutionAdmin.save_related`; `.sa-grid` in `admin.css`), side panel: Show on website switch, Order in lists, Save
   (no Page address box, decided: a new college's address after "/colleges/" is filled in from its short name, else its
