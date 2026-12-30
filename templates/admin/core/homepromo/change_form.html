@@ -11,10 +11,10 @@ data-promo in admin_ui.js, photo through data-photo-editor), card "Words on it" 
       <div class="ppx" data-photo-prev>
         <img src="{% if original.photo %}{{ original.photo_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="" data-photo-img data-promo-default="{% static 'images/bhutan-campus.jpg' %}">
         <span class="ppx-in">
-          <b data-promo-out="title" data-empty="Title">{{ original.title|default:"Title" }}</b>
-          <span class="ppx-tag" data-promo-out="tag">{{ original.tag }}</span>
-          <span class="ppx-text" data-promo-out="text">{{ original.text }}</span>
-          <span class="ppx-btn"><span data-promo-out="button" data-empty="Find out more">{{ original.button|default:"Find out more" }}</span> →</span>
+          <span class="ppx-top"><b data-promo-out="title" data-empty="Title">{{ original.title|default:"Title" }}</b>
+          <span class="ppx-text" data-promo-out="text">{{ original.text }}</span></span>
+          <span class="ppx-foot"><span class="ppx-tag" data-promo-out="tag">{{ original.tag }}</span>
+          <span class="ppx-btn"><span data-promo-out="button" data-empty="Find out more">{{ original.button|default:"Find out more" }}</span> →</span></span>
         </span>
       </div>
     </section>

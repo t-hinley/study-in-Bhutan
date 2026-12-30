@@ -790,11 +790,11 @@ def promo_photo_path(instance, filename):
 
 class HomePromo(models.Model):
     """A promotion above the home page video, beside "Why choose Bhutan" (design B, decided December 2026: a photo banner
-    with the title, a small label under it, a few lines of text and a button; first one: the summer programme). One row, made by migration
+    with the title and a few lines of text near the top, and a small label (bottom left) and a button (bottom right); first one: the summer programme). One row, made by migration
     0026, switched off until its title is filled in. The link opens in a new tab. With no video the banner sits there
     on its own; switched off, the video is alone as before."""
     show_on_website = models.BooleanField("Show on website", default=False)
-    tag = models.CharField("Small label", max_length=30, blank=True, default="Summer programme")
+    tag = models.CharField("Small label", max_length=80, blank=True, default="Summer programme")
     title = models.CharField(max_length=80, blank=True)
     text = models.TextField("Text", max_length=300, blank=True)
     button = models.CharField("Button text", max_length=30, default="Find out more")
