@@ -388,8 +388,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `.lead.why-intro`, from "In Bhutan, the lesson doesn't end at the classroom window." to "Study in Bhutan."), then design B (decided from two mock-ups, December 2026: the
   points' paragraphs removed, headings only): each heading (`content.WHY` titles; the texts stay in `content.py`,
   unused) with a yellow line icon on a navy square (`content.WHY_ICONS`, `.whyb-ic`), between thin lines (`.whyb`,
-  `.whyb-list` in `site.css`). Full screen: "Why choose Bhutan", the intro and the six headings in one column on the left,
-  the video on the right in the middle of their height (decided; `.whyb.has-video`, grid areas h/l/u beside v); no video:
+  `.whyb-list` in `site.css`). Full screen: "Why choose Bhutan" and the intro across the full width (decided, December 2026:
+  a narrow intro column left too much space above and below the video), then the six headings on the left and the video
+  on the right in the middle of their height (`.whyb.has-video`, grid areas "h h" "l l" "u v"); no video:
   the headings in two columns; under 1000px one column: heading, intro, the video, then the headings two a row; under
   560px one a row. Each heading is typed out letter by letter when it
   comes into view (no cursor, decided), once (`data-typewriter` in `site.js`, `.tw-c` in `site.css`: the letters are
@@ -412,7 +413,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `data-cover-editor`; PNG/JPG/WebP up to 2 MB, `validate_logo`, `covers/`, served by `/video-cover/` only while shown;
   none = the home page photo).
   On the home page (`core/_home_video.html`, `.whyvid*`; redesigned, decided) it sits on the right of the Why choose
-  Bhutan heading, intro and headings, in the middle of their height (full width above the headings under 1000px). It must read as a video at first glance (decided): one rounded
+  Bhutan headings, below the full-width intro, in the middle of their height (full width above the headings under 1000px). It must read as a video at first glance (decided): one rounded
   frame with our cover, a "Video" badge with a red dot top left, a saffron play button (64px, 52px on phones, decided) with a soft pulse and
   "Play video" under it, the title, and a player-style bar along the bottom (play icon, track with a saffron
   dot, 0:00, sound and full-screen icons; decoration only, `.whyvid-bar`). On phones "Play video"

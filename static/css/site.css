@@ -496,15 +496,15 @@ details p{margin:8px 0 0}
    line and length over the bottom of the picture; our own pause/end panel covers the player (nothing else suggested). */
 #why .whyb .whyvid{margin:0}
 /* "Why choose Bhutan" design B (decided, December 2026): the headings only, each with a yellow icon on a navy square,
-   between thin lines. Full screen: "Why choose Bhutan", the intro and the six headings in one column on the left, the
-   video on the right in the middle of their height (decided). No video: the headings in two columns. Under 1000px one
+   between thin lines. Full screen: "Why choose Bhutan" and the intro across the full width, then the six headings on
+   the left and the video on the right in the middle of their height (decided). No video: the headings in two columns. Under 1000px one
    column: heading, intro, the video, then the headings two a row; under 560px one a row. */
 .whyb-list{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
-.whyb.has-video{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h v" "l v" "u v";column-gap:56px;align-items:start}
+.whyb.has-video{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h" "l l" "u v";column-gap:56px;align-items:start}
 .whyb.has-video>h2{grid-area:h}
-.whyb.has-video>.lead{grid-area:l;margin-bottom:0}
+.whyb.has-video>.lead{grid-area:l;margin-bottom:0;max-width:none}
 /* The intro is four short paragraphs (the owner's text, December 2026). */
-.why-intro p{margin:0 0 12px}.why-intro p:last-child{margin-bottom:0}
+.why-intro p{margin:0 0 12px;max-width:none}.why-intro p:last-child{margin-bottom:0}
 #why .whyb.has-video>.whyvid{grid-area:v;align-self:center;margin:0}
 .whyb.has-video>.whyb-list{grid-area:u;grid-template-columns:minmax(0,1fr)}
 .whyb-list li{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
