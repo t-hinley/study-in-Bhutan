@@ -824,3 +824,5 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .ipx-txt b{color:#0a2642;font-size:22px;line-height:1.1}
 .ipx-txt span{height:8px;border-radius:4px;background:#eee6dc}.ipx-txt span+span{width:70%}
 .ipx-txt i{width:110px;height:24px;border-radius:8px;background:#d24a0e;margin-top:4px}
+
+[data-college-opt][hidden],[data-college-req][hidden]{display:none}

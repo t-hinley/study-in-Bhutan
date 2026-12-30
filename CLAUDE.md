@@ -124,7 +124,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   slide can play a short video too; the saved one in a small player, Remove the video); a photo, a video or both (one
   is required); side panel Show on website, "Show words over it" (`HomeSlide.show_text`, migration 0024, on by default; off = no pill or
   headline over the slide, only its photo or video, for a video with its own words (decided, December 2026); a promotion then
-  needs no headline; the preview hides them too, `data-slide-words`), Order in lists, Save; list with thumbnails and "Plays" Photo/Video; access
+  needs no headline and a college slide no College (decided; the box then shows "Optional", `data-college-opt`); the preview hides them too, `data-slide-words`), Order in lists, Save; list with thumbnails and "Plays" Photo/Video; access
   row "Home page slides" under Website pages). Photo PNG/JPG/WebP up to 5 MB (`validate_photo`), random name in
   `home-slides/`; video MP4/WebM up to 100 MB (`validate_slide_video`, the home video's file check), random name in
   `videos/slides/` (so Nginx sends it from the same internal `/protected-media/videos/` location; the admin address

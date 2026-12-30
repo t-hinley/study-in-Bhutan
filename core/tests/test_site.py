@@ -1643,6 +1643,16 @@ class HomeSlideTests(LogoTests):
         from core.models import HomeSlide
         r = self.add(institution="")
         self.assertContains(r, "Choose the college this slide shows.")
+        # with the words switched off the college is optional: the slide shows only its photo
+        r = self.add(institution="", show_text="")
+        self.assertEqual(r.status_code, 302)
+        s0 = HomeSlide.objects.get()
+        self.assertIn(s0, HomeSlide.live())
+        self.client.logout()
+        self.assertEqual(self.client.get(s0.photo_url).status_code, 200)
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.get(username="boss"))
+        s0.delete()
         r = self.add(kind="promo", institution="", headline="")
         self.assertContains(r, "Write the headline for this promotion.")
         from django.core.files.uploadedfile import SimpleUploadedFile
