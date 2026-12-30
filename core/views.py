@@ -11,7 +11,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import content, security
 from .forms import EnquiryForm
-from .models import (FIELDS, LEVELS, CostItem, Faq, HomePhoto, HomeSlide, HomeVideo, Institution, Offering, Program, StudyAreaPhoto,
+from .models import (FIELDS, LEVELS, CostItem, Faq, HomePhoto, IntlPhoto, HomeSlide, HomeVideo, Institution, Offering, Program, StudyAreaPhoto,
                      field_from_slug, field_slug)
 from .notifications import send_student_email, send_team_email
 
@@ -50,7 +50,7 @@ def international(request):
     intl = _intl()
     if not intl:
         raise Http404
-    return render(request, "core/international.html", {**_common(), "intl": intl})
+    return render(request, "core/international.html", {**_common(), "intl": intl, "intl_photo": IntlPhoto.current()})
 
 
 def _intl(inst=None):
@@ -385,6 +385,20 @@ def slide_photo(request, pk):
     except OSError:
         raise Http404
     resp["Cache-Control"] = "public, max-age=86400" if shown else "private, no-store"
+    resp["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
+def intl_photo(request):
+    """The International students page's header photo (admin "International students photo"). Public."""
+    ip = IntlPhoto.current()
+    if not ip or not ip.photo:
+        raise Http404
+    try:
+        resp = FileResponse(ip.photo.open("rb"))
+    except OSError:
+        raise Http404
+    resp["Cache-Control"] = "public, max-age=86400"
     resp["X-Content-Type-Options"] = "nosniff"
     return resp
 

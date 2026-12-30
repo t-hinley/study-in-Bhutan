@@ -434,7 +434,14 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `core/international.html`, url `core:international`, in the sitemap; 404 while the university is hidden). Header panel
   like the study area pages (globe icon, "International students", a line, chips Taught in English / IELTS 5.5 /
   Applications usually March to May, "Ask a counsellor" and "Explore study areas"), then the four cards (`#intl`,
-  `.intl-*`) and the link card. "International students" in the top menu between Study areas and How to apply, and in
+  `.intl-*`) and the link card. Header photo (design B, decided from two mock-ups, December 2026): `IntlPhoto` (one row,
+  migration 0025; admin "International students photo" under Settings opens it straight away, `IntlPhotoAdmin`,
+  `admin/core/intlphoto/change_form.html`: a small copy of the header as live preview (`data-photo-editor`, `.ipx-*` in
+  `admin.css`), Choose photo, Remove the photo, "Describe the photo" (its alt text), Save, See it on the website; access
+  row "International students photo" (View / Edit) under Website pages). PNG/JPG/WebP up to 5 MB (`validate_photo`),
+  random name in `intl-photos/`, old file removed when replaced or removed; served at `/international-students/photo/`
+  (`views.intl_photo`, public). With a photo it fills the left 42% of the header card edge to edge, the text on the
+  right (`.intl-hero.has-photo`, `.intl-ph`); on phones a 16:9 band on top; no photo = the globe icon as before. "International students" in the top menu between Study areas and How to apply, and in
   the footer, both linking to this page (decided). Top menu: Why Bhutan, Study areas,
   International students, How to apply, then Apply now (no Living here or FAQ, removed, decided; both stay in the footer). The page is a short summary of RUB's international students page (read December 2026, FY 2026-27:
   ways to study, entry requirements (IELTS 5.5), how to apply (March to May, US$100 fee, documents, insurance),

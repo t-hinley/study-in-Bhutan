@@ -1,0 +1,45 @@
+{% extends "admin/change_form.html" %}{% load static %}
+{% comment %}International students photo (IntlPhoto, one row, IntlPhotoAdmin): a small copy of the page's header (design B:
+the photo on the left, the text on the right; live preview through data-photo-editor in admin_ui.js), Choose photo,
+Remove the photo, Describe the photo; side panel Save and See it on the website. View-only users get the standard page.{% endcomment %}
+{% block field_sets %}{% if not has_change_permission %}{{ block.super }}{% else %}
+{% with f=adminform.form %}
+<div class="ia-page">
+  <div class="ia-main">
+    <section class="ia-card" data-photo-editor>
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span>Photo on the International students page</h2>
+      <p class="ia-note">Fills the left part of the page's header, beside "International students". Empty: the globe icon.</p>
+      <div class="ipx-prev{% if original.photo %} has-photo{% endif %}" data-photo-prev>
+        <div class="ipx-ph"><img src="{{ original.photo_url }}" alt="" data-photo-img{% if not original.photo %} hidden{% endif %}><span class="ipx-globe" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span></div>
+        <div class="ipx-txt"><b>International students</b><span></span><span></span><i></i></div>
+      </div>
+      <div class="ia-field{% if f.photo.errors %} has-error{% endif %}">
+        <label for="{{ f.photo.id_for_label }}">Photo</label>
+        <div class="ia-file">
+          <label class="ia-filebtn" for="{{ f.photo.id_for_label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Choose photo</label>
+          <span class="ia-filename" data-photo-name>{% if original.photo %}A photo is uploaded{% if photo_size %} ({{ photo_size.0 }} × {{ photo_size.1 }}){% endif %}{% else %}No photo{% endif %}</span>
+          <input type="file" name="photo" id="{{ f.photo.id_for_label }}" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-photo-input>
+        </div>
+        <p class="ia-hint">PNG, JPG or WebP, up to 5 MB. A landscape photo, at least 1600 pixels wide; the middle of it shows.</p>
+        {% if original.photo %}<label class="ia-remove"><input type="checkbox" name="photo-clear" id="photo-clear_id" data-photo-clear> Remove the photo (show the globe)</label>{% endif %}
+        {% if f.photo.errors %}<div class="ia-err">{{ f.photo.errors|join:" " }}</div>{% endif %}
+      </div>
+      <div class="ia-field{% if f.alt.errors %} has-error{% endif %}">
+        <label for="{{ f.alt.id_for_label }}">Describe the photo</label>{{ f.alt }}
+        {% if f.alt.errors %}<div class="ia-err">{{ f.alt.errors|join:" " }}</div>{% endif %}
+      </div>
+    </section>
+  </div>
+  <aside class="ia-side">
+    <section class="ia-card ia-save">
+      <button type="submit" name="_save" class="ia-btn">Save</button>
+      <div class="ia-links"><a href="{% url 'core:international' %}" target="_blank" rel="noopener">See it on the website</a></div>
+    </section>
+  </aside>
+</div>
+{% endwith %}
+{% endif %}{% endblock %}
+{% block inline_field_sets %}{% if not has_change_permission %}{{ block.super }}{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}{% if not has_change_permission %}{{ block.super }}{% endif %}{% endblock %}
+{% block object-tools %}{% endblock %}
+{% block content_subtitle %}{% endblock %}

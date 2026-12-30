@@ -8,7 +8,7 @@ from django.utils.html import format_html
 
 from .admin_lists import FilterBarMixin
 from . import airtable
-from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomePhoto, HomeSlide, HomeVideo, Institution, Offering,
+from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomePhoto, HomeSlide, HomeVideo, Institution, IntlPhoto, Offering,
                      StudyAreaPhoto,
                      ReportDownload)
 
@@ -761,6 +761,46 @@ class HomeVideoAdmin(admin.ModelAdmin):
         else:
             messages.success(request, "Saved. The video is not shown on the website (switch on Show on website).")
         return redirect("admin:core_homevideo_change", obj.pk)
+
+
+class IntlPhotoForm(forms.ModelForm):
+    class Meta:
+        model = IntlPhoto
+        fields = ("photo", "alt")
+        widgets = {"photo": forms.ClearableFileInput(attrs={"accept": ".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"}),
+                   "alt": forms.TextInput(attrs={"placeholder": "For example Students outside a college in Bhutan"})}
+
+
+@admin.register(IntlPhoto)
+class IntlPhotoAdmin(admin.ModelAdmin):
+    """One row: the sidebar opens it straight away. Card page `admin/core/intlphoto/change_form.html`: a preview of the
+    International students header (design B), Choose photo, Remove the photo, Describe the photo; side panel Save,
+    See it on the website."""
+    form = IntlPhotoForm
+    change_form_template = "admin/core/intlphoto/change_form.html"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        from django.shortcuts import redirect
+        obj = IntlPhoto.objects.first() or IntlPhoto.objects.create()
+        return redirect("admin:core_intlphoto_change", obj.pk)
+
+    def render_change_form(self, request, context, *args, **kwargs):
+        from .models import photo_size
+        context["photo_size"] = photo_size(context.get("original").photo) if context.get("original") else None
+        return super().render_change_form(request, context, *args, **kwargs)
+
+    def response_change(self, request, obj):
+        from django.contrib import messages
+        from django.shortcuts import redirect
+        messages.success(request, "Saved. The International students page shows this photo." if obj.photo
+                         else "Saved. The International students page shows the globe (no photo).")
+        return redirect("admin:core_intlphoto_change", obj.pk)
 
 
 class StudyAreaPhotoForm(forms.ModelForm):

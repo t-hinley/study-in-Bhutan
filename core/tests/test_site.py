@@ -1755,3 +1755,33 @@ class HomePhotoTests(HomeSlideTests):
         u = User.objects.create_user("viewer", "v@example.com", "a-long-password-123", is_staff=True)
         self.client.force_login(u)
         self.assertEqual(self.client.get(reverse("admin:core_homeslide_first")).status_code, 403)
+
+
+class IntlPhotoTests(HomeSlideTests):
+    """International students header (design B): a photo from the admin fills the left of the card; none = the globe."""
+
+    def test_intl_photo(self):
+        import os
+        from core.models import IntlPhoto
+        self.uni.show_on_website = True; self.uni.save()
+        page = reverse("core:international")
+        self.assertContains(self.client.get(page), 'class="ahero-ico"')
+        r = self.client.get(reverse("admin:core_intlphoto_changelist"))
+        ip = IntlPhoto.current()
+        self.assertRedirects(r, reverse("admin:core_intlphoto_change", args=[ip.pk]))
+        url = reverse("admin:core_intlphoto_change", args=[ip.pk])
+        self.assertContains(self.client.get(url), "Photo on the International students page")
+        r = self.client.post(url, {"photo": self.png("s.jpg", "JPEG", (1600, 900)), "alt": "Students at a college", "_save": "Save"})
+        self.assertEqual(r.status_code, 302)
+        ip.refresh_from_db(); path = ip.photo.path
+        self.assertTrue(ip.photo.name.startswith("intl-photos/"))
+        html = self.client.get(page)
+        self.assertContains(html, 'intl-hero has-photo')
+        self.assertContains(html, '<img class="intl-ph" src="%s" alt="Students at a college">' % ip.photo_url, html=False)
+        self.client.logout()
+        self.assertEqual(self.client.get(ip.photo_url).status_code, 200)
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.get(username="boss"))
+        self.client.post(url, {"photo-clear": "on", "alt": "", "_save": "Save"})
+        self.assertFalse(os.path.exists(path))
+        self.assertContains(self.client.get(page), 'class="ahero-ico"')
