@@ -93,7 +93,15 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `/programs/?field=` (old links, home search) goes to the area page (with `?level=` it preselects the level).
   The sitemap lists study areas, not programs. Top menu and footer say "Study areas".
 - Study area tiles (`_field_tiles.html`, `views._field_tiles`; icons `content.FIELD_ICONS`, colours `.fc0`-`.fc7`):
-  icon, name, colleges count (no program count), level chips, Explore; only areas some college shown on the website has ticked; then a maroon
+  icon, name, colleges count (no program count), level chips (no Explore row, removed, decided: the whole card is the link); only areas some college shown on the website has ticked.
+  Study area photos (design A, decided from two mock-ups): `StudyAreaPhoto` (one row per `FIELDS` value, migration 0019;
+  admin "Study area photos" under Settings, `StudyAreaPhotoAdmin`, one page with a card per area (a small copy of its
+  card, Choose photo, Remove the photo, live preview `data-photo-editor` in `admin_ui.js`, `.sap-*` in `admin.css`) and
+  one Save; no add or delete; access row "Study area photos" (View / Edit) under Website pages). PNG/JPG/WebP up to 5 MB
+  (`models.validate_photo`, Pillow check), random name in `area-photos/`, old file removed when replaced or removed;
+  served at `/programs/<area slug>/photo/` (`views.area_photo`, public). With a photo the card gets `has-photo`: the
+  photo 150px across the top, the icon overlapping its lower edge (`.ftile-ph`); on phones the photo is the small square
+  in place of the icon; no photo = the icon card. Then a maroon
   "Not sure yet?" tile (redesigned: saffron icon, "Free" pill, two ticked points, full-width saffron "Ask a counsellor"
   button; `.ftile-ask`, `.fask-*`), and `_where.html` "Where you can study" (redesigned: a card per university with a 68px round logo, name, "9 colleges across
   Bhutan" (no town, decided: "9 colleges · Thimphu" read as if all were in Thimphu), its colleges as short-name chips, a filled "View university" button; `.fwhere*`). Used on the home

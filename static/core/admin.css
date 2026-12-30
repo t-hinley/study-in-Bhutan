@@ -758,3 +758,20 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .eq-edit .eq-ed-box{display:none}
 #eq-contact.is-editing .eq-ed-view{display:none}
 #eq-contact.is-editing .eq-ed-box{display:block}
+
+/* Study area photos page (StudyAreaPhotoAdmin): a card per area with a small copy of its website card */
+.sap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:18px}
+.sap-card{display:grid;gap:12px;align-content:start}
+.sap-prev{--fc:#7a1e2c;--fc-soft:#f8e6e9;position:relative;display:grid;align-content:start;border:1px solid var(--hairline-color);border-radius:14px;overflow:hidden;background:#fff;padding:16px;min-height:150px}
+.sap-prev img[hidden]{display:none}
+.sap-prev img{display:block;width:calc(100% + 32px);height:120px;margin:-16px -16px 0;object-fit:cover;background:var(--fc-soft)}
+.sap-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--fc-soft);color:var(--fc);margin-bottom:10px;position:relative}
+.sap-ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sap-prev.has-photo .sap-ico{width:40px;height:40px;margin:-20px 0 8px;border:3px solid #fff;box-shadow:0 4px 10px rgba(42,18,22,.12)}
+.sap-prev b{font-size:17px;color:var(--body-loud-color)}
+.sap-prev.fc0{--fc:#1d5fa8;--fc-soft:#e6eefa}.sap-prev.fc1{--fc:#8a4b14;--fc-soft:#f8ecdf}.sap-prev.fc2{--fc:#7a1e2c;--fc-soft:#f8e6e9}.sap-prev.fc3{--fc:#6b3fa0;--fc-soft:#efe8f8}
+.sap-prev.fc4{--fc:#b3261e;--fc-soft:#fbe9e7}.sap-prev.fc5{--fc:#0f7b6c;--fc-soft:#e1f3f0}.sap-prev.fc6{--fc:#2f7d32;--fc-soft:#e6f3e6}.sap-prev.fc7{--fc:#a0610a;--fc-soft:#fdf0d9}
+.sap-card .ia-remove{margin-top:0}
+.sap-foot{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-top:20px;padding:18px 22px;background:#fff;border:1px solid var(--hairline-color);border-radius:16px}
+.sap-foot .ia-hint{margin:0;flex:1 1 320px}
+.sap-save{width:auto;min-width:160px;padding:0 28px}

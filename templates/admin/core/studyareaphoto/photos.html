@@ -1,0 +1,38 @@
+{% extends "admin/base_site.html" %}
+{% comment %}Study area photos (StudyAreaPhotoAdmin): one card per study area with a small copy of its website card
+(photo across the top, icon on its edge; no photo = the icon card), Choose photo and Remove the photo, one Save for all.
+Live preview: data-photo-editor in admin_ui.js (a data: picture, which the CSP allows).{% endcomment %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+<h1 class="pftitle">Study area photos</h1>
+<p class="rp-lead">A photo across the top of each study area card on the home page and Programs page. Without a photo the card shows its icon.</p>
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  {{ formset.management_form }}
+  <div class="sap-grid">
+  {% for c in cards %}{% with f=c.form %}
+    <section class="ia-card sap-card{% if f.photo.errors %} has-error{% endif %}" data-photo-editor>
+      {{ f.id }}
+      <div class="sap-prev {{ c.colour }}{% if c.row.photo %} has-photo{% endif %}" data-photo-prev>
+        <img src="{{ c.row.photo_url }}" alt="" data-photo-img{% if not c.row.photo %} hidden{% endif %}>
+        <span class="sap-ico" aria-hidden="true"><svg viewBox="0 0 24 24">{{ c.icon|safe }}</svg></span>
+        <b>{{ c.row.field }}</b>
+      </div>
+      {% if can_change %}
+      <div class="ia-file">
+        <label class="ia-filebtn" for="{{ f.photo.id_for_label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Choose photo</label>
+        <span class="ia-filename" data-photo-name>{% if c.row.photo %}A photo is uploaded{% else %}No photo yet{% endif %}</span>
+        <input type="file" name="{{ f.photo.html_name }}" id="{{ f.photo.id_for_label }}" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-photo-input>
+      </div>
+      {% if c.row.photo %}<label class="ia-remove"><input type="checkbox" name="{{ f.photo.html_name }}-clear" data-photo-clear> Remove the photo</label>{% endif %}
+      {% else %}<p class="ia-hint">{% if c.row.photo %}A photo is uploaded.{% else %}No photo yet.{% endif %}</p>{% endif %}
+      {% if f.photo.errors %}<div class="ia-err">{{ f.photo.errors|join:" " }}</div>{% endif %}
+    </section>
+  {% endwith %}{% endfor %}
+  </div>
+  {% if can_change %}<div class="sap-foot">
+    <p class="ia-hint">PNG, JPG or WebP, up to 5 MB. Landscape photos of at least 800 × 500 pixels look best; the middle is kept when the card trims it. Use your own photos, or ones you have permission to use.</p>
+    <button type="submit" class="ia-btn sap-save">Save</button>
+  </div>{% endif %}
+</form>
+{% endblock %}
