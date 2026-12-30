@@ -105,6 +105,14 @@ nav.top .links a{font-weight:600;font-size:17px;color:#3b2a2e;padding:8px 0}
 /* Home "Why choose Bhutan": the intro, each point's text and the note under them are justified (hyphens keep the gaps even in narrow columns). */
 #why .lead,#why .fact,#why .note{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 #why .fact b{text-align:left}
+/* Typing animation (decided, December 2026): each point's heading, then its text, appear as if typed when the section
+   scrolls into view (site.js data-typewriter); the intro paragraph above stays as it is. The letters are in place from
+   the start (only invisible), so nothing on the page moves; screen readers get the whole text (.sr-only copy). */
+.tw-c{opacity:0}
+.tw-c.is-on{opacity:1}
+.tw-c.tw-cur{position:relative}
+.tw-c.tw-cur::after{content:"";position:absolute;right:-2px;top:.1em;bottom:.05em;width:2px;background:var(--robe,#d24a0e);animation:twblink .8s steps(1) infinite}
+@keyframes twblink{50%{opacity:0}}
 .fact b{display:block;font-size:clamp(24px,2.6vw,30px);color:var(--maroon);line-height:1.05;margin-bottom:4px}
 /* programs */
 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
