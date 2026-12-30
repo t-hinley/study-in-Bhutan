@@ -290,23 +290,37 @@ def home_video_cover(request):
 
 
 def home_video_file(request):
-    """The uploaded home page video (only while shown; staff always, for the admin). Browsers ask for it in parts
-    (Range) to start quickly and to jump ahead. On the live site Nginx sends the file itself (X-Accel-Redirect to
-    the internal /protected-media/ location, so the two Gunicorn workers aren't kept busy); locally Django does."""
-    import re as _re
-    from django.http import StreamingHttpResponse
+    """The uploaded home page video (only while shown; staff always, for the admin)."""
     v = HomeVideo.objects.first()
     if not v or not v.video_file or not (v.show_on_website or request.user.is_staff):
         raise Http404
-    cache = "public, max-age=86400" if v.show_on_website else "private, no-store"
+    return _video_response(request, v.video_file, v.video_type, v.show_on_website)
+
+
+def slide_video(request, pk):
+    """A home page slide's video (only while the slide is shown; staff always, for the admin)."""
+    slide = get_object_or_404(HomeSlide.objects.select_related("institution"), pk=pk)
+    shown = slide in HomeSlide.live()
+    if not slide.video or not (shown or request.user.is_staff):
+        raise Http404
+    return _video_response(request, slide.video, slide.video_type, shown)
+
+
+def _video_response(request, field_file, content_type, public):
+    """Send an uploaded video. Browsers ask for it in parts (Range) to start quickly and to jump ahead. On the live site
+    Nginx sends the file itself (X-Accel-Redirect to the internal /protected-media/ location, so the two Gunicorn
+    workers aren't kept busy); locally Django does."""
+    import re as _re
+    from django.http import StreamingHttpResponse
+    cache = "public, max-age=86400" if public else "private, no-store"
     if settings.VIDEO_X_ACCEL:
-        resp = HttpResponse(content_type=v.video_type)
-        resp["X-Accel-Redirect"] = "/protected-media/" + v.video_file.name
+        resp = HttpResponse(content_type=content_type)
+        resp["X-Accel-Redirect"] = "/protected-media/" + field_file.name
         resp["Cache-Control"] = cache
         return resp
     try:
-        size = v.video_file.size
-        fh = v.video_file.open("rb")
+        size = field_file.size
+        fh = field_file.open("rb")
     except OSError:
         raise Http404
     start, end = 0, size - 1
@@ -336,7 +350,7 @@ def home_video_file(request):
         finally:
             fh.close()
 
-    resp = StreamingHttpResponse(chunks(), status=206 if m and (m.group(1) or m.group(2)) else 200, content_type=v.video_type)
+    resp = StreamingHttpResponse(chunks(), status=206 if m and (m.group(1) or m.group(2)) else 200, content_type=content_type)
     resp["Content-Length"] = str(length)
     resp["Accept-Ranges"] = "bytes"
     if resp.status_code == 206:

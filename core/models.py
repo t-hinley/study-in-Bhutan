@@ -608,6 +608,21 @@ def slide_photo_path(instance, filename):
     return f"home-slides/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
 
 
+SLIDE_VIDEO_MAX_BYTES = 100 * 1024 * 1024  # 100 MB (Nginx: client_max_body_size 110m on the Home page slides address)
+
+
+def slide_video_path(instance, filename):
+    # under videos/ so the live site's Nginx sends it from the same internal /protected-media/videos/ location
+    return f"videos/slides/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
+def validate_slide_video(f):
+    """A slide's video: MP4 or WebM up to 100 MB, and the file really is one (the same check as the home page video)."""
+    if f.size > SLIDE_VIDEO_MAX_BYTES:
+        raise ValidationError("The video is larger than 100 MB. Please use a shorter clip (about 10 to 30 seconds).")
+    validate_video(f)
+
+
 class HomeSlide(models.Model):
     """One slide of the home page photo slideshow (design B, decided): a college or a promotion, each with its own photo,
     a small label and a headline; no buttons (decided). The first slide is always the home page's own photo and heading."""
@@ -618,7 +633,8 @@ class HomeSlide(models.Model):
                                     verbose_name="College")
     label = models.CharField("Small label", max_length=40, blank=True)
     headline = models.CharField(max_length=90, blank=True)
-    photo = models.ImageField(upload_to=slide_photo_path, validators=[validate_photo])
+    photo = models.ImageField(upload_to=slide_photo_path, blank=True, validators=[validate_photo])
+    video = models.FileField(upload_to=slide_video_path, blank=True, validators=[validate_slide_video])
     is_active = models.BooleanField("Show on website", default=True)
     sort_order = models.PositiveIntegerField("Order in lists", default=100)
     updated_at = models.DateTimeField(auto_now=True)
@@ -637,6 +653,8 @@ class HomeSlide(models.Model):
             raise ValidationError({"institution": "Choose the college this slide shows."})
         if self.kind == self.PROMO and not self.headline.strip():
             raise ValidationError({"headline": "Write the headline for this promotion."})
+        if not self.photo and not self.video:
+            raise ValidationError({"photo": "Upload a photo or a video for this slide."})
         if self.kind == self.PROMO:
             self.institution = None
 
@@ -661,28 +679,42 @@ class HomeSlide(models.Model):
         version = os.path.splitext(os.path.basename(self.photo.name))[0][:8]
         return reverse("core:slide_photo", args=[self.pk]) + "?v=" + version
 
+    @property
+    def video_url(self):
+        if not self.video:
+            return ""
+        version = os.path.splitext(os.path.basename(self.video.name))[0][:8]
+        return reverse("core:slide_video", args=[self.pk]) + "?v=" + version
+
+    @property
+    def video_type(self):
+        return "video/webm" if self.video.name.lower().endswith(".webm") else "video/mp4"
+
     @classmethod
     def live(cls):
-        """Slides shown on the website: switched on, with a photo, and (college slides) a college shown on the website."""
-        return [s for s in cls.objects.filter(is_active=True).select_related("institution").exclude(photo="")
-                if s.kind == cls.PROMO or (s.institution and s.institution.show_on_website)]
+        """Slides shown on the website: switched on, with a photo or a video, and (college slides) a college shown."""
+        qs = cls.objects.filter(is_active=True).select_related("institution").exclude(photo="", video="")
+        return [s for s in qs if s.kind == cls.PROMO or (s.institution and s.institution.show_on_website)]
 
 
 @receiver(models.signals.pre_save, sender="core.HomeSlide")
 def _remove_old_slide_photo(sender, instance, **kwargs):
     if not instance.pk:
         return
-    old = HomeSlide.objects.filter(pk=instance.pk).values_list("photo", flat=True).first()
-    if old and old != (instance.photo.name if instance.photo else ""):
-        try:
-            instance.photo.storage.delete(old)
-        except OSError:
-            pass
+    old = HomeSlide.objects.filter(pk=instance.pk).values("photo", "video").first() or {}
+    for name in ("photo", "video"):  # a replaced or removed photo or video is deleted from the disk
+        now = getattr(instance, name)
+        if old.get(name) and old[name] != (now.name if now else ""):
+            try:
+                now.storage.delete(old[name])
+            except OSError:
+                pass
 
 
 @receiver(models.signals.post_delete, sender="core.HomeSlide")
 def _remove_photo_of_deleted_slide(sender, instance, **kwargs):
     _delete_file(instance.photo)
+    _delete_file(instance.video)
 
 
 class ReportDownload(models.Model):

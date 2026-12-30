@@ -33,7 +33,8 @@ data-photo-editor). Side panel Show on website, Order in lists, Save, All slides
     </section>
 
     <section class="ia-card" data-photo-editor>
-      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span>Photo</h2>
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span>Photo and video</h2>
+      <p class="ia-note">A photo, a short video, or both: a video plays muted from the start and the next slide comes when it ends (at most 30 seconds); its photo shows while the video loads.</p>
       <div class="hsl-prev{% if original.photo %} has-photo{% endif %}" data-photo-prev>
         <img src="{{ original.photo_url }}" alt="" data-photo-img{% if not original.photo %} hidden{% endif %}>
         <div class="hsl-prev-text">
@@ -42,14 +43,27 @@ data-photo-editor). Side panel Show on website, Order in lists, Save, All slides
         </div>
       </div>
       <div class="ia-field{% if f.photo.errors %} has-error{% endif %}">
-        <label for="{{ f.photo.id_for_label }}">Upload photo <span class="ia-req" aria-hidden="true">*</span></label>
+        <label for="{{ f.photo.id_for_label }}">Photo</label>
         <div class="ia-file">
           <label class="ia-filebtn" for="{{ f.photo.id_for_label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Choose photo</label>
           <span class="ia-filename" data-photo-name>{% if original.photo %}A photo is uploaded{% else %}No photo yet{% endif %}</span>
           <input type="file" name="photo" id="{{ f.photo.id_for_label }}" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-photo-input>
         </div>
         <p class="ia-hint">PNG, JPG or WebP, up to 5 MB. A wide landscape photo, at least 1600 × 900 pixels; the left side sits behind the text.</p>
+        {% if original.photo %}<label class="ia-remove"><input type="checkbox" name="photo-clear" id="photo-clear_id" data-photo-clear> Remove the photo</label>{% endif %}
         {% if f.photo.errors %}<div class="ia-err">{{ f.photo.errors|join:" " }}</div>{% endif %}
+      </div>
+      <div class="ia-field hsl-video{% if f.video.errors %} has-error{% endif %}" data-video-field>
+        <label for="{{ f.video.id_for_label }}">Video</label>
+        {% if original.video %}<video class="hsl-vprev" src="{{ original.video_url }}" muted controls playsinline preload="metadata"></video>{% endif %}
+        <div class="ia-file">
+          <label class="ia-filebtn" for="{{ f.video.id_for_label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Choose video</label>
+          <span class="ia-filename" data-video-name>{% if original.video %}A video is uploaded{% else %}No video{% endif %}</span>
+          <input type="file" name="video" id="{{ f.video.id_for_label }}" accept=".mp4,.webm,video/mp4,video/webm" data-video-input>
+        </div>
+        <p class="ia-hint">MP4 or WebM, up to 100 MB. A short landscape clip, about 10 to 30 seconds; it plays without sound.</p>
+        {% if original.video %}<label class="ia-remove"><input type="checkbox" name="video-clear" id="video-clear_id"> Remove the video</label>{% endif %}
+        {% if f.video.errors %}<div class="ia-err">{{ f.video.errors|join:" " }}</div>{% endif %}
       </div>
     </section>
   </div>
