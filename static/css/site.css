@@ -194,15 +194,11 @@ details p{margin:8px 0 0}
 .imeta{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:0 0 4px;color:var(--soft);font-size:15px}
 .iweb{position:relative;z-index:1;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;font-size:15px;font-weight:700}
 .iweb .bico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.igo{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;color:var(--maroon)}
-.igo-ico{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--saf2);color:var(--maroon);transition:transform .15s,background-color .15s,color .15s}
-.igo-ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.icard:hover .igo-ico,.icard:has(:focus-visible) .igo-ico{background:var(--maroon);color:#fff;transform:translateX(3px)}
 .icta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 40px;background:linear-gradient(120deg,var(--maroon),#0a2642);color:#fff;border-radius:22px;padding:34px 40px}
 .icta h2{color:#fff;margin:0}
 .icta p{color:#f3dcd2;margin:8px 0 0;max-width:56ch}
 .icta-btns .btn{margin:0;min-height:50px}
-@media (prefers-reduced-motion:reduce){.icard,.igo-ico,.ilogobox span{transition:none}.icard:hover,.icard:has(:focus-visible){transform:none}.icard:hover .ilogobox span{transform:none}}
+@media (prefers-reduced-motion:reduce){.icard,.ilogobox span{transition:none}.icard:hover,.icard:has(:focus-visible){transform:none}.icard:hover .ilogobox span{transform:none}}
 @media(max-width:1000px){.igrid>.icard{flex-basis:calc((100% - 40px)/3)}}
 @media(max-width:760px){.ihero{grid-template-columns:1fr}.ihero-logo{width:104px;height:104px}.ihero-logo span{width:80px;height:80px;font-size:17px;padding:6px}.ilogobox{height:104px}.ilogobox.has-photo{height:128px}.ilogobox span{width:70px;height:70px;font-size:14px}.igrid{gap:14px}.igrid>.icard{flex-basis:calc((100% - 14px)/2)}.icta{grid-template-columns:1fr;text-align:center;padding:28px 20px}.icta p{margin:8px auto 0}}
 @media(max-width:480px){.igrid>.icard{flex-basis:100%}.ihero-btns .btn,.icta-btns .btn{width:100%}}

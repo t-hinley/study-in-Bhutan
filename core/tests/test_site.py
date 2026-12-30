@@ -147,7 +147,7 @@ class SiteTests(TestCase):
         self.assertContains(r, "College of Science and Technology")
         self.assertContains(r, 'class="ihero"')
         self.assertContains(r, "<b>1</b> college")
-        self.assertContains(r, "View college")
+        self.assertNotContains(r, "View college")  # no View college row: the whole card is the link
         self.assertContains(r, "What you can study at RUB")
         self.assertContains(r, 'href="#study"')  # the university page keeps its button
         self.assertContains(r, 'href="/programs/engineering-it/"')
