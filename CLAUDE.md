@@ -38,6 +38,14 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   with the launch-day swap) is for its future domain; its email and phone are `content.DEFAULT_EMAIL`/`DEFAULT_PHONE`.
 
 ## Rules to keep
+- Website colours from the logo (design B, decided from two mock-ups, December 2026; public pages only, `site.css`):
+  orange leads (filled buttons `--robe` #d24a0e with white text, hover #b83f0a; the top contact strip, the "Not sure
+  yet?" card and the closing "Ready to start your application?" band in orange #ea5a16 with navy buttons); navy #0a2642
+  replaces the old maroon for headings, links and dark panels (`--maroon` now holds the navy, so older notes below that
+  say "maroon" mean navy on the website); golden yellow #f5b400 (`--saf`) only for small touches (ticks, icons, the
+  footer's top edge, the video ring), "less yellow" (decided): soft sections are a light peach `--saf2` #fff3ea.
+  Dropdowns, checkboxes and the calendar follow via `--dd-pri`, `--sd-cb-on`, `--dp-pri` set in `site.css`.
+  The admin and sign-in pages keep maroon. College badge colours are each college's own (admin college page).
 - Airtable copy of every enquiry (decided, like SD Education's; `core/airtable.py`, `AIRTABLE_GUIDE.md`, off until
   `AIRTABLE_TOKEN` and `AIRTABLE_BASE_ID` are set; its own table, default `AIRTABLE_TABLE` "Study in Bhutan enquiries",
   columns `airtable.COLUMNS`, CSV in `deploy/airtable/`). Saved here first, then sent in the background by a post_save
