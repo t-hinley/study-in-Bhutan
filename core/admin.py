@@ -564,7 +564,7 @@ class HomeSlideForm(forms.ModelForm):
 
     class Meta:
         model = HomeSlide
-        fields = ("kind", "institution", "label", "headline", "photo", "video", "is_active", "sort_order")
+        fields = ("kind", "institution", "label", "headline", "photo", "video", "show_text", "is_active", "sort_order")
         widgets = {
             "kind": forms.RadioSelect(attrs={"class": "sd-native"}),
             "label": forms.TextInput(attrs={"placeholder": "For example Applications open"}),

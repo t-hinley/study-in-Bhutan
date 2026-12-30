@@ -301,16 +301,18 @@ document.addEventListener("change", function (e) {
   if (!form) return;
   var kinds = form.querySelectorAll('input[name="kind"]'), col = form.querySelector('select[name="institution"]'),
       label = form.querySelector('input[name="label"]'), head = form.querySelector('input[name="headline"]'),
-      pill = form.querySelector("[data-slide-pill]"), out = form.querySelector("[data-slide-head]");
+      pill = form.querySelector("[data-slide-pill]"), out = form.querySelector("[data-slide-head]"),
+      words = form.querySelector("[data-slide-words]"), showText = form.querySelector('input[name="show_text"]');
   function kind() { var k = "college"; kinds.forEach(function (r) { if (r.checked) k = r.value; }); return k; }
   function colName() { var o = col && col.options[col.selectedIndex]; return o && o.value ? o.text : ""; }
   function update() {
     var k = kind();
     form.classList.toggle("is-promo", k === "promo"); form.classList.toggle("is-college", k !== "promo");
     if (pill) pill.textContent = k === "promo" ? (label.value.trim() || "News") : (colName() || "College name");
+    if (words && showText) words.hidden = !showText.checked;
     if (out) out.textContent = head.value.trim() || (k === "promo" ? "Headline" : (colName() ? "Study at " + colName() : "Headline"));
   }
-  [col, label, head].forEach(function (el) { if (el) { el.addEventListener("input", update); el.addEventListener("change", update); } });
+  [col, label, head, showText].forEach(function (el) { if (el) { el.addEventListener("input", update); el.addEventListener("change", update); } });
   kinds.forEach(function (r) { r.addEventListener("change", update); });
   update();
   // a photo smaller than full HD looks soft on large screens: say so (it can still be saved)

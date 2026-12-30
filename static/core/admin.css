@@ -798,6 +798,7 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .hsl-prev>img[hidden]{display:none}
 .hsl-prev::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,18,34,.65),rgba(6,18,34,.1) 70%)}
 .hsl-prev-text{position:absolute;z-index:1;left:22px;top:50%;transform:translateY(-50%);display:grid;gap:8px;max-width:60%}
+.hsl-prev-text[hidden]{display:none}
 .hsl-prev-pill{width:max-content;max-width:100%;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;font-size:12px;font-weight:700}
 .hsl-prev-text b{color:#fff;font-size:clamp(18px,2.2vw,28px);line-height:1.1;text-shadow:0 1px 8px rgba(0,0,0,.4)}
 [data-slide-form].is-promo [data-slide-for="college"],[data-slide-form].is-college [data-slide-for="promo"]{display:none}

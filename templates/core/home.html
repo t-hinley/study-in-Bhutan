@@ -14,9 +14,9 @@ only the first slide shows (with reduced motion too it runs, decided); later pho
         <h1>Study where the mountains teach too</h1>
         <p>Choose what you'd like to study at a Bhutanese college, enquire with free help from our counsellors, and get ready for life in Thimphu, Paro or beyond.</p>
       </div>{% for s in slides %}
-      <div class="hs-text" aria-hidden="true">
+      <div class="hs-text" aria-hidden="true">{% if s.show_text %}
         <span class="hs-pill">{% if s.kind == "college" %}{% include "core/_logo.html" with i=s.institution cls="hs-logo" %}{% else %}<span class="hs-star" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>{% endif %}{{ s.pill }}</span>
-        <p class="hs-h">{{ s.heading }}</p>
+        <p class="hs-h">{{ s.heading }}</p>{% endif %}
       </div>{% endfor %}
     </div>
     <form class="search" action="{% url 'core:programs' %}" method="get">
