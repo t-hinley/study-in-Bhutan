@@ -133,7 +133,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   (`views.slide_photo`/`slide_video`, the video in parts through `_video_response`, shared with the home video) only
   while the slide is shown (staff always). `HomeSlide.live()`: switched on, with a photo or video, college slides only
   while the college is shown. A video slide plays muted from the start (its photo as the poster while it loads) and
-  the next slide comes when it ends, at most 30 seconds; a video that fails or takes over 20 seconds to be ready is skipped. On the home page (`home.html`, `.hs-*` in `site.css`,
+  the next slide comes when it ends, at most 30 seconds (the timer is only a back-up, 1.5 s longer than the video; fixed December 2026: the video's late "ended" used to skip the slide after it, so the order looked wrong); a video that fails or takes over 20 seconds to be ready is skipped. On the home page (`home.html`, `.hs-*` in `site.css`,
   `site.js` `data-hero-slides`): each slide's photo or video fades in (decided, December 2026: right to left was tried and the fade
   brought back), with its pill (the college's round logo, name and town, or a
   star and the label, "News" when empty) and headline; the text slides share one grid cell, so nothing below moves (the text
