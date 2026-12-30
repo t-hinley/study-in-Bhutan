@@ -11,7 +11,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import content, security
 from .forms import EnquiryForm
-from .models import (FIELDS, LEVELS, CostItem, Faq, HomeSlide, HomeVideo, Institution, Offering, Program, StudyAreaPhoto,
+from .models import (FIELDS, LEVELS, CostItem, Faq, HomePhoto, HomeSlide, HomeVideo, Institution, Offering, Program, StudyAreaPhoto,
                      field_from_slug, field_slug)
 from .notifications import send_student_email, send_team_email
 
@@ -28,7 +28,7 @@ def home(request):
         "faqs": Faq.objects.filter(is_active=True), **_costs(),
         "field_tiles": tiles, "universities": _top_institutions(),
         "levels_offered": _levels_offered(offers), "video": HomeVideo.current(),
-        "slides": HomeSlide.live(),
+        "slides": HomeSlide.live(), "home_photo": HomePhoto.current(),
     })
 
 
@@ -385,6 +385,20 @@ def slide_photo(request, pk):
     except OSError:
         raise Http404
     resp["Cache-Control"] = "public, max-age=86400" if shown else "private, no-store"
+    resp["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
+def home_photo(request):
+    """The first slide's photo (admin "First slide" on the Home page slides list). Public."""
+    hp = HomePhoto.current()
+    if not hp or not hp.photo:
+        raise Http404
+    try:
+        resp = FileResponse(hp.photo.open("rb"))
+    except OSError:
+        raise Http404
+    resp["Cache-Control"] = "public, max-age=86400"
     resp["X-Content-Type-Options"] = "nosniff"
     return resp
 

@@ -717,6 +717,47 @@ def _remove_photo_of_deleted_slide(sender, instance, **kwargs):
     _delete_file(instance.video)
 
 
+class HomePhoto(models.Model):
+    """The first slide's photo, behind the home page's own heading and line (decided, December 2026: the built-in
+    campus photo is only 1080 × 810 pixels and looks soft on laptops). One row, made when first needed; empty = the
+    built-in photo `static/images/bhutan-campus.jpg`. Changed from the Home page slides list ("First slide")."""
+    photo = models.ImageField(upload_to=slide_photo_path, blank=True, validators=[validate_photo])
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "home page photo"
+
+    @classmethod
+    def current(cls):
+        return cls.objects.first()
+
+    @property
+    def photo_url(self):
+        if not self.photo:
+            return ""
+        return reverse("core:home_photo") + "?v=" + os.path.splitext(os.path.basename(self.photo.name))[0][:8]
+
+
+def photo_size(field_file):
+    """(width, height) of an uploaded photo, or None if it can't be read."""
+    try:
+        return (field_file.width, field_file.height) if field_file else None
+    except (OSError, ValueError):
+        return None
+
+
+@receiver(models.signals.pre_save, sender="core.HomePhoto")
+def _remove_old_home_photo(sender, instance, **kwargs):
+    if not instance.pk:
+        return
+    old = HomePhoto.objects.filter(pk=instance.pk).values_list("photo", flat=True).first()
+    if old and old != (instance.photo.name if instance.photo else ""):
+        try:
+            instance.photo.storage.delete(old)
+        except OSError:
+            pass
+
+
 class ReportDownload(models.Model):
     """Audit log: every report downloaded from the admin Reports page (who, which report, period, file type, rows)."""
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")

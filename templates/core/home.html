@@ -6,7 +6,7 @@ decided). A video slide plays muted from the start and moves on when it ends (at
 itself every 3 seconds (a video slide when its video ends) (site.js data-hero-slides, no arrows or dots, decided); the search box stays. Without JavaScript
 only the first slide shows (with reduced motion too it runs, decided); later photos load one slide ahead.{% endcomment %}
 <header class="hero{% if slides %} has-slides{% endif %}" id="top"{% if slides %} data-hero-slides{% endif %}>
-  <img class="bgimg hs-img is-on" src="{% static 'images/bhutan-campus.jpg' %}" alt="A red-roofed campus on a forested ridge below mountains in Bhutan">
+  <img class="bgimg hs-img is-on{% if home_photo.photo %} hs-photo{% endif %}" src="{% if home_photo.photo %}{{ home_photo.photo_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="{% if not home_photo.photo %}A red-roofed campus on a forested ridge below mountains in Bhutan{% endif %}">
   {% for s in slides %}{% if s.video %}<video class="bgimg hs-img hs-photo hs-video" muted playsinline preload="none" data-src="{{ s.video_url }}"{% if s.photo %} data-poster="{{ s.photo_url }}"{% endif %} aria-hidden="true"></video>{% else %}<img class="bgimg hs-img hs-photo" data-src="{{ s.photo_url }}" alt="">{% endif %}
   {% endfor %}<div class="in">
     <div class="hs-texts">

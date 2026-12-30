@@ -8,7 +8,7 @@ from django.utils.html import format_html
 
 from .admin_lists import FilterBarMixin
 from . import airtable
-from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomeSlide, HomeVideo, Institution, Offering,
+from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomePhoto, HomeSlide, HomeVideo, Institution, Offering,
                      StudyAreaPhoto,
                      ReportDownload)
 
@@ -581,13 +581,21 @@ class HomeSlideForm(forms.ModelForm):
         self.fields["photo"].help_text = ""
 
 
+class HomePhotoForm(forms.ModelForm):
+    class Meta:
+        model = HomePhoto
+        fields = ("photo",)
+        widgets = {"photo": forms.ClearableFileInput(attrs={"accept": ".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"})}
+
+
 @admin.register(HomeSlide)
 class HomeSlideAdmin(FilterBarMixin, admin.ModelAdmin):
     """Home page slideshow (design B): cards page `admin/core/homeslide/change_form.html` with a live preview of the slide;
     list with a small photo, the slide, what it shows, order and Show on website."""
     form = HomeSlideForm
     change_form_template = "admin/core/homeslide/change_form.html"
-    list_display = ("thumb", "heading_cell", "kind", "media_cell", "sort_order", "is_active")
+    list_display = ("thumb", "heading_cell", "kind", "media_cell", "size_cell", "sort_order", "is_active")
+    change_list_template = "admin/core/homeslide/change_list.html"
     list_display_links = ("heading_cell",)
     list_editable = ("sort_order", "is_active")
     search_fields = ("headline", "label", "institution__name")
@@ -604,6 +612,48 @@ class HomeSlideAdmin(FilterBarMixin, admin.ModelAdmin):
     @admin.display(description="Photo")
     def thumb(self, obj):
         return format_html('<img class="hsl-thumb" src="{}" alt="">', obj.photo_url) if obj.photo else "-"
+
+    @admin.display(description="Photo size")
+    def size_cell(self, obj):
+        from .models import photo_size
+        size = photo_size(obj.photo)
+        if not size:
+            return format_html('<span class="sd-dash">-</span>')
+        ok = size[0] >= 1920 and size[1] >= 1080
+        return format_html('<span class="sd-pill sd-pill--{}" title="{}">{} × {}</span>', "ok" if ok else "warn",
+                           "Sharp on large screens" if ok else "Smaller than 1920 × 1080: looks soft on large screens", *size)
+
+    def changelist_view(self, request, extra_context=None):
+        from .models import photo_size
+        hp = HomePhoto.current()
+        size = photo_size(hp.photo) if hp else None
+        extra = {"home_photo": hp, "home_photo_size": size or (1080, 810),
+                 "home_photo_ok": bool(size and size[0] >= 1920 and size[1] >= 1080),
+                 "can_change_first": self.has_change_permission(request)}
+        return super().changelist_view(request, {**(extra_context or {}), **extra})
+
+    def get_urls(self):
+        from django.urls import path
+        return [path("first-slide/", self.admin_site.admin_view(self.first_slide_view), name="core_homeslide_first")] + super().get_urls()
+
+    def first_slide_view(self, request):
+        """The first slide's photo (`HomePhoto`): one card, Choose photo, Remove the photo, Save."""
+        from django.contrib import messages
+        from django.core.exceptions import PermissionDenied
+        from django.shortcuts import redirect
+        from django.template.response import TemplateResponse
+        if not self.has_change_permission(request):
+            raise PermissionDenied
+        hp = HomePhoto.current() or HomePhoto.objects.create()
+        form = HomePhotoForm(request.POST or None, request.FILES or None, instance=hp)
+        if request.method == "POST" and form.is_valid():
+            form.save()
+            messages.success(request, "Saved. The first slide uses this photo." if hp.photo else "Saved. The first slide uses the built-in campus photo.")
+            return redirect("admin:core_homeslide_changelist")
+        from .models import photo_size
+        return TemplateResponse(request, "admin/core/homeslide/first_slide.html", {
+            **self.admin_site.each_context(request), "title": "First slide photo", "form": form, "hp": hp,
+            "size": photo_size(hp.photo), "opts": self.model._meta})
 
     @admin.display(description="Plays")
     def media_cell(self, obj):

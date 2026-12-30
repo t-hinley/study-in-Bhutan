@@ -143,6 +143,15 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   portrait up to 1100px): the whole photo or video as a 16:9 band on top fading into the navy, heading and search below
   it. The slide page asks for 16:9 photos of at least 1920 × 1080 (2400 × 1350 sharpest) and full HD video, and warns
   when the chosen photo is smaller (`data-photo-small`, `.hsl-small`; it can still be saved).
+  Photo and video sizes (decided, December 2026: "quality has not improved"): the built-in first photo
+  (`static/images/bhutan-campus.jpg`) is only 1080 × 810, so the first slide's photo can be replaced: `HomePhoto` (one
+  row, made when first needed, migration 0023; empty = the built-in photo), a "First slide: the home page's own photo"
+  card above the Home page slides list (thumbnail, its size as a pill, green from 1920 × 1080, else orange with "looks soft
+  on large screens", Change photo; `admin/core/homeslide/change_list.html`) opening `<admin>/core/homeslide/first-slide/`
+  (`HomeSlideAdmin.first_slide_view`, needs Home page slides Edit, `first_slide.html`: preview, Choose photo, Remove the
+  photo, Save); served at `/home-photo/` (`views.home_photo`, public). The slides list has a "Photo size" column
+  (`photo_size`); a saved slide video smaller than 1920 × 1080 gets a note under its player on the slide page
+  (`videoWidth`, `admin_ui.js`). Nothing on the site shrinks or recompresses uploads: sharpness depends on the file uploaded.
 - Animations on every device (decided, December 2026): the public website ignores the device's "reduce motion"
   setting (Windows "Animation effects" off, etc.), because visitors can't be asked to change it: the slideshow,
   card hover lifts, FAQ slide-open and the other animations run for everyone; `site.css` and `site.js` have no
