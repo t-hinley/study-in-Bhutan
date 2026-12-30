@@ -1,0 +1,39 @@
+{% extends "admin/base_site.html" %}
+{% comment %}The first slide's photo (HomePhoto, HomeSlideAdmin.first_slide_view): a preview, Choose photo (live preview
+and the small-photo note through data-photo-editor and data-slide-form in admin_ui.js), Remove the photo, Save.{% endcomment %}
+{% load static %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Home</a> &rsaquo; <a href="{% url 'admin:core_homeslide_changelist' %}">Home page slides</a> &rsaquo; First slide photo</div>{% endblock %}
+{% block content %}
+<h1>First slide photo</h1>
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+<div class="ia-page" data-slide-form>
+  <div class="ia-main">
+    <section class="ia-card" data-photo-editor>
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span>Photo behind the home page's heading</h2>
+      <p class="ia-note">The first thing visitors see, behind "Study in Bhutan" and the search box. Empty: the built-in campus photo (1080 × 810 pixels, a little soft on large screens).</p>
+      <div class="hsl-prev has-photo" data-photo-prev>
+        <img src="{% if hp.photo %}{{ hp.photo_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="" data-photo-img>
+      </div>
+      <div class="ia-field{% if form.photo.errors %} has-error{% endif %}">
+        <label for="id_photo">Photo</label>
+        <div class="ia-file">
+          <label class="ia-filebtn" for="id_photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Choose photo</label>
+          <span class="ia-filename" data-photo-name>{% if hp.photo %}Your photo is uploaded{% else %}The built-in campus photo{% endif %}</span>
+          <input type="file" name="photo" id="id_photo" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-photo-input>
+        </div>
+        <p class="ia-hint">PNG, JPG or WebP, up to 5 MB. A wide 16:9 landscape photo, at least 1920 × 1080 pixels (2400 × 1350 looks sharpest on large screens); the left side sits behind the text.</p>
+        <p class="hsl-small" data-photo-small hidden></p>
+        {% if hp.photo %}<label class="ia-remove"><input type="checkbox" name="photo-clear" id="photo-clear_id" data-photo-clear> Remove the photo (use the built-in campus photo)</label>{% endif %}
+        {% if form.photo.errors %}<div class="ia-err">{{ form.photo.errors|join:" " }}</div>{% endif %}
+      </div>
+    </section>
+  </div>
+  <aside class="ia-side">
+    <section class="ia-card ia-save">
+      <button type="submit" class="ia-btn">Save</button>
+      <div class="ia-links"><a href="{% url 'admin:core_homeslide_changelist' %}">All slides</a></div>
+    </section>
+  </aside>
+</div>
+</form>
+{% endblock %}

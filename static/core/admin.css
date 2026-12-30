@@ -805,3 +805,9 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .hsl-video{margin-top:18px;padding-top:18px;border-top:1px solid var(--hairline-color)}
 .hsl-vprev{display:block;width:100%;max-width:420px;aspect-ratio:16/9;border-radius:10px;background:#0a2642;margin:4px 0 10px}
 .hsl-small{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:#fff4e5;color:#8a4500;font-size:14px}
+.hsl-first{display:flex;align-items:center;gap:16px;margin:0 0 16px;padding:14px 16px;background:#fff;border:1px solid var(--hairline-color);border-radius:14px}
+.hsl-first img{width:120px;height:68px;object-fit:cover;border-radius:8px;flex:none}
+.hsl-first-txt{display:grid;gap:4px;flex:1;min-width:0}
+.hsl-first-txt b{color:var(--primary)}
+.hsl-first .fb-link{flex:none}
+@media(max-width:700px){.hsl-first{flex-wrap:wrap}}

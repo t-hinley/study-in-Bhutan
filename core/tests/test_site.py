@@ -1703,3 +1703,38 @@ class HomeSlideVideoTests(HomeSlideTests):
         s.refresh_from_db()
         self.assertFalse(s.video)
         self.assertFalse(os.path.exists(path))
+
+
+class HomePhotoTests(HomeSlideTests):
+    """The first slide's photo can be replaced (the built-in one is only 1080 × 810); photo sizes are shown."""
+
+    def test_first_slide_photo(self):
+        import os
+        from core.models import HomePhoto
+        lst = self.client.get(reverse("admin:core_homeslide_changelist"))
+        self.assertContains(lst, "First slide: the home page's own photo")
+        self.assertContains(lst, reverse("admin:core_homeslide_first"))
+        self.assertContains(lst, "1080 × 810")
+        r = self.client.post(reverse("admin:core_homeslide_first"), {"photo": self.png("big.jpg", "JPEG", (1920, 1080))})
+        self.assertEqual(r.status_code, 302)
+        hp = HomePhoto.current(); path = hp.photo.path
+        home = self.client.get(reverse("core:home"))
+        self.assertContains(home, 'class="bgimg hs-img is-on hs-photo" src="%s"' % hp.photo_url)
+        self.client.logout()
+        self.assertEqual(self.client.get(hp.photo_url).status_code, 200)
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.get(username="boss"))
+        self.assertContains(self.client.get(reverse("admin:core_homeslide_changelist")), "1920 × 1080")
+        self.client.post(reverse("admin:core_homeslide_first"), {"photo-clear": "on"})
+        self.assertFalse(os.path.exists(path))
+        self.assertContains(self.client.get(reverse("core:home")), 'class="bgimg hs-img is-on" src="/static/images/bhutan-campus.jpg"')
+
+    def test_slide_photo_size_column(self):
+        self.add()
+        self.assertContains(self.client.get(reverse("admin:core_homeslide_changelist")), "160 × 90")
+
+    def test_needs_change_permission(self):
+        from django.contrib.auth.models import User
+        u = User.objects.create_user("viewer", "v@example.com", "a-long-password-123", is_staff=True)
+        self.client.force_login(u)
+        self.assertEqual(self.client.get(reverse("admin:core_homeslide_first")).status_code, 403)
