@@ -314,3 +314,14 @@ document.addEventListener("change", function (e) {
   kinds.forEach(function (r) { r.addEventListener("change", update); });
   update();
 })();
+
+/* Home page slide page: the chosen video's name and size (no upload preview: the file stays on the computer until Save). */
+(function () {
+  var box = document.querySelector("[data-video-field]");
+  if (!box) return;
+  var input = box.querySelector("[data-video-input]"), name = box.querySelector("[data-video-name]"), saved = name.textContent;
+  input.addEventListener("change", function () {
+    var f = input.files && input.files[0];
+    name.textContent = f ? f.name + " (" + Math.max(1, Math.round(f.size / 1048576)) + " MB)" + (f.size > 100 * 1048576 ? ": larger than 100 MB" : "") : saved;
+  });
+})();

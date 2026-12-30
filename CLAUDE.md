@@ -119,12 +119,19 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   decided: it moves on by itself): the first slide is always the home page's own photo, heading and line; then the admin's
   "Home page slides" (`HomeSlide`, migration 0021; admin under Settings, `HomeSlideAdmin`, card page
   `admin/core/homeslide/change_form.html`: "What it shows" A college / A promotion, College (colleges only) or Small
-  label, Headline (a college's empty = "Study at <name>"; a promotion's required), Photo with a live preview of the slide
-  (`data-slide-form` + `data-photo-editor` in `admin_ui.js`, `.hsl-*`); side panel Show on website, Order in lists, Save;
-  list with thumbnails; access row "Home page slides" under Website pages). Photo PNG/JPG/WebP up to 5 MB
-  (`validate_photo`), random name in `home-slides/`, old file removed when replaced or the slide deleted; served at
-  `/slides/<pk>/photo/` (`views.slide_photo`) only while the slide is shown (staff always). `HomeSlide.live()`: switched
-  on, with a photo, college slides only while the college is shown. On the home page (`home.html`, `.hs-*` in `site.css`,
+  label, Headline (a college's empty = "Study at <name>"; a promotion's required), card "Photo and video": Photo with a
+  live preview of the slide (`data-slide-form` + `data-photo-editor` in `admin_ui.js`, `.hsl-*`) and Video (decided: a
+  slide can play a short video too; the saved one in a small player, Remove the video); a photo, a video or both (one
+  is required); side panel Show on website, Order in lists, Save; list with thumbnails and "Plays" Photo/Video; access
+  row "Home page slides" under Website pages). Photo PNG/JPG/WebP up to 5 MB (`validate_photo`), random name in
+  `home-slides/`; video MP4/WebM up to 100 MB (`validate_slide_video`, the home video's file check), random name in
+  `videos/slides/` (so Nginx sends it from the same internal `/protected-media/videos/` location; the admin address
+  shares the home video's Nginx upload location, `location ~ ^/adm/core/(homevideo|homeslide)/`); old files removed
+  when replaced, removed or the slide deleted; served at `/slides/<pk>/photo/` and `/slides/<pk>/video/`
+  (`views.slide_photo`/`slide_video`, the video in parts through `_video_response`, shared with the home video) only
+  while the slide is shown (staff always). `HomeSlide.live()`: switched on, with a photo or video, college slides only
+  while the college is shown. A video slide plays muted from the start (its photo as the poster while it loads) and
+  the next slide comes when it ends, at most 30 seconds; a video that fails or takes over 20 seconds to be ready is skipped. On the home page (`home.html`, `.hs-*` in `site.css`,
   `site.js` `data-hero-slides`): each slide's photo fades in with its pill (the college's round logo, name and town, or a
   star and the label, "News" when empty) and headline; the search box stays put (text slides share one grid cell); a
   yellow line along the bottom fills during each slide; every 6 seconds; later photos load one slide ahead (a photo that

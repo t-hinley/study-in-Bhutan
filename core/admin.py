@@ -564,12 +564,13 @@ class HomeSlideForm(forms.ModelForm):
 
     class Meta:
         model = HomeSlide
-        fields = ("kind", "institution", "label", "headline", "photo", "is_active", "sort_order")
+        fields = ("kind", "institution", "label", "headline", "photo", "video", "is_active", "sort_order")
         widgets = {
             "kind": forms.RadioSelect(attrs={"class": "sd-native"}),
             "label": forms.TextInput(attrs={"placeholder": "For example Applications open"}),
             "headline": forms.TextInput(attrs={"placeholder": "For example Engineering and IT in the foothills"}),
             "photo": forms.ClearableFileInput(attrs={"accept": ".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"}),
+            "video": forms.ClearableFileInput(attrs={"accept": ".mp4,.webm,video/mp4,video/webm"}),
             "sort_order": forms.NumberInput(attrs={"min": 0}),
             "is_active": forms.CheckboxInput(attrs={"class": "sd-native"}),
         }
@@ -586,7 +587,7 @@ class HomeSlideAdmin(FilterBarMixin, admin.ModelAdmin):
     list with a small photo, the slide, what it shows, order and Show on website."""
     form = HomeSlideForm
     change_form_template = "admin/core/homeslide/change_form.html"
-    list_display = ("thumb", "heading_cell", "kind", "sort_order", "is_active")
+    list_display = ("thumb", "heading_cell", "kind", "media_cell", "sort_order", "is_active")
     list_display_links = ("heading_cell",)
     list_editable = ("sort_order", "is_active")
     search_fields = ("headline", "label", "institution__name")
@@ -603,6 +604,10 @@ class HomeSlideAdmin(FilterBarMixin, admin.ModelAdmin):
     @admin.display(description="Photo")
     def thumb(self, obj):
         return format_html('<img class="hsl-thumb" src="{}" alt="">', obj.photo_url) if obj.photo else "-"
+
+    @admin.display(description="Plays")
+    def media_cell(self, obj):
+        return format_html('<span class="sd-pill sd-pill--ok">{}</span>', "Video" if obj.video else "Photo")
 
     @admin.display(description="Slide", ordering="headline")
     def heading_cell(self, obj):

@@ -1658,3 +1658,48 @@ class HomeSlideTests(LogoTests):
         self.assertTrue(os.path.exists(path))
         s.delete()
         self.assertFalse(os.path.exists(path))
+
+
+class HomeSlideVideoTests(HomeSlideTests):
+    """Home page slides can play a short video (MP4/WebM up to 100 MB) instead of, or as well as, a photo."""
+
+    def mp4(self, name="clip.mp4"):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        return SimpleUploadedFile(name, b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 2000, content_type="video/mp4")
+
+    def test_video_slide(self):
+        from core.models import HomeSlide
+        r = self.add(photo="", video=self.mp4())
+        self.assertEqual(r.status_code, 302)
+        s = HomeSlide.objects.get()
+        self.assertTrue(s.video.name.startswith("videos/slides/"))
+        home = self.client.get(reverse("core:home"))
+        self.assertContains(home, '<video class="bgimg hs-img hs-photo hs-video"')
+        self.assertContains(home, 'data-src="%s"' % s.video_url)
+        self.client.logout()
+        r = self.client.get(s.video_url, HTTP_RANGE="bytes=0-99")
+        self.assertEqual(r.status_code, 206)
+        self.assertEqual(r["Content-Type"], "video/mp4")
+        self.cst.show_on_website = False; self.cst.save()
+        self.assertEqual(self.client.get(s.video_url).status_code, 404)
+
+    def test_needs_photo_or_video_and_a_real_video(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from core.models import HomeSlide
+        self.assertContains(self.add(photo=""), "Upload a photo or a video for this slide.")
+        r = self.add(photo="", video=SimpleUploadedFile("x.mp4", b"not a video at all", content_type="video/mp4"))
+        self.assertContains(r, "does not look like a real MP4 video")
+        self.assertFalse(HomeSlide.objects.exists())
+
+    def test_removing_the_video_deletes_its_file(self):
+        import os
+        from core.models import HomeSlide
+        self.add(video=self.mp4())
+        s = HomeSlide.objects.get(); path = s.video.path
+        r = self.client.post(reverse("admin:core_homeslide_change", args=[s.pk]), {
+            "kind": "college", "institution": self.cst.pk, "label": "", "headline": "", "is_active": "on",
+            "sort_order": "100", "video-clear": "on", "_save": "Save"})
+        self.assertEqual(r.status_code, 302)
+        s.refresh_from_db()
+        self.assertFalse(s.video)
+        self.assertFalse(os.path.exists(path))

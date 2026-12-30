@@ -802,3 +802,5 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .hsl-prev-text b{color:#fff;font-size:clamp(18px,2.2vw,28px);line-height:1.1;text-shadow:0 1px 8px rgba(0,0,0,.4)}
 [data-slide-form].is-promo [data-slide-for="college"],[data-slide-form].is-college [data-slide-for="promo"]{display:none}
 #changelist #result_list img.hsl-thumb{display:block;width:96px;height:54px;object-fit:cover;border-radius:8px}
+.hsl-video{margin-top:18px;padding-top:18px;border-top:1px solid var(--hairline-color)}
+.hsl-vprev{display:block;width:100%;max-width:420px;aspect-ratio:16/9;border-radius:10px;background:#0a2642;margin:4px 0 10px}
