@@ -505,19 +505,19 @@ details p{margin:8px 0 0}
 .why-intro p{margin:0 0 12px;max-width:none}.why-intro p:last-child{margin-bottom:0}
 #why .whyb.has-video>.whyside{grid-area:v;align-self:center;display:grid;gap:18px;min-width:0}
 /* Home page promotion (admin "Home page promotion", design B, decided December 2026): a photo banner above the video,
-   the words on a navy fade on the left, a white button; the whole banner is the link. */
+   the words on a navy fade on the left, a white button in the bottom right corner (decided); the whole banner is the link. */
 .whypromo{position:relative;display:block;overflow:hidden;border-radius:22px;aspect-ratio:16/6;min-height:200px;color:#fff;text-decoration:none;box-shadow:0 10px 26px rgba(10,38,66,.14);isolation:isolate}
 .whypromo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .5s ease}
 .whypromo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,26,48,.86),rgba(10,26,48,.4) 60%,rgba(10,26,48,.05))}
-.whypromo-in{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;box-sizing:border-box;min-height:100%;max-width:78%;padding:22px 26px}
+.whypromo-in{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;box-sizing:border-box;min-height:100%;max-width:78%;padding:22px 26px 62px}
 .whypromo-tag{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--saf);color:#1b1b1b;padding:3px 10px;border-radius:99px}
 .whypromo b{font-size:clamp(22px,2vw,27px);line-height:1.1;margin-top:2px}
 .whypromo-text{font-size:16px;opacity:.92;line-height:1.35}
-.whypromo-btn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:#fff;color:var(--maroon);font-weight:700;font-size:15px;padding:8px 16px;border-radius:99px;transition:background .2s,color .2s}
+.whypromo-btn{position:absolute;right:20px;bottom:18px;display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--maroon);font-weight:700;font-size:15px;padding:8px 16px;border-radius:99px;transition:background .2s,color .2s}
 .whypromo-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
 .whypromo:hover img{transform:scale(1.04)}.whypromo:hover .whypromo-btn{background:var(--saf);color:#1b1b1b}.whypromo:hover .whypromo-btn svg{transform:translateX(3px)}
 .whypromo:focus-visible{outline:3px solid var(--saf);outline-offset:3px}
-@media(max-width:560px){.whypromo{aspect-ratio:auto}.whypromo-in{max-width:100%;padding:18px 20px}}
+@media(max-width:560px){.whypromo{aspect-ratio:auto}.whypromo-in{max-width:100%;padding:18px 20px 66px}.whypromo-btn{right:16px;bottom:16px}}
 @media(prefers-reduced-motion:reduce){.whypromo img,.whypromo-btn,.whypromo-btn svg{transition:none}}
 .whyb.has-video>.whyb-list{grid-area:u;grid-template-columns:minmax(0,1fr)}
 .whyb-list li{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}

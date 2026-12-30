@@ -1,6 +1,6 @@
 {% load static %}{% comment %}Home page promotion (admin "Home page promotion", HomePromo; design B, decided December 2026): a photo
 banner above the video, beside the Why choose Bhutan headings: small saffron label, title, short line and a white
-button; the whole banner is the link (new tab). No photo uploaded: the campus photo.{% endcomment %}
+button in the bottom right corner; the whole banner is the link (new tab). No photo uploaded: the campus photo.{% endcomment %}
 <a class="whypromo" href="{{ promo.link }}" target="_blank" rel="noopener noreferrer">
   <img src="{% if promo.photo_url %}{{ promo.photo_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="" loading="lazy" width="1280" height="480">
   <span class="whypromo-in">
