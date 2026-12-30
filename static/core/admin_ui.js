@@ -313,6 +313,15 @@ document.addEventListener("change", function (e) {
   [col, label, head].forEach(function (el) { if (el) { el.addEventListener("input", update); el.addEventListener("change", update); } });
   kinds.forEach(function (r) { r.addEventListener("change", update); });
   update();
+  // a photo smaller than full HD looks soft on large screens: say so (it can still be saved)
+  var img = form.querySelector("[data-photo-img]"), small = form.querySelector("[data-photo-small]");
+  function size() {
+    if (!img || !small) return;
+    var w = img.naturalWidth, h = img.naturalHeight, low = !img.hidden && w > 0 && (w < 1920 || h < 1080);
+    small.hidden = !low;
+    if (low) small.textContent = "This photo is " + w + " × " + h + " pixels, smaller than 1920 × 1080: it will look soft or blurred on large screens. A bigger photo is better.";
+  }
+  if (img) { img.addEventListener("load", size); if (img.complete) size(); }
 })();
 
 /* Home page slide page: the chosen video's name and size (no upload preview: the file stays on the computer until Save). */

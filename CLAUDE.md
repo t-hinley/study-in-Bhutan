@@ -136,6 +136,12 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   star and the label, "News" when empty) and headline; the search box stays put (text slides share one grid cell); a
   yellow line along the bottom fills during each slide; every 3 seconds for a photo slide (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
   fails is skipped); it waits while the tab is hidden or the search box is in use. Without JavaScript, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
+- Hero photo shape (decided, December 2026: photos and videos looked zoomed and soft): laptops and desktops: the hero
+  grows to 16:9 of the width (`min-height:min(56.25vw, 100svh - 143px)`), heading and search keep their places at the
+  bottom (`align-content:end`), so a 16:9 slide is cropped little; phones and upright tablets (760px and under, or
+  portrait up to 1100px): the whole photo or video as a 16:9 band on top fading into the navy, heading and search below
+  it. The slide page asks for 16:9 photos of at least 1920 × 1080 (2400 × 1350 sharpest) and full HD video, and warns
+  when the chosen photo is smaller (`data-photo-small`, `.hsl-small`; it can still be saved).
 - Animations on every device (decided, December 2026): the public website ignores the device's "reduce motion"
   setting (Windows "Animation effects" off, etc.), because visitors can't be asked to change it: the slideshow, fades,
   card hover lifts, FAQ slide-open and the other animations run for everyone; `site.css` and `site.js` have no
