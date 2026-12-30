@@ -233,7 +233,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 /* Home photo slideshow (design B, decided): moves on by itself every 3 seconds (a video slide: as long as its video, at most 30 seconds) (no buttons, arrows or dots, decided).
    A video slide plays muted from the start and moves on when it ends (at most 30 seconds). Each later photo or video
-   loads one slide ahead; it waits while the tab is hidden or someone is using the search box. It runs on every device,
+   loads one slide ahead; it waits while the tab is hidden or someone is using the search card under it. It runs on every device,
    also those set to reduce motion (decided: visitors can't be asked to change that setting). */
 (function () {
   var hero = document.querySelector("[data-hero-slides]");
@@ -251,13 +251,14 @@ document.addEventListener("DOMContentLoaded", function () {
     return el;
   }
   function ready(el) { return isVideo(el) ? el.readyState >= 3 : (el.complete && el.naturalWidth > 0); }
-  function busy() { return document.hidden || (hero.contains(document.activeElement) && document.activeElement.closest("form")); }
+  function busy() { return document.hidden || !!(document.activeElement && document.activeElement.closest(".hsearch .search")); }
   function show(next) {
     var old = media[cur];
     old.classList.remove("is-on");
     texts[cur].classList.remove("is-on"); texts[cur].setAttribute("aria-hidden", "true");
     if (isVideo(old)) setTimeout(function () { old.pause(); }, 900);
     media[next].classList.add("is-on"); texts[next].classList.add("is-on"); texts[next].removeAttribute("aria-hidden");
+    hero.classList.toggle("is-plain", !texts[next].textContent.trim());  // no words over it: no shading
     cur = next; load(cur + 1);
     var el = media[cur], ms = cur === 0 ? FIRST_MS : MS;  // the home page's own photo stays 5 s (decided)
     if (isVideo(el)) {

@@ -124,7 +124,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   slide can play a short video too; the saved one in a small player, Remove the video); a photo, a video or both (one
   is required); side panel Show on website, "Show words over it" (`HomeSlide.show_text`, migration 0024, on by default; off = no pill or
   headline over the slide, only its photo or video, for a video with its own words (decided, December 2026); a promotion then
-  needs no headline; the preview hides them too, `data-slide-words`), Order in lists, Save; list with thumbnails and "Plays" Photo/Video; access
+  needs no headline and a college slide no College (decided; the box then shows "Optional", `data-college-opt`); the preview hides them too, `data-slide-words`), Order in lists, Save; list with thumbnails and "Plays" Photo/Video; access
   row "Home page slides" under Website pages). Photo PNG/JPG/WebP up to 5 MB (`validate_photo`), random name in
   `home-slides/`; video MP4/WebM up to 100 MB (`validate_slide_video`, the home video's file check), random name in
   `videos/slides/` (so Nginx sends it from the same internal `/protected-media/videos/` location; the admin address
@@ -136,13 +136,17 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   the next slide comes when it ends, at most 30 seconds; a video that fails or takes over 20 seconds to be ready is skipped. On the home page (`home.html`, `.hs-*` in `site.css`,
   `site.js` `data-hero-slides`): each slide's photo or video fades in (decided, December 2026: right to left was tried and the fade
   brought back), with its pill (the college's round logo, name and town, or a
-  star and the label, "News" when empty) and headline; the search box stays put (text slides share one grid cell; the text
-  fades in a moment later); no progress line along the bottom (removed, decided); the home page's own first photo 5 seconds (`FIRST_MS`, decided December 2026), every other photo slide 3 seconds (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
-  fails is skipped); it waits while the tab is hidden or the search box is in use. Without JavaScript, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
+  star and the label, "News" when empty) and headline; the text slides share one grid cell, so nothing below moves (the text
+  fades in a moment later; on phones and upright tablets a slide with its words off shows the home page's own heading under it); no progress line along the bottom (removed, decided); the home page's own first photo 5 seconds (`FIRST_MS`, decided December 2026), every other photo slide 3 seconds (decided; the photo fades in .9s), a video slide as long as its video; later photos load one slide ahead (a photo that
+  fails is skipped); it waits while the tab is hidden or the search card is in use. Without JavaScript, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
 - Hero photo shape (decided, December 2026: photos and videos looked zoomed and soft): laptops and desktops: the hero
-  grows to 16:9 of the width plus a navy search strip (`--hs-strip`, 108px; never taller than the screen below the
-  header): the search box sits on that strip under the picture, not over it (decided, December 2026: words at the bottom
-  of a slide's video were hidden behind it), the heading stays at the bottom of the picture (`align-content:end`); phones and upright tablets (760px and under, or
+  is the picture only, 16:9 of the width (`min-height:min(56.25vw, 100svh - 143px)`, never taller than the screen below
+  the header), the heading at the bottom of the picture (`align-content:end`). The search card is not in the hero
+  (decided, December 2026: it covered the bottom of slides, then sat on a navy strip): it sits under the slideshow, before
+  "Why choose Bhutan" (`.hsearch` in `home.html`, a centred white card with a soft shadow). A video keeps its bottom in
+  view and the top is trimmed (`.hs-video` `object-position:center bottom`, decided: words along the bottom of a college
+  video were cut off); the picture's shading is light (a slight fade at the bottom, darker on the left for the heading)
+  and a slide with its words switched off has none (`.hero.is-plain`, set by `site.js` when the slide's text is empty); phones and upright tablets (760px and under, or
   portrait up to 1100px): the whole photo or video as a 16:9 band on top fading into the navy, heading and search below
   it. The slide page asks for 16:9 photos of at least 1920 × 1080 (2400 × 1350 sharpest) and full HD video, and warns
   when the chosen photo is smaller (`data-photo-small`, `.hsl-small`; it can still be saved).
@@ -159,7 +163,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   setting (Windows "Animation effects" off, etc.), because visitors can't be asked to change it: the slideshow,
   card hover lifts, FAQ slide-open and the other animations run for everyone; `site.css` and `site.js` have no
   `prefers-reduced-motion` rules (don't add them back without asking). The admin pages keep theirs.
-- Home hero: "What would you like to study?" + level + Explore (no text search); its heading and line sit higher on the photo while the search box stays at the bottom where it was (decided; `.hero .in>.search` margin makes up the difference, same photo height; the left side of the photo darker for reading).
+- Home search card: "What would you like to study?" + level + Explore (no text search), under the slideshow (`.hsearch`, see Hero photo shape); the left side of the photo darker for reading the heading.
 - Study area page `/programs/<area slug>/` (`views.area`, `core/area.html`, `models.field_slug`/`field_from_slug`):
   header panel (area icon in its colour, "Study <area> at N colleges in Bhutan, at <levels> level", fact chips with
   intakes), "Where you can study it" college cards (levels in this area, link to the college's website), "Enquire about <area>" (form with the area
@@ -388,8 +392,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `.lead.why-intro`, from "In Bhutan, the lesson doesn't end at the classroom window." to "Study in Bhutan."), then design B (decided from two mock-ups, December 2026: the
   points' paragraphs removed, headings only): each heading (`content.WHY` titles; the texts stay in `content.py`,
   unused) with a yellow line icon on a navy square (`content.WHY_ICONS`, `.whyb-ic`), between thin lines (`.whyb`,
-  `.whyb-list` in `site.css`). Full screen: "Why choose Bhutan", the intro and the six headings in one column on the left,
-  the video on the right in the middle of their height (decided; `.whyb.has-video`, grid areas h/l/u beside v); no video:
+  `.whyb-list` in `site.css`). Full screen: "Why choose Bhutan" and the intro across the full width (decided, December 2026:
+  a narrow intro column left too much space above and below the video), then the six headings on the left and the video
+  on the right in the middle of their height (`.whyb.has-video`, grid areas "h h" "l l" "u v"); no video:
   the headings in two columns; under 1000px one column: heading, intro, the video, then the headings two a row; under
   560px one a row. Each heading is typed out letter by letter when it
   comes into view (no cursor, decided), once (`data-typewriter` in `site.js`, `.tw-c` in `site.css`: the letters are
@@ -412,7 +417,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `data-cover-editor`; PNG/JPG/WebP up to 2 MB, `validate_logo`, `covers/`, served by `/video-cover/` only while shown;
   none = the home page photo).
   On the home page (`core/_home_video.html`, `.whyvid*`; redesigned, decided) it sits on the right of the Why choose
-  Bhutan heading, intro and headings, in the middle of their height (full width above the headings under 1000px). It must read as a video at first glance (decided): one rounded
+  Bhutan headings, below the full-width intro, in the middle of their height (full width above the headings under 1000px). It must read as a video at first glance (decided): one rounded
   frame with our cover, a "Video" badge with a red dot top left, a saffron play button (64px, 52px on phones, decided) with a soft pulse and
   "Play video" under it, the title, and a player-style bar along the bottom (play icon, track with a saffron
   dot, 0:00, sound and full-screen icons; decoration only, `.whyvid-bar`). On phones "Play video"

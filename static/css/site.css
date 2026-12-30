@@ -93,8 +93,6 @@ nav.top .links a{font-weight:600;font-size:17px;color:#3b2a2e;padding:8px 0}
 .hero .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;filter:saturate(1.15) contrast(1.05)}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,8,10,0) 40%,rgba(6,18,34,.72) 100%),linear-gradient(90deg,rgba(6,18,34,.55),rgba(6,18,34,.2) 45%,rgba(6,18,34,0) 65%)}
 .hero .in{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:clamp(76px,11vw,150px) max(5vw,16px) 44px;display:grid;gap:18px}
-/* The search box stays where it was (decided): only the heading and line moved up, so the gap above the search makes up the difference. */
-.hero .in>.search{margin-top:calc(clamp(180px,26vw,360px) - clamp(76px,11vw,150px))}
 .hero h1{max-width:13ch;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.45);margin:0}
 .hero p{color:#fff;font-size:19px;max-width:46ch;text-shadow:0 1px 8px rgba(0,0,0,.5);margin:0}
 .search{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;background:#fff;padding:10px;border-radius:14px;box-shadow:0 8px 0 rgba(10,38,66,.35);max-width:900px}
@@ -496,15 +494,15 @@ details p{margin:8px 0 0}
    line and length over the bottom of the picture; our own pause/end panel covers the player (nothing else suggested). */
 #why .whyb .whyvid{margin:0}
 /* "Why choose Bhutan" design B (decided, December 2026): the headings only, each with a yellow icon on a navy square,
-   between thin lines. Full screen: "Why choose Bhutan", the intro and the six headings in one column on the left, the
-   video on the right in the middle of their height (decided). No video: the headings in two columns. Under 1000px one
+   between thin lines. Full screen: "Why choose Bhutan" and the intro across the full width, then the six headings on
+   the left and the video on the right in the middle of their height (decided). No video: the headings in two columns. Under 1000px one
    column: heading, intro, the video, then the headings two a row; under 560px one a row. */
 .whyb-list{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
-.whyb.has-video{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h v" "l v" "u v";column-gap:56px;align-items:start}
+.whyb.has-video{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h" "l l" "u v";column-gap:56px;align-items:start}
 .whyb.has-video>h2{grid-area:h}
-.whyb.has-video>.lead{grid-area:l;margin-bottom:0}
+.whyb.has-video>.lead{grid-area:l;margin-bottom:0;max-width:none}
 /* The intro is four short paragraphs (the owner's text, December 2026). */
-.why-intro p{margin:0 0 12px}.why-intro p:last-child{margin-bottom:0}
+.why-intro p{margin:0 0 12px;max-width:none}.why-intro p:last-child{margin-bottom:0}
 #why .whyb.has-video>.whyvid{grid-area:v;align-self:center;margin:0}
 .whyb.has-video>.whyb-list{grid-area:u;grid-template-columns:minmax(0,1fr)}
 .whyb-list li{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -607,11 +605,17 @@ a:hover{color:#d24a0e}
    at the bottom, so a 16:9 photo is cropped little. Phones and upright tablets: the whole photo or video as a 16:9 band on top, fading into
    the navy, with the heading and search box below it (no zooming into the middle third of the photo). */
 @media(min-width:761px){.hero{display:flex;flex-direction:column;min-height:min(56.25vw,calc(100svh - 143px))}.hero .in{flex:1;width:100%;align-content:end}}
-@media(max-width:760px),(orientation:portrait) and (max-width:1100px){.hero .bgimg{bottom:auto;height:auto;aspect-ratio:16/9}.hero::after{bottom:auto;height:calc(56.25vw + 1px);background:linear-gradient(180deg,rgba(10,26,44,0) 62%,#0a1a2c 100%)}.hero .in{padding-top:calc(56.25vw + 20px)}.hero .in>.search{margin-top:6px}}
-/* Search strip (decided, December 2026: words at the bottom of a slide's photo or video were hidden behind the search
-   box). Laptops and desktops: the search box sits on a navy strip under the picture, so the whole picture shows; the
-   hero stays no taller than the screen below the header. */
-@media(min-width:1101px),(min-width:761px) and (orientation:landscape){.hero{--hs-strip:108px;min-height:min(calc(56.25vw + var(--hs-strip)),calc(100svh - 143px))}.hero .bgimg,.hero::after{bottom:auto;height:calc(100% - var(--hs-strip))}.hero .in{padding-bottom:20px}}
+@media(max-width:760px),(orientation:portrait) and (max-width:1100px){.hero .bgimg{bottom:auto;height:auto;aspect-ratio:16/9}.hero::after{bottom:auto;height:calc(56.25vw + 1px);background:linear-gradient(180deg,rgba(10,26,44,0) 62%,#0a1a2c 100%)}.hero .in{padding-top:calc(56.25vw + 20px)}.hero.is-plain .hs-text:first-child{opacity:1;visibility:visible;transform:none}}
+/* Videos keep their bottom in view (decided, December 2026: words along the bottom of a college video were cut off);
+   the top is trimmed instead. A slide with its words switched off has no dark shading over it (`is-plain`, site.js); on
+   phones and upright tablets, where the words sit under the picture, the home page's own heading shows instead. */
+.hero .hs-video{object-position:center bottom}
+.hero::after{transition:opacity .9s ease}
+.hero.is-plain::after{opacity:0}
+/* Laptops and desktops: the hero is the picture only, 16:9 of the width (never taller than the screen below the
+   header); the search card sits under it (`.hsearch`, decided December 2026: the search box used to cover the bottom of
+   a slide, then sat on a navy strip). */
+@media(min-width:1101px),(min-width:761px) and (orientation:landscape){.hero .in{padding-bottom:clamp(44px,6vw,90px)}.hero::after{background:linear-gradient(180deg,rgba(6,18,34,0) 62%,rgba(6,18,34,.3) 100%),linear-gradient(90deg,rgba(6,18,34,.55),rgba(6,18,34,.2) 45%,rgba(6,18,34,0) 65%)}}
 @media (max-width:700px){.hs-pill{font-size:14px}.hs-logo,.hs-star{width:28px;height:28px}}
 
 /* International students header with a photo (design B, decided December 2026): the photo fills the left 42% of the
@@ -620,3 +624,9 @@ a:hover{color:#d24a0e}
 .intl-hero.has-photo .intl-ph{display:block;width:100%;height:100%;min-height:300px;object-fit:cover}
 .intl-hero.has-photo .ihero-txt{padding:36px 40px;align-self:center}
 @media(max-width:760px){.intl-hero.has-photo{grid-template-columns:minmax(0,1fr)}.intl-hero.has-photo .intl-ph{height:auto;min-height:0;aspect-ratio:16/9}.intl-hero.has-photo .ihero-txt{padding:22px}}
+
+/* Search card under the slideshow (decided, December 2026), before "Why choose Bhutan": centred, a white card with a soft
+   shadow on the page background. */
+.hsearch{padding:clamp(22px,3vw,34px) max(5vw,16px) 0}
+.hsearch .search{margin:0 auto;border:1px solid var(--line);box-shadow:0 12px 30px rgba(10,38,66,.10)}
+.hsearch+.band{padding-top:clamp(36px,5vw,60px)}

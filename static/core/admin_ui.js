@@ -310,6 +310,9 @@ document.addEventListener("change", function (e) {
     form.classList.toggle("is-promo", k === "promo"); form.classList.toggle("is-college", k !== "promo");
     if (pill) pill.textContent = k === "promo" ? (label.value.trim() || "News") : (colName() || "College name");
     if (words && showText) words.hidden = !showText.checked;
+    // the college is needed only for the words over the slide (decided): with them off it is optional
+    var req = form.querySelector("[data-college-req]"), opt = form.querySelector("[data-college-opt]");
+    if (req && opt && showText) { req.hidden = !showText.checked; opt.hidden = showText.checked; }
     if (out) out.textContent = head.value.trim() || (k === "promo" ? "Headline" : (colName() ? "Study at " + colName() : "Headline"));
   }
   [col, label, head, showText].forEach(function (el) { if (el) { el.addEventListener("input", update); el.addEventListener("change", update); } });

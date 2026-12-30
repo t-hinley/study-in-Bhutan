@@ -19,17 +19,21 @@ only the first slide shows (with reduced motion too it runs, decided); later pho
         <p class="hs-h">{{ s.heading }}</p>{% endif %}
       </div>{% endfor %}
     </div>
-    <form class="search" action="{% url 'core:programs' %}" method="get">
-      <select name="field" aria-label="What would you like to study?" required><option value="">What would you like to study?</option>{% for t in field_tiles %}<option value="{{ t.name }}">{{ t.name }}</option>{% endfor %}</select>
-      <select name="level" aria-label="Study level"><option value="">Any level</option>{% for v, l in levels_offered %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
-      <button class="btn" type="submit">Explore<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    </form>
   </div>
 </header>
+{% comment %}Search card (decided, December 2026): under the slideshow, before "Why choose Bhutan", so nothing covers the
+bottom of a slide's photo or video.{% endcomment %}
+<section class="hsearch" aria-label="Find a study area"><div class="wrap">
+    <form class="search" action="{% url 'core:programs' %}" method="get">
+    <select name="field" aria-label="What would you like to study?" required><option value="">What would you like to study?</option>{% for t in field_tiles %}<option value="{{ t.name }}">{{ t.name }}</option>{% endfor %}</select>
+    <select name="level" aria-label="Study level"><option value="">Any level</option>{% for v, l in levels_offered %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+    <button class="btn" type="submit">Explore<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+</div></section>
 
 <section class="band" id="why"><div class="wrap">
-  {% comment %}Design B (decided, December 2026): headings only, each with an icon. Full screen: the heading, intro and the
-  six headings in one column on the left, the video on the right, in the middle of their height (decided); no video:
+  {% comment %}Design B (decided, December 2026): headings only, each with an icon. Full screen: the heading and intro across
+  the full width, then the six headings on the left and the video on the right, in the middle of their height (decided); no video:
   the headings in two columns; under 1000px the video between the intro and the headings. Headings typed out as they
   come into view (site.js data-typewriter).{% endcomment %}
   <div class="whyb{% if video %} has-video{% endif %}" data-typewriter>

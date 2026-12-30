@@ -17,7 +17,7 @@ data-photo-editor). Side panel Show on website, Order in lists, Save, All slides
           {% if f.kind.errors %}<div class="ia-err">{{ f.kind.errors|join:" " }}</div>{% endif %}
         </div>
         <div class="ia-field ia-wide{% if f.institution.errors %} has-error{% endif %}" data-slide-for="college">
-          <label for="{{ f.institution.id_for_label }}">College <span class="ia-req" aria-hidden="true">*</span></label>{{ f.institution }}
+          <label for="{{ f.institution.id_for_label }}">College <span class="ia-req" aria-hidden="true" data-college-req>*</span><span class="eq-opt" data-college-opt hidden>Optional</span></label>{{ f.institution }}
           {% if f.institution.errors %}<div class="ia-err">{{ f.institution.errors|join:" " }}</div>{% endif %}
         </div>
         <div class="ia-field ia-wide{% if f.label.errors %} has-error{% endif %}" data-slide-for="promo">

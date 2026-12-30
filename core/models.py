@@ -651,7 +651,7 @@ class HomeSlide(models.Model):
 
     def clean(self):
         from django.core.exceptions import ValidationError
-        if self.kind == self.COLLEGE and not self.institution_id:
+        if self.kind == self.COLLEGE and self.show_text and not self.institution_id:
             raise ValidationError({"institution": "Choose the college this slide shows."})
         if self.kind == self.PROMO and self.show_text and not self.headline.strip():
             raise ValidationError({"headline": "Write the headline for this promotion."})
@@ -696,7 +696,8 @@ class HomeSlide(models.Model):
     def live(cls):
         """Slides shown on the website: switched on, with a photo or a video, and (college slides) a college shown."""
         qs = cls.objects.filter(is_active=True).select_related("institution").exclude(photo="", video="")
-        return [s for s in qs if s.kind == cls.PROMO or (s.institution and s.institution.show_on_website)]
+        # a college slide with no college (words switched off) shows; one with a hidden college doesn't
+        return [s for s in qs if s.kind == cls.PROMO or not s.institution_id or s.institution.show_on_website]
 
 
 @receiver(models.signals.pre_save, sender="core.HomeSlide")
