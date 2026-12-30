@@ -28,12 +28,13 @@ only the first slide shows (with reduced motion too it runs, decided); later pho
 </header>
 
 <section class="band" id="why"><div class="wrap">
-  <h2>Why choose Bhutan</h2>
-  <p class="lead">Bhutan is one of the few places where what you learn in class is visible from your window. It is a small Himalayan kingdom that measures progress by wellbeing as well as wealth, keeps most of its land under forest, and teaches in English. For an international student that means a degree with real substance, and years in a culture very few people ever get to live inside.</p>
-  {% comment %}Design B (decided, December 2026): headings only, each with an icon. Full screen: the video, then all six
-  headings in one column on its right, centred in the section (decided); no video: two columns. Headings typed out as they
+  {% comment %}Design B (decided, December 2026): headings only, each with an icon. Full screen: the heading, intro and the
+  six headings in one column on the left, the video on the right, in the middle of their height (decided); no video:
+  the headings in two columns; under 1000px the video between the intro and the headings. Headings typed out as they
   come into view (site.js data-typewriter).{% endcomment %}
   <div class="whyb{% if video %} has-video{% endif %}" data-typewriter>
+    <h2>Why choose Bhutan</h2>
+    <p class="lead">Bhutan is one of the few places where what you learn in class is visible from your window. It is a small Himalayan kingdom that measures progress by wellbeing as well as wealth, keeps most of its land under forest, and teaches in English. For an international student that means a degree with real substance, and years in a culture very few people ever get to live inside.</p>
     {% if video %}{% include "core/_home_video.html" %}{% endif %}
     <ul class="whyb-list">{% for title, icon in why %}<li class="fact"><span class="whyb-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{{ icon|safe }}</svg></span><b>{{ title }}</b></li>{% endfor %}</ul>
   </div>
