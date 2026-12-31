@@ -1921,21 +1921,24 @@ class ProgrammeMenuTests(TestCase):
         self.assertEqual((link.title, link.url, link.is_active), ("DGI Summer Programme", "https://summerprogramme.dgi.edu.bt/", True))
 
     def test_menu_shows_shown_links_in_order(self):
+        """The Programme menu's links now sit under the gateway menu's "Educational tours" (December 2026)."""
         from core.models import MenuLink
         MenuLink.objects.create(title="Winter school", url="https://example.com/winter", sort_order=5)
         MenuLink.objects.create(title="Hidden one", url="https://example.com/hidden", is_active=False)
         MenuLink.objects.create(title="Our page", url="/international-students/", sort_order=50)
         html = self.client.get("/").content.decode()
-        self.assertIn('class="navdd-btn" aria-expanded="false" aria-controls="navdd-programme">Programme', html)
+        self.assertIn('aria-controls="navdd-educational-tours">Educational tours', html)
         self.assertNotIn("Hidden one", html)
         self.assertLess(html.index("Winter school"), html.index("DGI Summer Programme"))
-        self.assertIn('<a href="https://summerprogramme.dgi.edu.bt/" target="_blank" rel="noopener noreferrer">DGI Summer Programme', html)
-        self.assertIn('<a href="/international-students/">Our page</a>', html)
+        self.assertIn('<a href="https://summerprogramme.dgi.edu.bt/" target="_blank" rel="noopener noreferrer"><b>DGI Summer Programme</b>', html)
+        self.assertIn('<a href="/international-students/"><b>Our page</b>', html)
 
-    def test_no_links_no_menu(self):
+    def test_no_links_still_has_tours_menu(self):
         from core.models import MenuLink
         MenuLink.objects.update(is_active=False)
-        self.assertNotContains(self.client.get("/"), "navdd")
+        html = self.client.get("/").content.decode()
+        self.assertIn("navdd-educational-tours", html)
+        self.assertNotIn("DGI Summer Programme</b>", html)
 
     def test_admin_adds_link_and_checks_address(self):
         from django.contrib.auth.models import User

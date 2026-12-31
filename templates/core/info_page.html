@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load infotext %}
+{% block title %}{{ page.title }} – Study in Bhutan{% endblock %}
+{% block description %}{{ page.summary|default:page.title }}{% endblock %}
+{% block content %}
+{% comment %}An information page (admin "Information pages", views.info_page): breadcrumb, title and summary, the text
+(core/templatetags/infotext.py), and beside it "Have a question?" and the section's other links.{% endcomment %}
+<section class="band ihero-band gpage-band"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a><span aria-hidden="true">›</span><a href="{{ sec.url }}">{{ sec.title }}</a><span aria-hidden="true">›</span><span aria-current="page">{{ page.title }}</span></nav>
+  {% if not page.is_active or not page.body %}<p class="gdraft">Draft: only staff can see this page until it is written and switched on in the admin.</p>{% endif %}
+  <h1 class="pageh">{{ page.title }}</h1>
+  {% if page.summary %}<p class="lead">{{ page.summary }}</p>{% endif %}
+</div></section>
+<section class="band gpage"><div class="wrap gpage-grid">
+  <article class="gtext">{{ page.body|infotext }}
+    <p class="gupdated">Last updated {{ page.updated_at|date:"j F Y" }}</p>
+  </article>
+  <aside class="gside">
+    <div class="gside-ask"><h2>Have a question?</h2><p>Our team helps you free of charge.</p><a class="btn" href="{% url 'core:apply' %}">Ask our team</a></div>
+    {% if more %}<nav class="gside-more" aria-label="More in {{ sec.title }}"><h2>More in {{ sec.title }}</h2><ul>{% for l in more %}
+      <li><a href="{{ l.url }}"{% if l.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ l.title }}{% if l.external %}<span class="sr-only"> (opens in a new tab)</span>{% endif %}</a></li>{% endfor %}</ul></nav>{% endif %}
+  </aside>
+</div></section>
+{% endblock %}

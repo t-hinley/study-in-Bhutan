@@ -1,0 +1,49 @@
+{% extends "admin/change_form.html" %}
+{% comment %}An information page (gateway sections, December 2026), in cards like the other admin pages: "Page" (Menu
+section, Title, Page address, Short summary), "Text" (with a short formatting guide); side panel Show on website,
+Order in lists, Save, See it on the website, All pages, Delete. View-only users get the standard page.{% endcomment %}
+
+{% block field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% else %}
+{% with f=adminform.form %}
+{% if f.non_field_errors %}<div class="ia-err ia-err-top">{{ f.non_field_errors|join:" " }}</div>{% endif %}
+<div class="ia-page">
+  <div class="ia-main">
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>Page</h2>
+      <div class="ia-grid">
+        {% include "admin/_ia_field.html" with f=f.section %}
+        {% include "admin/_ia_field.html" with f=f.title %}
+        {% include "admin/_ia_field.html" with f=f.slug %}
+        {% include "admin/_ia_field.html" with f=f.summary %}
+      </div>
+    </section>
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg></span>Text</h2>
+      <p class="ia-note">Only facts you have checked. Leave a blank line between paragraphs; start a line with <b>## </b> for a heading and with <b>- </b> for a list. Web addresses become links.</p>
+      {% include "admin/_ia_field.html" with f=f.body wide=1 %}
+    </section>
+  </div>
+
+  <aside class="ia-side">
+    <section class="ia-card ia-save">
+      <label class="ia-switch" for="{{ f.is_active.id_for_label }}"><span>Show on website</span>{{ f.is_active }}<i aria-hidden="true"></i></label>
+      <div class="ia-field ia-order{% if f.sort_order.errors %} has-error{% endif %}" title="Smaller numbers come first in the menu and on the section's page.">
+        <label for="{{ f.sort_order.id_for_label }}">Order in lists</label>{{ f.sort_order }}
+        {% if f.sort_order.errors %}<div class="ia-err">{{ f.sort_order.errors|join:" " }}</div>{% endif %}
+      </div>
+      <button type="submit" name="_save" class="ia-btn">Save</button>
+      <div class="ia-links">
+        {% if original %}<a href="{{ original.get_absolute_url }}" target="_blank" rel="noopener">{% if original.is_active and original.body %}See it on the website{% else %}Preview (staff only){% endif %}</a>{% endif %}
+        <a href="{% url 'admin:core_infopage_changelist' %}">All pages</a>
+        {% if original and has_delete_permission %}<a class="ia-del" href="{% url 'admin:core_infopage_delete' original.pk %}">Delete</a>{% endif %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endwith %}
+{% endif %}{% endblock %}
+
+{% block inline_field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}{% if not has_change_permission and not add %}{{ block.super }}{% endif %}{% endblock %}
+{% block object-tools %}{% endblock %}
+{% block content_subtitle %}{% endblock %}

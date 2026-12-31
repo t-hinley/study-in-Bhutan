@@ -29,7 +29,52 @@ def home(request):
         "field_tiles": tiles, "universities": _top_institutions(),
         "levels_offered": _levels_offered(offers), "video": HomeVideo.current(), "promo": HomePromo.current(),
         "slides": HomeSlide.live(), "home_photo": HomePhoto.current(),
+        **_gateway(),
     })
+
+
+def _gateway():
+    """Home page parts for the gateway design (option A, December 2026): the six service cards, the "Useful
+    information" row (only pages that are on the website, or built-in ones) and the logos of the colleges."""
+    from .menu import page_url
+
+    def target(fallback):
+        anchor = fallback.split("#", 1)
+        return reverse("core:" + anchor[0]) + ("#" + anchor[1] if len(anchor) > 1 else "")
+
+    pillars = []
+    for title, line, section, slug in content.PILLARS:
+        url = (page_url(slug) if slug else "") or reverse("core:section", args=[section])
+        icon = content.GATE_ICONS[content.PILLAR_ICONS.get(title, section)]
+        pillars.append({"title": title, "line": line, "url": url, "icon": icon})
+    useful = []
+    for label, icon, slug, fallback in content.USEFUL:
+        url = (page_url(slug) if slug else "") or (target(fallback) if fallback else "")
+        if url:
+            useful.append({"label": label, "url": url, "icon": content.GATE_ICONS[icon]})
+    partners = list(Institution.objects.filter(show_on_website=True).order_by("parent_id", "sort_order", "name"))
+    return {"pillars": pillars, "useful": useful, "partners": partners,
+            "partner_url": reverse("core:section", args=["partner-with-us"])}
+
+
+def section(request, slug):
+    """A gateway section's page (`/<section>/`): its built-in links and its information pages, as cards."""
+    from .menu import sections
+    sec = next((s for s in sections() if s["slug"] == slug), None)
+    if sec is None:
+        raise Http404
+    return render(request, "core/section.html", {"sec": sec})
+
+
+def info_page(request, section, slug):
+    """An information page (admin "Information pages"); only while switched on and written. Staff can preview."""
+    from .menu import sections
+    from .models import InfoPage
+    qs = InfoPage.objects.all() if request.user.is_staff else InfoPage.objects.live()
+    page = get_object_or_404(qs, section=section, slug=slug)
+    sec = next(s for s in sections() if s["slug"] == section)
+    more = [link for link in sec["links"] if link.url != page.get_absolute_url()]
+    return render(request, "core/info_page.html", {"page": page, "sec": sec, "more": more})
 
 
 def _costs():

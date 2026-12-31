@@ -8,7 +8,7 @@ from django.utils.html import format_html
 
 from .admin_lists import FilterBarMixin
 from . import airtable
-from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, MenuLink, Document, Enquiry, Faq, HomePhoto, HomeSlide, HomePromo, HomeVideo, Institution, IntlPhoto, Offering,
+from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, MenuLink, Document, Enquiry, Faq, HomePhoto, HomeSlide, HomePromo, HomeVideo, InfoPage, Institution, IntlPhoto, Offering,
                      StudyAreaPhoto,
                      ReportDownload)
 
@@ -712,6 +712,54 @@ class MenuLinkAdmin(FilterBarMixin, admin.ModelAdmin):
     list_subtitle = "Links in the top menu's Programme dropdown"
     search_placeholder = "Search links…"
     add_label = "Add link"
+
+
+class InfoPageForm(forms.ModelForm):
+    """An information page: section, title, page address (filled from the title when empty), summary, text."""
+
+    class Meta:
+        model = InfoPage
+        fields = ("section", "title", "slug", "summary", "body", "is_active", "sort_order")
+        widgets = {
+            "title": forms.TextInput(attrs={"placeholder": "For example Scholarships"}),
+            "slug": forms.TextInput(attrs={"placeholder": "Filled in from the title"}),
+            "summary": forms.TextInput(attrs={"placeholder": "One short line, shown on cards and in the menu"}),
+            "body": forms.Textarea(attrs={"rows": 18, "class": "ip-body",
+                                          "placeholder": "Write the page here. Leave a blank line between paragraphs."}),
+            "sort_order": forms.NumberInput(attrs={"min": 0}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["slug"].required = False
+        for f in self.fields.values():
+            f.help_text = ""
+
+
+@admin.register(InfoPage)
+class InfoPageAdmin(FilterBarMixin, admin.ModelAdmin):
+    """Information pages in the gateway sections (design option A, December 2026): card page
+    `admin/core/infopage/change_form.html` ("Page": Menu section, Title, Page address, Short summary; "Text" with a
+    formatting guide; side panel Show on website, Order in lists, Save, See it on the website, All pages, Delete)."""
+    form = InfoPageForm
+    change_form_template = "admin/core/infopage/change_form.html"
+    list_display = ("title", "section", "written", "sort_order", "is_active")
+    list_editable = ("sort_order", "is_active")
+    list_filter = ("section",)
+    primary_filters = ("section",)
+    ordering = ("sort_order", "title")  # the drafts were numbered in menu order
+    actions = None  # no "Action: ... Go" row or tick boxes (as on Colleges); delete from the page itself
+    search_fields = ("title", "summary", "body")
+    list_tabs = (("All", {}, ""), ("Shown", {"is_active__exact": "1"}, ""), ("Hidden", {"is_active__exact": "0"}, ""))
+    list_title = "Information pages"
+    list_subtitle = "Pages under the top menu's sections, e.g. Scholarships or Accommodation"
+    search_placeholder = "Search pages…"
+    add_label = "Add page"
+
+    @admin.display(description="Text", ordering="body")
+    def written(self, obj):
+        return format_html('<span class="sd-pill sd-pill--ok">{}</span>', "Written") if obj.body.strip() else \
+            format_html('<span class="sd-pill sd-pill--warn">{}</span>', "Not written yet")
 
 
 @admin.register(CostItem)

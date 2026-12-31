@@ -1,6 +1,20 @@
-from django.urls import path
+from django.urls import path, register_converter
 
-from . import views
+from . import content, views
+
+
+class SectionConverter:
+    """Only the gateway sections' addresses (content.SECTION_SLUGS), so other addresses are never caught."""
+    regex = "|".join(content.SECTION_SLUGS)
+
+    def to_python(self, value):
+        return value
+
+    def to_url(self, value):
+        return value
+
+
+register_converter(SectionConverter, "section")
 
 app_name = "core"
 
@@ -22,4 +36,7 @@ urlpatterns = [
     path("apply/", views.apply, name="apply"),
     path("thank-you/", views.thanks, name="thanks"),
     path("privacy/", views.privacy, name="privacy"),
+    # Gateway sections and their information pages (design option A, December 2026).
+    path("<section:slug>/", views.section, name="section"),
+    path("<section:section>/<slug:slug>/", views.info_page, name="info_page"),
 ]

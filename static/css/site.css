@@ -454,7 +454,7 @@ details p{margin:8px 0 0}
 
 /* ---- Footer: brand, Explore, Contact with icons; bottom bar ---- */
 .foot2{background:#152033;color:#c6d2e0;border-top:4px solid var(--saf);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.foot2-cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr);gap:32px clamp(24px,5vw,64px);padding-top:clamp(28px,3.5vw,40px);padding-bottom:clamp(22px,3vw,32px)}
+.foot2-cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:32px clamp(24px,5vw,64px);padding-top:clamp(28px,3.5vw,40px);padding-bottom:clamp(22px,3vw,32px)}
 .foot2-logo{display:inline-flex;align-items:center;gap:10px;color:#fff;font-size:21px;font-weight:800;text-decoration:none}
 .foot2-brand p{margin:12px 0 0;font-size:15.5px;color:#c9b5ad;max-width:360px}
 .foot2 h2{margin:0 0 14px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--saf)}
@@ -716,3 +716,131 @@ a:hover{color:#d24a0e}
 .search .search-go:hover svg,.search .search-go:focus-visible svg{transform:scale(1.12)}
 @media(max-width:700px){.search{grid-template-columns:minmax(0,1fr) auto}}
 .hsearch+.band{padding-top:clamp(36px,5vw,60px)}
+
+/* ===== Gateway design (option A, decided December 2026: the client's vision of a one-stop gateway) ===== */
+/* Top menu: one large dropdown per section (base.html, core/menu.py). */
+nav.top .wrap{position:relative}
+.navdd--mega{position:static}
+/* Wide screens: the menu items take the header row's full height, so the mouse can go from a label down into its
+   panel without the panel closing (the panel hangs from the bottom of the header). Six sections: 20px between them. */
+@media(min-width:1241px){nav.top .links{align-self:stretch;align-items:stretch;column-gap:20px!important}.navdd--mega{align-items:center}.navdd--mega .navdd-btn{font-size:16.5px}}
+.navdd--mega .navdd-menu{left:max(5vw,16px);right:max(5vw,16px);top:100%;min-width:0;margin-top:0;padding:0;border-radius:0 0 18px 18px;border-top:3px solid var(--robe)}
+.navdd--mega .navdd-menu::before{top:-26px;height:26px}
+.navdd-btn[aria-current]{color:var(--maroon);box-shadow:inset 0 -2px var(--saf)}
+.mega-in{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;padding:24px 26px}
+.mega-links{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;align-content:start}
+nav.top .links .mega-links a{display:block;padding:10px 12px;border-radius:12px;white-space:normal}
+.mega-links b{display:block;font-size:16.5px;color:var(--maroon)}
+.mega-links a span:not(.sr-only){display:block;font-size:14.5px;font-weight:500;color:var(--soft);line-height:1.35;margin-top:2px}
+.mega-feat{background:var(--saf2);border-radius:16px;padding:20px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.mega-feat b{font-size:19px;color:var(--maroon)}.mega-feat p{margin:0 0 8px;font-size:15px;color:var(--soft)}
+.mega-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--maroon);margin-bottom:4px}
+.mega-ic svg{width:24px;height:24px;fill:none;stroke:var(--saf);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.top .links .mega-feat .btn{color:#fff;padding:9px 16px}
+@media(max-width:1240px){
+  nav.top.has-menu .navdd--mega .navdd-menu{border-top:0;border-left:2px solid var(--line);border-radius:0;margin:0 0 4px 14px}
+  nav.top.has-menu .mega-in{display:block;padding:0}
+  nav.top.has-menu .mega-links{display:block}
+  nav.top.has-menu .mega-links a span:not(.sr-only),nav.top.has-menu .mega-feat p,nav.top.has-menu .mega-feat b,nav.top.has-menu .mega-ic{display:none}
+  nav.top.has-menu .mega-feat{background:none;padding:2px 12px 8px}
+  nav.top.has-menu .mega-links b{font-size:16px;font-weight:600;color:var(--ink)}
+}
+.tstrip-r a{margin-left:18px;padding-left:18px;border-left:1px solid rgba(255,255,255,.5);color:#fff;text-decoration:none}
+.tstrip-r a:hover{text-decoration:underline}
+/* Home: "I am ..." pills under the first slide's line. */
+.hwho{max-width:none!important;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 0!important;font-weight:700;font-size:16px!important}
+.hwho span{color:#fff;margin-right:2px}
+.hwho a{color:#fff;text-decoration:none;border:1.5px solid rgba(255,255,255,.6);background:rgba(10,26,44,.3);padding:6px 14px;white-space:nowrap;border-radius:999px;transition:background .2s,color .2s}
+.hwho a:hover,.hwho a:focus-visible{background:#fff;color:var(--maroon)}
+/* Home: six service cards, overlapping the bottom of the slideshow on wide screens. */
+.gpil-band{position:relative;z-index:2;padding:0 max(5vw,16px)}
+.gpil-band .wrap{padding:0}
+.gpil{list-style:none;margin:-56px auto 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:1240px}
+.gpc{height:100%;display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:4px 16px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;text-decoration:none;color:var(--ink);box-shadow:0 20px 40px -24px rgba(10,38,66,.4);transition:transform .2s,box-shadow .2s,border-color .2s}
+.gpc:hover,.gpc:focus-visible{transform:translateY(-4px);border-color:var(--robe);box-shadow:0 26px 46px -24px rgba(10,38,66,.5)}
+.gpc-ic{grid-row:span 3;display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--maroon)}
+.gpc-ic svg{width:28px;height:28px;fill:none;stroke:var(--saf);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gpc b{font-size:21px;line-height:1.2;color:var(--maroon)}
+.gpc-t{font-size:16px;color:var(--soft);line-height:1.4}
+.gpc-go{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15.5px;color:var(--robe)}
+.gpc-go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.gpc:hover .gpc-go svg,.gfc--link:hover .gpc-go svg{transform:translateX(3px)}
+@media(max-width:1000px){.gpil{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:24px}}
+@media(max-width:600px){.gpil{grid-template-columns:minmax(0,1fr);gap:12px}.gpc{padding:16px;grid-template-columns:48px minmax(0,1fr)}.gpc-ic{width:48px;height:48px}.gpc b{font-size:19px}}
+@media(max-width:760px),(orientation:portrait) and (max-width:1100px){.gpil{margin-top:24px}}
+.hd.gcenter{display:block;text-align:center}.gcenter h2{margin-left:auto;margin-right:auto}
+.kicker{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--robe)}
+/* Home: "Find what you need". */
+.gfind{padding-top:clamp(40px,5vw,64px)}
+.gfind-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.gfc{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;color:var(--ink);text-decoration:none}
+.gfc h3{margin:0 0 12px;font-size:21px;color:var(--maroon)}
+.gfc--search{background:var(--saf2);border-color:#f3dcc9}
+.gfc--search .search{max-width:none;box-shadow:none;border:1px solid var(--line)}
+.gfc--link{display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:4px 16px;transition:transform .2s,border-color .2s}
+.gfc--link h3{margin:0}.gfc--link p{margin:0;color:var(--soft);font-size:16px}
+.gfc--link:hover,.gfc--link:focus-visible{transform:translateY(-4px);border-color:var(--robe)}
+@media(max-width:1000px){.gfind-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gfc--search{grid-column:1/-1}}
+@media(max-width:600px){.gfind-grid{grid-template-columns:minmax(0,1fr)}}
+/* Home: "Useful information" icon row. */
+.guse-row{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:18px 10px}
+.guse-row li{width:132px}
+.guse-row a{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-weight:700;font-size:16px;line-height:1.25;color:var(--maroon);text-decoration:none}
+.guse-ic{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:#fff;border:1px solid #f1dccb;transition:background .2s,transform .2s}
+.guse-ic svg{width:34px;height:34px;fill:none;stroke:var(--robe);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.guse-row a:hover .guse-ic,.guse-row a:focus-visible .guse-ic{background:var(--robe);transform:translateY(-3px)}
+.guse-row a:hover .guse-ic svg,.guse-row a:focus-visible .guse-ic svg{stroke:#fff}
+@media(max-width:600px){.guse-row li{width:104px}.guse-ic{width:64px;height:64px}.guse-ic svg{width:28px;height:28px}.guse-row a{font-size:14.5px}}
+/* Home: "Information for everyone". */
+.gaud-grid{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.gac{height:100%;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;color:var(--soft);text-decoration:none;padding-bottom:20px;transition:transform .2s,border-color .2s}
+.gac:hover,.gac:focus-visible{transform:translateY(-4px);border-color:var(--robe)}
+.gac b{font-size:21px;color:var(--maroon);padding:0 20px}.gac>span:last-child{padding:0 20px;font-size:16px}
+.gac-top{display:grid;place-items:center;height:120px;margin-bottom:10px}
+.gac-top svg{width:52px;height:52px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.gac-top--1{background:linear-gradient(135deg,#0a2642,#1d4b78)}.gac-top--2{background:linear-gradient(135deg,#d24a0e,#f08a3c)}.gac-top--3{background:linear-gradient(135deg,#2f7d4f,#5fae7c)}
+@media(max-width:800px){.gaud-grid{grid-template-columns:minmax(0,1fr)}.gac-top{height:84px}}
+/* Home: institutions in Bhutan (round logos). */
+.gprt-row{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:18px 22px}
+.gprt-row a{display:flex;flex-direction:column;align-items:center;gap:8px;width:104px;text-align:center;font-weight:700;font-size:14.5px;color:var(--maroon);text-decoration:none}
+.gprt-logo{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--ic);color:#fff;font-size:15px;font-weight:800;box-shadow:0 0 0 5px color-mix(in srgb,var(--ic) 14%,#fff);transition:transform .2s}
+.gprt-logo.has-logo{background:#fff;overflow:hidden;border:1px solid color-mix(in srgb,var(--ic) 25%,#fff)}
+.gprt-logo img{width:100%;height:100%;object-fit:contain}
+.gprt-row a:hover .gprt-logo{transform:scale(1.06)}
+/* Home: "Partner with Study in Bhutan" band. */
+.gpband{display:flex;align-items:center;gap:24px 40px;background:var(--maroon);color:#fff;border-radius:24px;padding:clamp(24px,4vw,42px) clamp(22px,4vw,48px)}
+.gpband h2{color:#fff;margin:0 0 6px}.gpband p{margin:0;color:#c9d3dd}
+.gpband .btn{margin-left:auto;white-space:nowrap}
+@media(max-width:760px){.gpband{flex-direction:column;align-items:flex-start}.gpband .btn{margin-left:0}}
+/* Section pages (views.section): a card per link, then "Can't find what you need?". */
+.gsec-hero .ahero-ico{width:120px;height:120px;background:var(--maroon);color:var(--saf)}
+.gsec-hero .ahero-ico svg{width:58px;height:58px}
+.glinks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.glink{height:100%;display:grid;grid-template-columns:52px minmax(0,1fr) 36px;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;text-decoration:none;color:var(--ink);transition:transform .2s,border-color .2s,box-shadow .2s}
+.glink:hover,.glink:focus-visible{transform:translateY(-3px);border-color:var(--robe);box-shadow:0 18px 36px -24px rgba(10,38,66,.45)}
+.glink-ic{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--saf2)}
+.glink-ic svg{width:26px;height:26px;fill:none;stroke:var(--robe);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.glink-t b{display:block;font-size:19px;color:var(--maroon)}.glink-t span{display:block;font-size:15.5px;color:var(--soft);margin-top:2px}
+.glink-go{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--saf2)}
+.glink-go svg{width:18px;height:18px;fill:none;stroke:var(--robe);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.glink:hover .glink-go{background:var(--robe)}.glink:hover .glink-go svg{stroke:#fff}
+@media(max-width:800px){.glinks{grid-template-columns:minmax(0,1fr)}}
+.gask{display:flex;align-items:center;gap:20px 36px;margin-top:34px;background:var(--saf2);border-radius:20px;padding:24px 28px}
+.gask h2{margin:0 0 4px;font-size:24px}.gask p{margin:0;color:var(--soft)}.gask .btn{margin-left:auto;white-space:nowrap}
+@media(max-width:700px){.gask{flex-direction:column;align-items:flex-start}.gask .btn{margin-left:0}}
+/* Information pages (views.info_page). */
+.gpage-band{padding-bottom:clamp(18px,3vw,30px)}
+.gdraft{display:inline-block;margin:0 0 12px;padding:6px 12px;border-radius:8px;background:#fff4d6;color:#7a5200;font-weight:700;font-size:15px}
+.gpage{padding-top:clamp(18px,3vw,30px)}
+.gpage-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;align-items:start}
+.gtext{font-size:18.5px;line-height:1.65}
+.gtext h2{font-size:26px;margin:28px 0 10px}.gtext h2:first-child{margin-top:0}
+.gtext ul{padding-left:22px;margin:0 0 1em}.gtext li{margin:4px 0}
+.gtext p{max-width:72ch}
+.gupdated{margin-top:26px;font-size:15px;color:var(--soft)}
+.gside{position:sticky;top:110px;display:grid;gap:16px}
+.gside-ask{background:var(--maroon);color:#fff;border-radius:18px;padding:22px}.gside-ask h2{color:#fff;font-size:22px;margin:0 0 4px}.gside-ask p{margin:0 0 14px;color:#c9d3dd}
+.gside-more{border:1px solid var(--line);border-radius:18px;padding:20px}.gside-more h2{font-size:18px;margin:0 0 8px}
+.gside-more ul{list-style:none;margin:0;padding:0}.gside-more li{border-top:1px solid var(--line)}.gside-more li:first-child{border-top:0}
+.gside-more a{display:block;padding:9px 0;font-weight:600;text-decoration:none}
+@media(max-width:900px){.gpage-grid{grid-template-columns:minmax(0,1fr)}.gside{position:static}}

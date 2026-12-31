@@ -37,6 +37,51 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   This site's own "Coming soon" page (`deploy/coming-soon/`, `deploy/nginx-coming-soon.conf`; DEPLOY_VPS.md Step 1b,
   with the launch-day swap) is for its future domain; its email and phone are `content.DEFAULT_EMAIL`/`DEFAULT_PHONE`.
 
+## Gateway design (option A, decided December 2026; built in stages)
+The client's vision: Study in Bhutan as the national gateway to education in Bhutan (like studyinjapan.go.jp), covering
+education information, student recruitment, educational tourism, visa and immigration, student support and
+institutional collaboration. Stage 1 (built): menu, home page, section and information pages. Still to come: 2 the
+Plan & apply and Student life pages' content, 3 educational tours with their own enquiry forms, 4 Partner with us form
+for institutions and agents, 5 News & events and student stories.
+- Sections (`content.SECTIONS`, `SECTION_SLUGS`): Why Bhutan, Study, Plan & apply, Student life, Educational tours,
+  Partner with us. Each is a top menu item with a large dropdown (`base.html` `.navdd--mega`, `.mega-*` in `site.css`:
+  the section's links in two columns, then a peach box with its icon, line and "See all"; the panel hangs from the
+  bottom of the header, full width of the page column; the items take the header row's height so the mouse can move
+  down into it; same `data-navdd` code in `site.js`; folded menu (1240px and under): the links open indented under each
+  section, no lines). Links come from `core/menu.py` `sections()` (`gate_menu` in the context processor, lazy):
+  built-in pages per section (`_builtin`: e.g. Study areas, each university, International students; How applying
+  works, Ask our team; Cost of living; Educational tours = the admin's "Programme menu" links (the old Programme
+  dropdown, folded in; another website opens in a new tab)) then that section's information pages on the website.
+- Section page `/<section>/` (`views.section`, `section.html`, `.glink*`, `.gask`): header panel with the section's
+  icon, a card per link, "Can't find what you need?" with Ask our team. Only these six addresses are caught
+  (`SectionConverter` in `core/urls.py`).
+- Information pages (`InfoPage`, migration 0033; admin "Information pages" under Website pages, `InfoPageAdmin`, card
+  page `admin/core/infopage/change_form.html`: Menu section, Title, Page address (filled from the title when empty),
+  Short summary, Text (plain text: blank line = paragraph, `## ` = heading, `- ` = list, web addresses become links;
+  `core/templatetags/infotext.py`, everything escaped); side panel Show on website, Order in lists, Save, See it on the
+  website / Preview (staff only); list without tick boxes, "Text: Written / Not written yet"; access row "Information
+  pages"). On the website only while switched on and written (`InfoPage.objects.live()`; a shown page needs text);
+  staff can preview drafts. `/<section>/<page address>/` (`views.info_page`, `info_page.html`, `.gpage*`): title,
+  summary, text, "Last updated", side cards "Have a question?" and "More in <section>". Migration 0034 made 16 empty
+  drafts, switched off (Education system, Scholarships, Admission requirements, Visa and immigration, Before/After you
+  arrive, Accommodation, Transport, Insurance, Study visits, Student exchange, Cultural immersion, Research visits, For
+  Bhutanese institutions / education agents / global partners): no facts were written for them; staff write them.
+  In the sitemap (`GatewaySitemap`: the six sections and live pages).
+- Home page (`home.html`, `views._gateway`): the first slide has "I am a student / a parent / an institution or agent"
+  pills (`.hwho`: Study, Plan & apply, Partner with us); six service cards overlapping the bottom of the slideshow
+  (`content.PILLARS`, `.gpil`/`.gpc`: navy icon square with yellow line icon, title, line, Learn more; Visa & immigration
+  opens the Visa and immigration page once it is live, else Plan & apply; 3 a row, 2 on tablets, 1 on phones); "Find
+  what you need" (`.gfind`): the study area search (moved here from the old `.hsearch` card under the slideshow, same
+  form and `data-search-enter`), Scholarships & the education system, Educational tours; "Useful information"
+  (`content.USEFUL`, `.guse-*`, round icons; only pages on the website, plus How to apply and Cost of living which are
+  built in); then Why choose Bhutan, Choose a study area, How applying works, Living in Bhutan as before; then
+  "Information for everyone" (`.gaud-*`: Students, Institutions & agents, Tour & exchange groups), "Institutions in
+  Bhutan" (round logos of the colleges shown on the website, `.gprt-*`), the FAQ, a navy "Partner with Study in Bhutan"
+  band (`.gpband`) and the closing orange band. Line icons: `content.GATE_ICONS` (`gate_icon` filter).
+- Top contact strip: "For institutions & agents" (Partner with us) after "Free help from our counsellors". Footer:
+  "Explore" = the six sections, "Popular" = Study areas, International students, How to apply, Cost of living,
+  Questions; then Contact.
+
 ## Rules to keep
 - Website colours from the logo (design B, decided from two mock-ups, December 2026; public pages only, `site.css`):
   orange leads (filled buttons `--robe` #d24a0e with white text, hover #b83f0a; the top contact strip, the "Not sure
