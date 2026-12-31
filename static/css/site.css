@@ -364,7 +364,6 @@ details p{margin:8px 0 0}
 .hsx-ic svg{width:36px;height:36px;fill:none;stroke:var(--saf);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hsx li:last-child .hsx-ic{background:#ea5a16}.hsx li:last-child .hsx-ic svg{stroke:#fff}
 .hsx-body p{margin:0;font-size:18px;color:var(--soft);line-height:1.55;max-width:none}
-.hsx-body .btn{margin-top:14px}
 .hsx{interpolate-size:allow-keywords}
 .hsx-st::details-content{height:0;overflow:clip;transition:height .25s ease,content-visibility .25s allow-discrete}
 .hsx-st[open]::details-content{height:auto}

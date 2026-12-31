@@ -463,7 +463,7 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   Japan's flowchart page): heading, a short line, then four bars "STEP 1" ... "STEP 4" (`content.STEPS`; the number
   after an orange edge on the left, the title in the middle, a chevron on the right, light peach bars) that open one at
   a time (`<details name="how">`, the first open) to the step's icon (navy circle, yellow line icon; the last orange)
-  and text; step 1 has "Explore study areas". No wavy underline, START flag or GOAL pill (decided). Narrower on phones,
+  and text only (no "Explore study areas" or other buttons, removed December 2026, decided). No wavy underline, START flag or GOAL pill (decided). Narrower on phones,
   the title left-aligned.
 - Home "Living in Bhutan" (`#living`, `.lv-*`): kicker "Before you arrive", three info cards with icons (Where you
   live, Student visa, Money; icons design B, decided December 2026: a hostel building, a passport with a globe and
