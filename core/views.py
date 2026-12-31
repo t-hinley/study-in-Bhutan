@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from . import content
-from .models import (FIELDS, LEVELS, CostItem, Faq, HomePhoto, HomePromo, IntlPhoto, HomeSlide, HomeVideo, Institution, Offering, Program, StudyAreaPhoto,
+from .models import (FIELDS, LEVELS, CostItem, HomePhoto, faq_groups, HomePromo, IntlPhoto, HomeSlide, HomeVideo, Institution, Offering, Program, StudyAreaPhoto,
                      field_from_slug, field_slug)
 
 def _common():
@@ -24,7 +24,7 @@ def home(request):
     return render(request, "core/home.html", {
         **_common(),
         "why": [(t, text, content.WHY_ICONS.get(t, content.WHY_ICON_DEFAULT)) for t, text in content.WHY], "steps": content.STEPS, "visa_url": content.VISA_GUIDE_URL,
-        "faqs": Faq.objects.filter(is_active=True), **_costs(),
+        **_costs(),
         "field_tiles": tiles, "universities": _top_institutions(),
         "levels_offered": _levels_offered(offers), "video": HomeVideo.current(), "promo": HomePromo.current(),
         "slides": HomeSlide.live(), "home_photo": HomePhoto.current(),
@@ -33,27 +33,20 @@ def home(request):
 
 
 def _gateway():
-    """Home page parts for the gateway design (option A, December 2026): the six service cards, the "Useful
-    information" row (only pages that are on the website, or built-in ones) and the logos of the colleges."""
+    """Home page parts for the gateway design (option A, December 2026): the six service cards and the logos of the
+    colleges."""
     from .menu import page_url
-
-    def target(fallback):
-        anchor = fallback.split("#", 1)
-        return reverse("core:" + anchor[0]) + ("#" + anchor[1] if len(anchor) > 1 else "")
 
     pillars = []
     for title, line, section, slug in content.PILLARS:
         url = (page_url(slug) if slug else "") or reverse("core:section", args=[section])
         icon = content.GATE_ICONS[content.PILLAR_ICONS.get(title, section)]
         pillars.append({"title": title, "line": line, "url": url, "icon": icon})
-    useful = []
-    for label, icon, slug, fallback in content.USEFUL:
-        url = (page_url(slug) if slug else "") or (target(fallback) if fallback else "")
-        if url:
-            useful.append({"label": label, "url": url, "icon": content.GATE_ICONS[icon]})
-    partners = list(Institution.objects.filter(show_on_website=True).order_by("parent_id", "sort_order", "name"))
+    # Colleges only: a university that runs colleges (e.g. RUB) is left out (decided December 2026).
+    partners = list(Institution.objects.filter(show_on_website=True, colleges__isnull=True).distinct()
+                    .order_by("parent_id", "sort_order", "name"))
     from .models import NewsItem, StudentStory
-    return {"pillars": pillars, "useful": useful, "partners": partners,
+    return {"pillars": pillars, "partners": partners,
             "home_news": NewsItem.objects.news()[:3], "home_events": NewsItem.objects.upcoming_events()[:3],
             "home_stories": StudentStory.live()[:3],
             "partner_url": reverse("core:section", args=["partner-with-us"])}
@@ -304,6 +297,11 @@ def institution(request, slug):
         "levels_here": [label for _, label in level_cols],
         "intl": _intl(inst),
     })
+
+
+def faq(request):
+    """FAQ page (`/faq/`, top menu "FAQ"; December 2026, moved from the home page): a section per category."""
+    return render(request, "core/faq.html", {"groups": faq_groups()})
 
 
 def privacy(request):

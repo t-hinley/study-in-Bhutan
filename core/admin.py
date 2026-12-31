@@ -546,7 +546,10 @@ class InstitutionAdmin(FilterBarMixin, admin.ModelAdmin):
 
 @admin.register(Faq)
 class FaqAdmin(FilterBarMixin, admin.ModelAdmin):
-    list_display = ("question", "sort_order", "is_active")
+    fields = ("category", "question", "answer", "sort_order", "is_active")
+    list_display = ("question", "category", "sort_order", "is_active")
+    list_filter = ("category",)
+    primary_filters = ("category",)
     list_editable = ("sort_order", "is_active")
     search_fields = ("question", "answer")
     list_tabs = (("All", {}, ""), ("Shown", {"is_active__exact": "1"}, ""), ("Hidden", {"is_active__exact": "0"}, ""))

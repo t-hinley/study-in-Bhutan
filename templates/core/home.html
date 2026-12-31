@@ -24,8 +24,8 @@ only the first slide shows (with reduced motion too it runs, decided); later pho
 </header>
 {% comment %}Gateway design (option A, decided December 2026, the client's vision: Study in Bhutan as the one-stop
 gateway to education in Bhutan). Six service cards (content.PILLARS) overlapping the bottom of the slideshow, then
-"Find what you need" (the study area search, scholarships and educational tours), then "Useful information"
-(content.USEFUL: only pages on the website, or built-in ones).{% endcomment %}
+"Find what you need" (the study area search, scholarships and educational tours). The "Useful information" row
+("Plan your studies") was removed, December 2026, decided.{% endcomment %}
 <section class="gpil-band" aria-label="How we can help"><div class="wrap">
   <ul class="gpil">{% for p in pillars %}
     <li><a class="gpc" href="{{ p.url }}"><span class="gpc-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{{ p.icon|safe }}</svg></span><b>{{ p.title }}</b><span class="gpc-t">{{ p.line }}</span><span class="gpc-go">Learn more<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>{% endfor %}
@@ -49,13 +49,6 @@ gateway to education in Bhutan). Six service cards (content.PILLARS) overlapping
     <a class="gfc gfc--link" href="{% url 'core:section' 'educational-tours' %}"><span class="gpc-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{% include "core/_gate_icon.html" with name="educational-tours" %}</svg></span><h3>Educational tours</h3><p>Study visits, exchanges, cultural immersion and short programmes.</p><span class="gpc-go">See programmes<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
   </div>
 </div></section>
-
-{% if useful %}<section class="band soft guse" aria-labelledby="guse-h"><div class="wrap">
-  <div class="hd gcenter"><p class="kicker">Useful information</p><h2 id="guse-h">Plan your studies</h2></div>
-  <ul class="guse-row">{% for u in useful %}
-    <li><a href="{{ u.url }}"><span class="guse-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{{ u.icon|safe }}</svg></span>{{ u.label }}</a></li>{% endfor %}
-  </ul>
-</div></section>{% endif %}
 
 <section class="band" id="why"><div class="wrap">
   {% comment %}Design B (decided, December 2026): headings only, each with an icon. Full screen: the heading and intro across
@@ -147,7 +140,7 @@ the colleges shown on the website), then "Partner with Study in Bhutan".{% endco
 </div></section>
 
 {% if partners %}<section class="band soft gprt" aria-labelledby="gprt-h"><div class="wrap">
-  <div class="hd gcenter"><p class="kicker">Where you can study</p><h2 id="gprt-h">Institutions in Bhutan</h2></div>
+  <div class="hd gcenter"><h2 id="gprt-h">Colleges in Bhutan</h2></div>
   <ul class="gprt-row">{% for i in partners %}
     <li><a href="{{ i.get_absolute_url }}" title="{{ i.name }}">{% include "core/_logo.html" with i=i cls="gprt-logo" lazy=1 %}<span class="sr-only">{{ i.name }}</span></a></li>{% endfor %}
   </ul>
@@ -166,17 +159,6 @@ stories"): latest news beside upcoming events, then stories; each part only when
 {% if home_stories %}<section class="band soft gstories" aria-labelledby="gst-h"><div class="wrap">
   <div class="hd gnews-hd"><div><p class="kicker">In their own words</p><h2 id="gst-h">Student stories</h2></div><a class="btn alt" href="{% url 'core:stories' %}">All stories<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   <ul class="scards">{% for s in home_stories %}{% include "core/_story_card.html" %}{% endfor %}</ul>
-</div></section>{% endif %}
-
-{% if faqs %}<section class="band soft" id="faq"><div class="wrap faqx">
-  {% comment %}FAQ (a common layout on education sites): heading and a short line on the left (sticky on wide screens; no buttons in this section, decided); on the right one panel of questions that open one at a time with a chevron.{% endcomment %}
-  <div class="faqx-side">
-    <h2>Questions students ask</h2>
-    <p>Quick answers to questions students often ask.</p>
-  </div>
-  <div class="faqx-list">{% for f in faqs %}
-    <details class="faqx-q" name="faq"><summary><span class="faqx-t">{{ f.question }}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></summary><div class="faqx-a"><p>{{ f.answer|linebreaksbr }}</p></div></details>{% endfor %}
-  </div>
 </div></section>{% endif %}
 
 <section class="band gpband-wrap"><div class="wrap"><div class="gpband">

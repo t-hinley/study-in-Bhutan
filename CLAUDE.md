@@ -89,11 +89,11 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   (`content.PILLARS`, `.gpil`/`.gpc`: navy icon square with yellow line icon, title, line, Learn more; Visa & immigration
   opens the Visa and immigration page once it is live, else Plan & apply; 3 a row, 2 on tablets, 1 on phones); "Find
   what you need" (`.gfind`): the study area search (moved here from the old `.hsearch` card under the slideshow, same
-  form and `data-search-enter`), Scholarships & the education system, Educational tours; "Useful information"
-  (`content.USEFUL`, `.guse-*`, round icons; only pages on the website, plus How to apply and Cost of living which are
-  built in); then Why choose Bhutan, Choose a study area, How applying works, Living in Bhutan as before; then
-  "Information for everyone" (`.gaud-*`: Students, Institutions & agents, Tour & exchange groups), "Institutions in
-  Bhutan" (round logos of the colleges shown on the website, `.gprt-*`), the FAQ, a navy "Partner with Study in Bhutan"
+  form and `data-search-enter`), Scholarships & the education system, Educational tours; no "Useful information" / "Plan your studies" row (removed, decided December 2026); then Why choose Bhutan, Choose a study area, How applying works, Living in Bhutan as before; then
+  "Information for everyone" (`.gaud-*`: Students, Institutions & agents, Tour & exchange groups), "Colleges in
+  Bhutan" (renamed from Institutions in Bhutan, no "Where you can study" label above it, decided December 2026; round
+  logos of the colleges shown on the website, not a university that runs colleges, e.g. RUB (decided December 2026),
+  `.gprt-*`), a navy "Partner with Study in Bhutan"
   band (`.gpband`) and the closing orange band. Line icons: `content.GATE_ICONS` (`gate_icon` filter).
 - News & events and student stories (stage 5, built December 2026; migration 0035). `NewsItem` (admin "News & events",
   `NewsItemAdmin`, card page `admin/core/newsitem/change_form.html`: What it is News / Event, Show from, Title, Short
@@ -117,7 +117,7 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   Access rows "News & events", "Student stories". Tests: `core/tests/test_news.py`.
 - Top contact strip: "News & events" and "For institutions & agents" (Partner with us) after "Information for international and Bhutanese
   students". Header button "Contact us" (was Enquire now). Footer: "Explore" = the six sections, "Popular" = Study
-  areas, International students, How to apply, Cost of living, Questions; then Contact (its last link Contact us).
+  areas, International students, How to apply, Cost of living, FAQ; then Contact (its last link Contact us).
   Service card "Plan & apply" (was "Enquire & apply"). Study area tiles end with a "Have a question?" tile (Contact us;
   was "Not sure yet?").
 
@@ -470,7 +470,15 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   the bottom, plus for converted currencies "Converted from Nu. at the rates of <date>, rounded." and the "Rates By
   Exchange Rate API" link its terms ask for). The Department of Immigration guideline link opens in a new tab
   (`target="_blank" rel="noopener"`, an external-link icon and screen-reader text "(opens in a new tab)").
-- Home FAQ "Questions students ask" (`#faq`, `.faqx*`; a layout common on education sites, decided): heading and a
+- FAQ (moved off the home page, December 2026, decided): top menu "FAQ" to the right of Contact us, a dropdown with
+  All questions and each category that has a question on the website (`.navdd--faq-top`, context processor `faq_menu`;
+  in the folded menu it is the last item, `.navdd--faq-in`; on wide screens the header row doesn't wrap: gaps 18px / 16px).
+  Page `/faq/` (`views.faq`, `faq.html`, url `core:faq`, in the sitemap): "Frequently asked questions", category pills
+  (jump links), a section per category (`#<key>`, `.faqsec`), "Can't find your answer?" with Contact us. Categories:
+  `Faq.category` (`models.FAQ_CATEGORIES`: Studying in Bhutan, Applying, Costs and scholarships, Visa and arrival,
+  Student life; migration 0036 sorted the first five; `faq_groups()`); admin FAQs has Category (box, column, filter).
+  Footer Popular and the Why Bhutan menu link "FAQ". The question list keeps the old home design below:
+- (Old home FAQ design, now used on the FAQ page) "Questions students ask" (`.faqx*`; a layout common on education sites, decided): heading and a
   short line on the left (sticky on wide screens); on the right one white panel of questions (no numbers, decided),
   each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
   maroon left edge. All start closed (decided); opening one closes the others (`<details name="faq">`); it slides open where the

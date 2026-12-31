@@ -22,6 +22,12 @@ def _menu_links():
     return list(MenuLink.objects.filter(is_active=True))
 
 
+def _faq_menu():
+    """The top menu's FAQ dropdown: [(key, label)] for each category with a question on the website."""
+    from .models import faq_groups
+    return [(k, label) for k, label, _ in faq_groups()]
+
+
 def site(request):
     from django.utils.functional import SimpleLazyObject
 
@@ -32,6 +38,7 @@ def site(request):
         "contact": CONTACT,
         "social": SOCIAL,
         "menu_links": _menu_links,
+        "faq_menu": SimpleLazyObject(_faq_menu),
         "site_url": settings.SITE_URL.rstrip("/") or request.build_absolute_uri("/").rstrip("/"),
         "asset_v": ASSET_V,
         "staff_idle_seconds": settings.STAFF_IDLE_SECONDS,

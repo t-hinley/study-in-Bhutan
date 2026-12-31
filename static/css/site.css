@@ -782,15 +782,6 @@ nav.top .links .mega-feat .btn{color:#fff;padding:9px 16px}
 .gfc--link:hover,.gfc--link:focus-visible{transform:translateY(-4px);border-color:var(--robe)}
 @media(max-width:1000px){.gfind-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gfc--search{grid-column:1/-1}}
 @media(max-width:600px){.gfind-grid{grid-template-columns:minmax(0,1fr)}}
-/* Home: "Useful information" icon row. */
-.guse-row{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:18px 10px}
-.guse-row li{width:132px}
-.guse-row a{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-weight:700;font-size:16px;line-height:1.25;color:var(--maroon);text-decoration:none}
-.guse-ic{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:#fff;border:1px solid #f1dccb;transition:background .2s,transform .2s}
-.guse-ic svg{width:34px;height:34px;fill:none;stroke:var(--robe);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.guse-row a:hover .guse-ic,.guse-row a:focus-visible .guse-ic{background:var(--robe);transform:translateY(-3px)}
-.guse-row a:hover .guse-ic svg,.guse-row a:focus-visible .guse-ic svg{stroke:#fff}
-@media(max-width:600px){.guse-row li{width:104px}.guse-ic{width:64px;height:64px}.guse-ic svg{width:28px;height:28px}.guse-row a{font-size:14.5px}}
 /* Home: "Information for everyone". */
 .gaud-grid{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .gac{height:100%;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;color:var(--soft);text-decoration:none;padding-bottom:20px;transition:transform .2s,border-color .2s}
@@ -895,3 +886,18 @@ a.ccard:hover,a.ccard:focus-visible{transform:translateY(-4px);border-color:var(
 .squote{margin:0 0 22px;padding:4px 0 4px 20px;border-left:4px solid var(--robe);font-size:23px;line-height:1.45;color:var(--maroon);font-weight:600}
 @media(max-width:1000px){.ncards,.scards,.gnews-grid.no-events .ncards{grid-template-columns:repeat(2,minmax(0,1fr))}.gnews-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.ncards,.scards,.gnews-grid .ncards,.gnews-grid.no-events .ncards{grid-template-columns:minmax(0,1fr)}.gnews-grid .ncards li:nth-child(3){display:block}.shero{flex-direction:column;align-items:flex-start}.shero-ph,.shero-ini{width:84px;height:84px}}
+/* FAQ (December 2026, moved from the home page): top menu "FAQ" right of Contact us, and the FAQ page. */
+.navdd--faq-top{align-self:stretch;align-items:center}
+.navdd--faq-top .navdd-menu{left:auto;right:-8px}
+.navdd--faq-in{display:none}
+.navdd--faq ul{list-style:none;margin:0;padding:0}
+nav.top .navdd--faq-top .navdd-menu a{display:block;padding:10px 12px;border-radius:9px;font-size:16px;font-weight:600;white-space:nowrap;color:var(--ink);text-decoration:none}
+nav.top .navdd--faq-top .navdd-menu a:hover,nav.top .navdd--faq-top .navdd-menu a:focus-visible{background:var(--saf2);color:var(--maroon)}
+nav.top .navdd--faq-top .navdd-menu li:first-child a{color:var(--maroon)}
+@media(max-width:1240px){nav.top.has-menu .navdd--faq-top{display:none}nav.top.has-menu .navdd--faq-in{display:flex}}
+.faqcats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.faqcats a{padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;font-weight:700;font-size:15.5px;color:var(--maroon);text-decoration:none}
+.faqcats a:hover,.faqcats a:focus-visible{border-color:var(--robe);background:var(--saf2)}
+.faqsec{scroll-margin-top:110px}.faqsec+.faqsec{margin-top:44px}
+.faqask{margin-top:48px}
+@media(min-width:1241px){nav.top .wrap{column-gap:18px;flex-wrap:nowrap}nav.top .links{column-gap:16px!important}nav.top .logo{flex:none}}
