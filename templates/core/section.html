@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ sec.title }} – Study in Bhutan{% endblock %}
+{% block description %}{{ sec.line }}{% endblock %}
+{% block content %}
+{% comment %}A gateway section's page (design option A, December 2026; views.section): header panel with the section's
+icon, then a card per link: its built-in pages first, then the information pages on the website (admin "Information
+pages"), then "Can't find what you need?" with Contact us.{% endcomment %}
+<section class="band ihero-band"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a><span aria-hidden="true">›</span><span aria-current="page">{{ sec.title }}</span></nav>
+  <div class="ihero ahero gsec-hero">
+    <span class="ahero-ico" aria-hidden="true"><svg viewBox="0 0 24 24">{{ sec.icon|safe }}</svg></span>
+    <div class="ihero-txt">
+      <p class="ihero-kicker">Study in Bhutan</p>
+      <h1 class="pageh">{{ sec.title }}</h1>
+      <p class="lead">{{ sec.line }}</p>
+    </div>
+  </div>
+</div></section>
+<section class="band"><div class="wrap">
+  {% if sec.links %}<ul class="glinks">{% for l in sec.links %}
+    <li><a class="glink" href="{{ l.url }}"{% if l.external %} target="_blank" rel="noopener noreferrer"{% endif %}>
+      <span class="glink-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{% include "core/_gate_icon.html" with name=l.icon %}</svg></span>
+      <span class="glink-t"><b>{{ l.title }}</b>{% if l.summary %}<span>{{ l.summary }}</span>{% endif %}</span>
+      <span class="glink-go" aria-hidden="true"><svg viewBox="0 0 24 24">{% if l.external %}<path d="M7 17L17 7M9 7h8v8"/>{% else %}<path d="M5 12h14M13 6l6 6-6 6"/>{% endif %}</svg></span>{% if l.external %}<span class="sr-only"> (opens in a new tab)</span>{% endif %}
+    </a></li>{% endfor %}
+  </ul>{% endif %}
+  <div class="gask"><div><h2>Can't find what you need?</h2><p>Email or call us with questions about studying, visiting or working with institutions in Bhutan.</p></div><a class="btn" href="{% url 'core:contact' %}">Contact us<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+</div></section>
+{% endblock %}

@@ -23,6 +23,12 @@ PERSON = {"full_name": "Pema Lhamo", "email": "pema@example.com", "residence": "
 PW = "a-long-password-123"
 
 
+def make_enquiry(**extra):
+    data = {"full_name": "Pema Lhamo", "email": "pema@example.com", "residence": "AU", "phone": "+61412111111",
+            "citizenship": "India", "message": "Engineering in July", **extra}
+    return Enquiry.objects.create(**data)
+
+
 class FakeAirtable:
     def __init__(self, fail=False, existing=None):
         self.calls, self.fail, self.existing, self.n = [], fail, existing, 0
@@ -71,9 +77,10 @@ class AirtableTests(TestCase):
         self.staff.user_permissions.set(Permission.objects.filter(codename__in=["view_enquiry", "change_enquiry"]))
 
     def submit(self, **extra):
+        """An enquiry saved as the old website form did (the form was removed in December 2026; enquiries already
+        received still change in the admin and still go to Airtable)."""
         with self.captureOnCommitCallbacks(execute=True):
-            r = self.client.post("/apply/", {**PERSON, **extra})
-        self.assertEqual(r.status_code, 302, getattr(r, "context", None) and r.context["form"].errors)
+            make_enquiry(**extra)
         return Enquiry.objects.get(email=PERSON["email"])
 
     def test_enquiry_form_creates_one_airtable_row(self):
@@ -216,7 +223,7 @@ class AirtableOffTests(TestCase):
         from django.core.cache import cache
         cache.clear()
         with mock.patch("core.airtable._request") as request, self.captureOnCommitCallbacks(execute=True):
-            self.client.post("/apply/", PERSON)
+            make_enquiry()
         request.assert_not_called()
         self.assertEqual(Enquiry.objects.get().airtable_status, Enquiry.SyncStatus.OFF)
         with self.assertRaises(CommandError):

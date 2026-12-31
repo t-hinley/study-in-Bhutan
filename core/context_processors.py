@@ -23,7 +23,12 @@ def _menu_links():
 
 
 def site(request):
+    from django.utils.functional import SimpleLazyObject
+
+    from .menu import sections
     return {
+        # The gateway sections for the top menu and footer (core/menu.py), worked out only if a page draws them.
+        "gate_menu": SimpleLazyObject(sections),
         "contact": CONTACT,
         "social": SOCIAL,
         "menu_links": _menu_links,

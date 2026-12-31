@@ -827,3 +827,5 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .ppx b{font-size:21px;line-height:1.1}.ppx-text{font-size:14px;opacity:.92}
 .ppx-btn{flex:none;margin-left:auto;background:#fff;color:#0a2642;font-weight:700;font-size:13px;padding:6px 13px;border-radius:99px}
 .ppx [hidden]{display:none}
+/* Information page text box (gateway sections, December 2026). */
+.ia-card textarea.ip-body{width:100%;min-height:360px;font-size:16px;line-height:1.55;resize:vertical}

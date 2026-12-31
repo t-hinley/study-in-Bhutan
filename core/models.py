@@ -10,6 +10,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 
+from .content import SECTIONS
+
 LEVELS = [
     ("Diploma", "Diploma"),
     ("Bachelor", "Bachelor's"),
@@ -454,6 +456,57 @@ class Faq(models.Model):
 
     def __str__(self):
         return self.question
+
+
+class InfoPageQuerySet(models.QuerySet):
+    def live(self):
+        return self.filter(is_active=True).exclude(body="")
+
+
+class InfoPage(models.Model):
+    """An information page in one of the gateway sections (design option A, December 2026; admin "Information pages"):
+    e.g. Scholarships, Visa and immigration, Accommodation, Study visits. Staff write them; a page is on the website
+    (its section's page, the top menu, the home page's "Useful information" and service cards) only while switched on
+    and with text. Address `/<section>/<page address>/`. Migration 0034 made the first ones as empty drafts."""
+    SECTION_CHOICES = [(s, t) for s, t, _ in SECTIONS]
+    section = models.CharField("Menu section", max_length=30, choices=SECTION_CHOICES)
+    title = models.CharField(max_length=90)
+    slug = models.SlugField("Page address", max_length=60,
+                            help_text="The end of its address, e.g. scholarships. Letters, numbers and hyphens.")
+    summary = models.CharField("Short summary", max_length=160, blank=True,
+                               help_text="One line, shown in the menu's section page and on cards.")
+    body = models.TextField("Text", blank=True)
+    sort_order = models.PositiveIntegerField("Order in lists", default=100)
+    is_active = models.BooleanField("Show on website", default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects = InfoPageQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["section", "sort_order", "title"]
+        verbose_name = "information page"
+        verbose_name_plural = "Information pages"
+        constraints = [models.UniqueConstraint(fields=["section", "slug"], name="infopage_section_slug")]
+
+    def __str__(self):
+        return self.title
+
+    def clean(self):
+        self.slug = slugify(self.slug or self.title)[:60]
+        if self.is_active and not self.body.strip():
+            raise ValidationError({"body": "Write the page's text before showing it on the website."})
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)[:60]
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse("core:info_page", args=[self.section, self.slug])
+
+    @property
+    def section_title(self):
+        return dict(self.SECTION_CHOICES).get(self.section, "")
 
 
 class MenuLink(models.Model):

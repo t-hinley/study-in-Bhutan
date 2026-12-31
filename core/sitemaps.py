@@ -1,14 +1,15 @@
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
-from .models import FIELDS, Institution, Offering, field_slug
+from . import content
+from .models import FIELDS, InfoPage, Institution, Offering, field_slug
 
 
 class StaticViewSitemap(Sitemap):
     changefreq = "monthly"
 
     def items(self):
-        return ["core:home", "core:programs", "core:international", "core:apply", "core:privacy"]
+        return ["core:home", "core:programs", "core:international", "core:contact", "core:privacy"]
 
     def priority(self, item):
         return {"core:home": 1.0, "core:privacy": 0.3}.get(item, 0.8)
@@ -38,4 +39,19 @@ class InstitutionSitemap(Sitemap):
         return Institution.objects.filter(show_on_website=True).order_by("pk")
 
 
-SITEMAPS = {"pages": StaticViewSitemap, "areas": AreaSitemap, "colleges": InstitutionSitemap}
+
+
+class GatewaySitemap(Sitemap):
+    """The gateway sections' pages and their information pages on the website (December 2026)."""
+    changefreq = "monthly"
+    priority = 0.6
+
+    def items(self):
+        return [("section", s) for s in content.SECTION_SLUGS] + [("page", p) for p in InfoPage.objects.live().order_by("pk")]
+
+    def location(self, item):
+        kind, obj = item
+        return reverse("core:section", args=[obj]) if kind == "section" else obj.get_absolute_url()
+
+
+SITEMAPS = {"pages": StaticViewSitemap, "areas": AreaSitemap, "colleges": InstitutionSitemap, "gateway": GatewaySitemap}

@@ -78,9 +78,9 @@ WHY_ICON_DEFAULT = '<path d="M5 12l4 4 10-10"/>'
 
 STEPS = [
     ("Choose a study area", "See the levels, colleges and intakes in the area you want to study.", "#1d5fa8", "#fff"),
-    ("Send your details", "Fill in the short enquiry form. A counsellor helps you choose a course and checks your documents.", "#f2a81d", "#2a1216"),
-    ("We apply with you", "We help you prepare and send your application to the college, and keep you updated.", "#c8202f", "#fff"),
-    ("Offer and entry permit", "Accept your offer, and the college helps with the student visa paperwork.", "#17803d", "#fff"),
+    ("Check the requirements", "Read the entry requirements, fees and dates for your programme on the college's own website.", "#f2a81d", "#2a1216"),
+    ("Apply to the college", "Apply through the college's or university's own admission process.", "#c8202f", "#fff"),
+    ("Offer and arrival", "Accept your offer. International students then arrange their student visa with the college's help.", "#17803d", "#fff"),
 ]
 
 # Each university's own page for international students (by Institution slug). The home page section
@@ -107,3 +107,64 @@ FIELD_ICONS = {
 
 # Top menu "DGI Summer Programme" (decided December 2026): the summer programme's own website, the home page promotion's default link.
 SUMMER_URL = "https://summerprogramme.dgi.edu.bt/"
+
+
+# ---- Gateway sections (design option A, decided December 2026: the client's vision for Study in Bhutan as the
+# one-stop gateway to education in Bhutan). One top menu item each, with a large dropdown; each has its own page
+# (`/<slug>/`, views.section) listing its built-in links and its information pages (`InfoPage`, admin "Information
+# pages"). Wording is general on purpose: facts go in the information pages, written by staff.
+SECTIONS = [
+    ("why-bhutan", "Why Bhutan", "Why students choose Bhutan, and what living and learning here is like."),
+    ("study", "Study", "Colleges, study areas, the education system and scholarships in Bhutan."),
+    ("plan-and-apply", "Plan & apply", "Entry requirements, how to apply, visas and arriving in Bhutan."),
+    ("student-life", "Student life", "Accommodation, transport, insurance and the cost of living."),
+    ("educational-tours", "Educational tours", "Study visits, exchanges, cultural immersion, research and short programmes."),
+    ("partner-with-us", "Partner with us", "For Bhutanese institutions, education agents and partners around the world."),
+]
+SECTION_SLUGS = [s for s, _, _ in SECTIONS]
+
+# Line icons (24 x 24, stroked) used by the sections, the home page service cards and "Useful information".
+GATE_ICONS = {
+    "why-bhutan": '<path d="M3 20l6-11 4 6 3-4 5 9z"/><circle cx="17" cy="6" r="2"/>',
+    "study": '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5v4.5c3 2 7 2 10 0v-4.5"/>',
+    "plan-and-apply": '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    "student-life": '<path d="M4 20V10l8-6 8 6v10z"/><path d="M10 20v-6h4v6"/>',
+    "educational-tours": '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    "partner-with-us": '<path d="M3 12l4-4 5 3 5-3 4 4-5 5-4-2-4 2z"/>',
+    "visa": '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3.2"/><path d="M9 16h6"/>',
+    "system": '<path d="M4 20h16M6 20V9M12 20V5M18 20v-8"/>',
+    "scholarship": '<circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/>',
+    "cost": '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+    "insurance": '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    "transport": '<rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 11h16M8 20v-3M16 20v-3"/>',
+    "requirements": '<path d="M9 5h10M9 12h10M9 19h10"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>',
+    "arrival": '<path d="M2 16l20-6-3-3-7 2-5-4-2 1 3 5-4 1-2-1-1 1z"/><path d="M3 21h18"/>',
+    "question": '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/>',
+    "page": '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+}
+
+# Home page service cards (the client's six areas): (title, line, section, information page slug or "").
+# A card with a page slug opens that page once it is on the website, else its section's page.
+PILLARS = [
+    ("Study in Bhutan", "Colleges, study areas, the education system and scholarships.", "study", ""),
+    ("Plan & apply", "Entry requirements, how to apply, and what to do before and after you arrive.", "plan-and-apply", ""),
+    ("Educational tours", "Study visits, exchanges, cultural immersion, research and short programmes.", "educational-tours", ""),
+    ("Visa & immigration", "For international students: student visas, permits and what you need, step by step.", "plan-and-apply", "visa-and-immigration"),
+    ("Student life", "Accommodation, transport, insurance and the cost of living.", "student-life", ""),
+    ("Partner with us", "For Bhutanese institutions, education agents and global partners.", "partner-with-us", ""),
+]
+PILLAR_ICONS = {"Visa & immigration": "visa"}
+
+# Home "Useful information" row: (label, icon, information page slug, built-in fallback or ""). Shown only when the
+# page is on the website, or there is a fallback.
+USEFUL = [
+    ("Education system", "system", "education-system", ""),
+    ("Scholarships", "scholarship", "scholarships", ""),
+    ("How to apply", "plan-and-apply", "", "home#how"),
+    ("Admission requirements", "requirements", "admission-requirements", ""),
+    ("Student visa", "visa", "visa-and-immigration", ""),
+    ("Accommodation", "student-life", "accommodation", ""),
+    ("Transport", "transport", "transport", ""),
+    ("Insurance", "insurance", "insurance", ""),
+    ("Cost of living", "cost", "", "home#living"),
+]

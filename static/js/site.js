@@ -208,7 +208,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return el;
   }
   function ready(el) { return isVideo(el) ? el.readyState >= 3 : (el.complete && el.naturalWidth > 0); }
-  function busy() { return document.hidden || !!(document.activeElement && document.activeElement.closest(".hsearch .search")); }
+  function busy() { return document.hidden || !!(document.activeElement && document.activeElement.closest(".hsearch .search, .gfind .search")); }
   function show(next) {
     var old = media[cur];
     old.classList.remove("is-on");

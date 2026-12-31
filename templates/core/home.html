@@ -12,7 +12,8 @@ only the first slide shows (with reduced motion too it runs, decided); later pho
     <div class="hs-texts">
       <div class="hs-text is-on">
         <h1>Study where the mountains teach too</h1>
-        <p>Choose what you'd like to study at a Bhutanese college, enquire with free help from our counsellors, and get ready for life in Thimphu, Paro or beyond.</p>
+        <p>Everything you need to know about studying in Bhutan, for international and Bhutanese students: colleges, study areas, applying and life in Thimphu, Paro or beyond.</p>
+        <p class="hwho"><span>I am</span><a href="{% url 'core:section' 'study' %}">a student</a><a href="{% url 'core:section' 'plan-and-apply' %}">a parent</a><a href="{% url 'core:section' 'partner-with-us' %}">an institution or agent</a></p>
       </div>{% for s in slides %}
       <div class="hs-text" aria-hidden="true">{% if s.show_text %}
         <span class="hs-pill">{% if s.kind == "college" %}{% include "core/_logo.html" with i=s.institution cls="hs-logo" %}{% else %}<span class="hs-star" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>{% endif %}{{ s.pill }}</span>
@@ -21,17 +22,40 @@ only the first slide shows (with reduced motion too it runs, decided); later pho
     </div>
   </div>
 </header>
-{% comment %}Search card (decided, December 2026): under the slideshow, before "Why choose Bhutan", so nothing covers the
-bottom of a slide's photo or video.{% endcomment %}
-<section class="hsearch" aria-label="Find a study area"><div class="wrap">
-    {% comment %}A magnifying-glass button instead of "Explore" (decided December 2026); Enter on either box sends it once a
-      study area is chosen (site.js data-search-enter; Enter on an empty study area box opens its list).{% endcomment %}
-    <form class="search" action="{% url 'core:programs' %}" method="get" data-search-enter>
-    <select name="field" aria-label="What would you like to study?" required><option value="">What would you like to study?</option>{% for t in field_tiles %}<option value="{{ t.name }}">{{ t.name }}</option>{% endfor %}</select>
-    <select name="level" aria-label="Study level"><option value="">Any level</option>{% for v, l in levels_offered %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
-    <button class="btn search-go" type="submit" aria-label="Search" title="Search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button>
-  </form>
+{% comment %}Gateway design (option A, decided December 2026, the client's vision: Study in Bhutan as the one-stop
+gateway to education in Bhutan). Six service cards (content.PILLARS) overlapping the bottom of the slideshow, then
+"Find what you need" (the study area search, scholarships and educational tours), then "Useful information"
+(content.USEFUL: only pages on the website, or built-in ones).{% endcomment %}
+<section class="gpil-band" aria-label="How we can help"><div class="wrap">
+  <ul class="gpil">{% for p in pillars %}
+    <li><a class="gpc" href="{{ p.url }}"><span class="gpc-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{{ p.icon|safe }}</svg></span><b>{{ p.title }}</b><span class="gpc-t">{{ p.line }}</span><span class="gpc-go">Learn more<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>{% endfor %}
+  </ul>
 </div></section>
+
+<section class="band gfind" aria-labelledby="gfind-h"><div class="wrap">
+  <div class="hd gcenter"><p class="kicker">Start here</p><h2 id="gfind-h">Find what you need</h2></div>
+  <div class="gfind-grid">
+    <div class="gfc gfc--search">
+      <h3>Study areas &amp; colleges</h3>
+      {% comment %}The study area search (decided December 2026: magnifying-glass button; Enter sends it once a study
+        area is chosen, site.js data-search-enter).{% endcomment %}
+      <form class="search" action="{% url 'core:programs' %}" method="get" data-search-enter>
+        <select name="field" aria-label="What would you like to study?" required><option value="">What would you like to study?</option>{% for t in field_tiles %}<option value="{{ t.name }}">{{ t.name }}</option>{% endfor %}</select>
+        <select name="level" aria-label="Study level"><option value="">Any level</option>{% for v, l in levels_offered %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+        <button class="btn search-go" type="submit" aria-label="Search" title="Search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button>
+      </form>
+    </div>
+    <a class="gfc gfc--link" href="{% url 'core:section' 'study' %}"><span class="gpc-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{% include "core/_gate_icon.html" with name="scholarship" %}</svg></span><h3>Scholarships &amp; the education system</h3><p>How studying in Bhutan works, and help with fees.</p><span class="gpc-go">Explore<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="gfc gfc--link" href="{% url 'core:section' 'educational-tours' %}"><span class="gpc-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{% include "core/_gate_icon.html" with name="educational-tours" %}</svg></span><h3>Educational tours</h3><p>Study visits, exchanges, cultural immersion and short programmes.</p><span class="gpc-go">See programmes<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+  </div>
+</div></section>
+
+{% if useful %}<section class="band soft guse" aria-labelledby="guse-h"><div class="wrap">
+  <div class="hd gcenter"><p class="kicker">Useful information</p><h2 id="guse-h">Plan your studies</h2></div>
+  <ul class="guse-row">{% for u in useful %}
+    <li><a href="{{ u.url }}"><span class="guse-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{{ u.icon|safe }}</svg></span>{{ u.label }}</a></li>{% endfor %}
+  </ul>
+</div></section>{% endif %}
 
 <section class="band" id="why"><div class="wrap">
   {% comment %}Design B (decided, December 2026): headings only, each with an icon. Full screen: the heading and intro across
@@ -56,7 +80,7 @@ bottom of a slide's photo or video.{% endcomment %}
 <section class="band progs" id="programs"><div class="wrap">
   {% include "core/_where.html" %}
   <div class="hd"><h2>Choose a study area</h2><a class="btn alt" href="{% url 'core:programs' %}">All study areas<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-  <p class="note">Choose a study area to see its levels and the colleges that teach it. Explore their programs on each college's website, then come back and enquire. A counsellor helps you choose a course and apply, free of charge.</p>
+  <p class="note">Choose a study area to see its levels and the colleges that teach it. Explore their programs, entry requirements and how to apply on each college's website.</p>
   {% include "core/_field_tiles.html" %}
 </div></section>
 
@@ -106,30 +130,53 @@ bottom of a slide's photo or video.{% endcomment %}
       <ul class="lv-rows">{% for c in costs %}<li><span>{{ c.item }}</span><b>{% for code, sym, amt in c.amounts %}<span class="lv-amt" data-amt="{{ code }}"{% if not forloop.first %} hidden{% endif %}>{{ sym }} {{ amt }}</span>{% endfor %}</b></li>{% endfor %}</ul>
       <p class="lv-note">A guide only. Prices differ between towns and colleges; ask our team for current figures.
         <span class="lv-rate" data-cur-rate hidden>Converted from Nu. at the rates of {{ cur_when|date:"j M Y" }}, rounded. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></span></p>
-      {% else %}<p class="lv-note">Ask our team for current living costs.</p>{% endif %}
+      {% else %}<p class="lv-note">Living costs are not listed yet.</p>{% endif %}
     </div>
   </div>
 </div></section>
+
+{% comment %}Gateway design: guides by audience, then the institutions we work with (each college's round logo,
+the colleges shown on the website), then "Partner with Study in Bhutan".{% endcomment %}
+<section class="band gaud" aria-labelledby="gaud-h"><div class="wrap">
+  <div class="hd gcenter"><p class="kicker">For you</p><h2 id="gaud-h">Information for everyone</h2></div>
+  <ul class="gaud-grid">
+    <li><a class="gac" href="{% url 'core:section' 'study' %}"><span class="gac-top gac-top--1" aria-hidden="true"><svg viewBox="0 0 24 24">{% include "core/_gate_icon.html" with name="study" %}</svg></span><b>Students</b><span>From choosing a college to your first weeks in Bhutan.</span></a></li>
+    <li><a class="gac" href="{% url 'core:section' 'partner-with-us' %}"><span class="gac-top gac-top--2" aria-hidden="true"><svg viewBox="0 0 24 24">{% include "core/_gate_icon.html" with name="partner-with-us" %}</svg></span><b>Institutions &amp; agents</b><span>Work with us to bring students to Bhutan's colleges.</span></a></li>
+    <li><a class="gac" href="{% url 'core:section' 'educational-tours' %}"><span class="gac-top gac-top--3" aria-hidden="true"><svg viewBox="0 0 24 24">{% include "core/_gate_icon.html" with name="educational-tours" %}</svg></span><b>Tour &amp; exchange groups</b><span>Study visits, cultural immersion and research stays.</span></a></li>
+  </ul>
+</div></section>
+
+{% if partners %}<section class="band soft gprt" aria-labelledby="gprt-h"><div class="wrap">
+  <div class="hd gcenter"><p class="kicker">Where you can study</p><h2 id="gprt-h">Institutions in Bhutan</h2></div>
+  <ul class="gprt-row">{% for i in partners %}
+    <li><a href="{{ i.get_absolute_url }}" title="{{ i.name }}">{% include "core/_logo.html" with i=i cls="gprt-logo" lazy=1 %}<span class="sr-only">{{ i.name }}</span></a></li>{% endfor %}
+  </ul>
+</div></section>{% endif %}
 
 {% if faqs %}<section class="band soft" id="faq"><div class="wrap faqx">
   {% comment %}FAQ (a common layout on education sites): heading and a short line on the left (sticky on wide screens; no buttons in this section, decided); on the right one panel of questions that open one at a time with a chevron.{% endcomment %}
   <div class="faqx-side">
     <h2>Questions students ask</h2>
-    <p>Quick answers to what international students ask us most.</p>
+    <p>Quick answers to questions students often ask.</p>
   </div>
   <div class="faqx-list">{% for f in faqs %}
     <details class="faqx-q" name="faq"><summary><span class="faqx-t">{{ f.question }}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></summary><div class="faqx-a"><p>{{ f.answer|linebreaksbr }}</p></div></details>{% endfor %}
   </div>
 </div></section>{% endif %}
 
+<section class="band gpband-wrap"><div class="wrap"><div class="gpband">
+  <div><h2>Partner with Study in Bhutan</h2><p>Bhutanese institutions, education agents and partners around the world: let's bring more students to Bhutan.</p></div>
+  <a class="btn saf" href="{{ partner_url }}">Work with us<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div></div></section>
+
 <section class="band cta2"><div class="wrap">
   {% comment %}Closing call to action: a full-width maroon strip with a layered mountain range at the bottom (three ridges with soft fades, snow on the far peaks) and the tall peaks on the right, away from the text (decided); heading, line and three ticked points on the left, one saffron button on the right.{% endcomment %}
   <div class="cta2-card">
     <svg class="cta2-mtn" aria-hidden="true" viewBox="0 0 1440 160" preserveAspectRatio="none"><defs><linearGradient id="mg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".03"/></linearGradient><linearGradient id="mg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a2642" stop-opacity=".10"/><stop offset="1" stop-color="#0a2642" stop-opacity=".20"/></linearGradient><linearGradient id="mg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a2642" stop-opacity=".22"/><stop offset="1" stop-color="#0a2642" stop-opacity=".32"/></linearGradient></defs><path fill="url(#mg1)" d="M0 160 L0 117 L20 115 L40 113 L53 114 L77 111 L92 109 L111 111 L129 113 L143 115 L168 117 L190 118 L203 119 L223 122 L235 121 L254 122 L278 120 L303 119 L327 116 L352 112 L365 113 L380 108 L398 108 L414 107 L432 108 L452 109 L477 111 L502 113 L527 117 L542 117 L567 119 L587 122 L602 123 L622 126 L635 125 L661 130 L684 128 L698 127 L721 117 L734 114 L746 109 L763 101 L789 92 L815 81 L828 73 L840 69 L858 59 L872 66 L896 76 L922 86 L939 80 L958 65 L979 49 L999 31 L1018 31 L1040 50 L1057 60 L1076 76 L1088 85 L1108 90 L1129 76 L1142 68 L1160 57 L1177 47 L1199 60 L1212 65 L1238 81 L1256 89 L1273 78 L1289 65 L1309 50 L1327 34 L1339 39 L1361 58 L1376 68 L1392 81 L1410 92 L1423 103 L1440 112 L1440 115 L1440 160 Z"/><path fill="#fff" fill-opacity=".30" d="M832 81 L844 74 L852 77 L858 59 L868 73 L886 83 Z M973 53 L985 46 L993 49 L999 31 L1009 45 L1027 55 Z M1151 69 L1163 62 L1171 65 L1177 47 L1187 61 L1205 71 Z M1301 56 L1313 49 L1321 52 L1327 34 L1337 48 L1355 58 Z"/><path fill="url(#mg2)" d="M0 160 L0 134 L20 130 L38 129 L59 128 L78 124 L101 123 L117 120 L140 115 L153 113 L179 118 L199 122 L211 123 L224 126 L240 128 L258 129 L282 132 L303 134 L324 137 L340 134 L366 130 L388 129 L403 127 L416 123 L434 120 L451 117 L475 116 L490 111 L508 107 L526 109 L547 110 L563 115 L579 115 L602 122 L617 124 L630 124 L645 127 L663 131 L685 134 L706 137 L724 138 L740 132 L763 130 L787 124 L805 118 L826 115 L852 108 L867 103 L884 99 L897 97 L917 100 L938 105 L956 108 L975 114 L999 121 L1013 122 L1036 130 L1051 131 L1076 132 L1102 123 L1122 119 L1136 116 L1161 108 L1183 102 L1206 93 L1223 89 L1245 85 L1260 89 L1284 96 L1300 100 L1315 108 L1330 111 L1343 116 L1360 119 L1374 120 L1399 111 L1420 106 L1440 102 L1440 102 L1440 160 Z"/><path fill="url(#mg3)" d="M0 160 L0 140 L22 137 L42 135 L64 134 L95 138 L118 140 L140 141 L161 144 L184 146 L207 150 L230 147 L259 143 L278 140 L299 138 L318 136 L347 132 L375 127 L400 130 L423 133 L451 138 L482 141 L500 144 L522 146 L544 148 L570 151 L601 149 L623 147 L650 144 L678 140 L697 139 L728 136 L759 130 L777 134 L808 136 L838 140 L866 144 L882 146 L912 148 L936 148 L955 145 L975 143 L994 139 L1012 138 L1031 135 L1059 129 L1079 126 L1109 125 L1130 127 L1158 132 L1187 136 L1208 139 L1236 144 L1257 147 L1288 146 L1314 142 L1336 139 L1367 134 L1389 131 L1411 131 L1437 134 L1440 136 L1440 160 Z"/></svg>
     <div class="cta2-text">
-      <h2>Ready to start your application?</h2>
-      <p>Choose a study area and send your details. A counsellor helps you pick a course, checks your documents and applies with you.</p>
-      <ul class="cta2-points"><li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Documents checked</li><li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>We apply with you</li></ul>
+      <h2>Ready to explore?</h2>
+      <p>Choose a study area, find the colleges that teach it, and apply on the college's own website.</p>
+      <ul class="cta2-points"><li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>For students from Bhutan and abroad</li><li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Information in one place</li></ul>
     </div>
     <a class="btn saf cta2-btn" href="{% url 'core:programs' %}">Explore study areas<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
