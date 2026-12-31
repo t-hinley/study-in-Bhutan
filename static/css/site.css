@@ -776,11 +776,11 @@ nav.top .links .mega-feat .btn{color:#fff;padding:9px 16px}
 @media(max-width:1000px){.gpil{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:24px}}
 @media(max-width:600px){.gpil{grid-template-columns:minmax(0,1fr);gap:12px}.gpc{padding:16px;grid-template-columns:48px minmax(0,1fr)}.gpc-ic{width:48px;height:48px}.gpc b{font-size:19px}}
 @media(max-width:760px),(orientation:portrait) and (max-width:1100px){.gpil{margin-top:24px}}
-.hd.gcenter{display:block;text-align:center}.gcenter h2{margin-left:auto;margin-right:auto}
+.hd.gcenter{display:block;text-align:center}.gcenter h2,.gcenter p{margin-left:auto;margin-right:auto}
 .kicker{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--robe)}
 /* Home: "Find what you need". */
 .gfind{padding-top:clamp(40px,5vw,64px)}
-.gfind-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.gfind-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:22px}
 .gfc{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;color:var(--ink);text-decoration:none}
 .gfc h3{margin:0 0 12px;font-size:21px;color:var(--maroon)}
 .gfc--search{background:var(--saf2);border-color:#f3dcc9}
@@ -788,7 +788,7 @@ nav.top .links .mega-feat .btn{color:#fff;padding:9px 16px}
 .gfc--link{display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:4px 16px;transition:transform .2s,border-color .2s}
 .gfc--link h3{margin:0}.gfc--link p{margin:0;color:var(--soft);font-size:16px}
 .gfc--link:hover,.gfc--link:focus-visible{transform:translateY(-4px);border-color:var(--robe)}
-@media(max-width:1000px){.gfind-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gfc--search{grid-column:1/-1}}
+@media(max-width:1000px){.gfind-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.gfind-grid{grid-template-columns:minmax(0,1fr)}}
 /* Home: "Information for everyone". */
 .gaud-grid{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
