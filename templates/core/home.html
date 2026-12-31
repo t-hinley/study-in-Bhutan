@@ -24,10 +24,12 @@ only the first slide shows (with reduced motion too it runs, decided); later pho
 {% comment %}Search card (decided, December 2026): under the slideshow, before "Why choose Bhutan", so nothing covers the
 bottom of a slide's photo or video.{% endcomment %}
 <section class="hsearch" aria-label="Find a study area"><div class="wrap">
-    <form class="search" action="{% url 'core:programs' %}" method="get">
+    {% comment %}A magnifying-glass button instead of "Explore" (decided December 2026); Enter on either box sends it once a
+      study area is chosen (site.js data-search-enter; Enter on an empty study area box opens its list).{% endcomment %}
+    <form class="search" action="{% url 'core:programs' %}" method="get" data-search-enter>
     <select name="field" aria-label="What would you like to study?" required><option value="">What would you like to study?</option>{% for t in field_tiles %}<option value="{{ t.name }}">{{ t.name }}</option>{% endfor %}</select>
     <select name="level" aria-label="Study level"><option value="">Any level</option>{% for v, l in levels_offered %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
-    <button class="btn" type="submit">Explore<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button class="btn search-go" type="submit" aria-label="Search" title="Search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button>
   </form>
 </div></section>
 

@@ -163,7 +163,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   setting (Windows "Animation effects" off, etc.), because visitors can't be asked to change it: the slideshow,
   card hover lifts, FAQ slide-open and the other animations run for everyone; `site.css` and `site.js` have no
   `prefers-reduced-motion` rules (don't add them back without asking). The admin pages keep theirs.
-- Home search card: "What would you like to study?" + level + Explore (no text search), under the slideshow (`.hsearch`, see Hero photo shape); the left side of the photo darker for reading the heading.
+- Home search card: "What would you like to study?" + level + a square orange magnifying-glass button (decided December 2026: was "Explore"; `.search-go`, aria-label "Search") (no text search); Enter on a closed box sends it once a study area is chosen (`data-search-enter` in `site.js`; Enter on an empty study area box opens its list, on the level box the browser asks for a study area), under the slideshow (`.hsearch`, see Hero photo shape); the left side of the photo darker for reading the heading.
 - Study area page `/programs/<area slug>/` (`views.area`, `core/area.html`, `models.field_slug`/`field_from_slug`):
   header panel (words only: no icon or photo, decided December 2026, `.ahero--plain`; "Study <area> at N colleges in Bhutan, at <levels> level", fact chips with
   intakes), "Where you can study it" college cards (levels in this area, link to the college's website), "Enquire about <area>" (form with the area

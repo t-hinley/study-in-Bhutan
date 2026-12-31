@@ -126,6 +126,18 @@ document.addEventListener("DOMContentLoaded", function () {
       if (e.key === "Escape" && nav.classList.contains("menu-open")) { set(false); btn.focus(); }
     });
   });
+  // Home search card: Enter on a closed box sends the search once a study area is chosen. With none chosen, Enter on
+  // the study area box opens its list (dropdown.js); on the level box it sends, so the browser asks for a study area.
+  document.querySelectorAll("form[data-search-enter]").forEach(function (form) {
+    var field = form.querySelector("select[name=field]");
+    form.addEventListener("keydown", function (e) {
+      var t = e.target;
+      if (e.key !== "Enter" || t.tagName !== "SELECT" || t.getAttribute("aria-expanded") === "true") return;
+      if (!field.value && t === field) return;
+      e.preventDefault(); e.stopPropagation();
+      if (form.requestSubmit) form.requestSubmit(); else if (form.reportValidity()) form.submit();
+    });
+  });
   // Top menu "Programme" dropdown: the label opens and closes its list (hover and focus also open it on wide screens,
   // in CSS); Escape or a click outside closes it. After a click closes it, .is-shut keeps it shut while the pointer
   // is still over it.
