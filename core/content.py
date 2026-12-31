@@ -100,3 +100,7 @@ FIELD_ICONS = {
     "Environment & agriculture": '<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19l7-7"/>',
     "Humanities & culture": '<path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2"/><path d="M8 8h6M8 12h5"/>',
 }
+
+
+# Top menu "DGI Summer Programme" (decided December 2026): the summer programme's own website, the home page promotion's default link.
+SUMMER_URL = "https://summerprogramme.dgi.edu.bt/"

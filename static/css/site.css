@@ -66,6 +66,8 @@ nav.top .links a[aria-current]{box-shadow:inset 0 -2px var(--saf)}
 nav.top .wrap{gap:8px 28px}
 nav.top .links{gap:4px 30px}
 nav.top .links a{font-weight:600;font-size:17px;color:#3b2a2e;padding:8px 0}
+nav.top .btn.sm{white-space:nowrap}
+@media(max-width:1400px){nav.top .links{column-gap:22px}}
 @media(max-width:700px){.tstrip{display:none}}
 /* Menu button for small screens (decided): logo on the left, then the button and Apply now on the right; the links open
    as a panel under the header. Only with JavaScript (nav.top.has-menu); without it the links stay a scrolling row. */
@@ -78,7 +80,8 @@ nav.top .links a{font-weight:600;font-size:17px;color:#3b2a2e;padding:8px 0}
 .menubtn[aria-expanded="true"] .menubtn-bars span:nth-child(1){top:6px;transform:rotate(45deg)}
 .menubtn[aria-expanded="true"] .menubtn-bars span:nth-child(2){opacity:0}
 .menubtn[aria-expanded="true"] .menubtn-bars span:nth-child(3){top:6px;transform:rotate(-45deg)}
-@media(max-width:900px){
+/* Folds at 1240px (was 900px; December 2026: the DGI Summer Programme link made the row too long for small laptops). */
+@media(max-width:1240px){
   nav.top.has-menu .wrap{position:relative;flex-wrap:nowrap}
   nav.top.has-menu .logo{margin-right:0}
   nav.top.has-menu .menubtn{display:inline-flex}

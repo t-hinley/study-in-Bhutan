@@ -38,11 +38,12 @@
     <a href="{% url 'core:programs' %}"{% if request.resolver_match.url_name == 'programs' or request.resolver_match.url_name == 'area' %} aria-current="page"{% endif %}>Study areas</a>
     <a href="{% url 'core:international' %}"{% if request.resolver_match.url_name == 'international' %} aria-current="page"{% endif %}>International students</a>
     <a href="{% url 'core:home' %}#how">How to apply</a>
+    <a href="{{ summer_url }}" target="_blank" rel="noopener noreferrer">DGI Summer Programme<span class="sr-only"> (opens in a new tab)</span></a>
   </div>
-  {% comment %}Small screens (900px and under): the menu folds into this button, between the logo and Apply now (site.js;
+  {% comment %}Small screens (900px and under): the menu folds into this button, between the logo and Enquire now (site.js;
     decided, from the owner's sketch). Hidden without JavaScript, when the links stay a scrolling row.{% endcomment %}
   <button type="button" class="menubtn" aria-controls="topmenu" aria-expanded="false" data-menubtn hidden><span class="menubtn-bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="sr-only">Menu</span></button>
-  <a class="btn sm" href="{% url 'core:apply' %}">Apply now</a>
+  <a class="btn sm" href="{% url 'core:apply' %}">Enquire now</a>
 </div></nav>
 <main id="main">
 {% block content %}{% endblock %}
