@@ -469,7 +469,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   start your application?", a line, three ticked points (Free of charge, Documents checked, We apply with you) and one
   saffron "Explore study areas" button (full width on phones). Kept compact (decided): `.band.cta2` padding 28-48px, the footer columns 28-40px above and 22-32px below.
 - Logo (decided: the site owner's logo, December 2026; transparent pictures in `static/core/`): header (`base.html`
-  `.logo`): the circle mark `logo-mark.webp` (72px, 58px on phones; alt "Study in Bhutan") with the tagline "Where
+  `.logo`): the owner's new wide logo `logo-wide.webp` (December 2026: "Study in" orange, "BHUTAN" blue with the dzong in the B, a
+  graduation cap and the roof line; made transparent and cropped from the owner's picture, 600 × 221; 56px tall, 42px on phones;
+  alt "Study in Bhutan"; the round `logo-mark.webp` stays for the admin, sign-in pages and browser tab) with the tagline "Where
   Knowledge Meets Happiness" under it, as on the printed logo (decided): navy (#0a2642) Cormorant Garamond italics, the printed logo's tagline font (self-hosted, OFL, 600 italic
   only, `fonts.css`; 11px, 10px on phones, decided) between two
   short saffron-to-orange lines; no "STUDY IN BHUTAN" text beside it (decided: the mark already says it).

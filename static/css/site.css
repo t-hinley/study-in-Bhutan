@@ -47,10 +47,10 @@ nav.top .wrap{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;paddin
 /* The logo's circle mark (it already says "Study in Bhutan", so no name beside it, decided) with its tagline under it,
    as on the printed logo: navy Cormorant Garamond italics (self-hosted, fonts.css) between two short orange lines (decided). */
 .logo{flex-direction:column;align-items:center;gap:3px}
-.logo img{display:block;width:auto;height:72px;flex:none}
+.logo img{display:block;width:auto;height:56px;flex:none}
 .logo-tag{display:flex;align-items:center;gap:6px;white-space:nowrap;font-family:'Cormorant Garamond',Georgia,serif;font-size:11px;font-weight:600;font-style:italic;line-height:1;color:#0a2642;letter-spacing:.01em}
 .logo-tag::before,.logo-tag::after{content:"";width:10px;height:1.5px;background:linear-gradient(90deg,#f5b400,#e8541c)}
-@media(max-width:700px){.logo img{height:58px}.logo-tag{font-size:10px;gap:4px}.logo-tag::before,.logo-tag::after{width:8px}}
+@media(max-width:700px){.logo img{height:42px}.logo-tag{font-size:10px;gap:4px}.logo-tag::before,.logo-tag::after{width:8px}}
 nav.top .links{display:flex;gap:4px 16px;flex-wrap:wrap}
 nav.top .links a{color:var(--ink);text-decoration:none;font-weight:500;padding:6px 0}
 nav.top .links a:hover,nav.top .links a[aria-current]{color:var(--maroon)}
