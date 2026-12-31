@@ -158,8 +158,6 @@ def area(request, slug):
     area_levels = [(v, label) for v, label in LEVELS if v in level_values]
     i = [f for f, _ in FIELDS].index(field)
     tile = {"name": field, "slug": slug, "icon": content.FIELD_ICONS.get(field, ""), "colour": "fc%d" % (i % 8)}
-    ph = StudyAreaPhoto.objects.filter(field=field).exclude(photo="").first()
-    tile["photo"] = ph.photo_url if ph else ""  # the admin's Study area photo, in the header box (December 2026)
     others = [t for t in _field_tiles(Offering.objects.live()) if t["name"] != field]
     return _enquiry(request, "core/area.html", {
         "area": tile, "colleges": colleges,
