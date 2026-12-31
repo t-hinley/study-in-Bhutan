@@ -165,7 +165,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `prefers-reduced-motion` rules (don't add them back without asking). The admin pages keep theirs.
 - Home search card: "What would you like to study?" + level + Explore (no text search), under the slideshow (`.hsearch`, see Hero photo shape); the left side of the photo darker for reading the heading.
 - Study area page `/programs/<area slug>/` (`views.area`, `core/area.html`, `models.field_slug`/`field_from_slug`):
-  header panel (area icon in its colour, "Study <area> at N colleges in Bhutan, at <levels> level", fact chips with
+  header panel (words only: no icon or photo, decided December 2026, `.ahero--plain`; "Study <area> at N colleges in Bhutan, at <levels> level", fact chips with
   intakes), "Where you can study it" college cards (levels in this area, link to the college's website), "Enquire about <area>" (form with the area
   fixed, level choices = levels offered there, "Not sure yet" allowed), then "Other study areas" (centred: heading and cards, 4 a row, a part-filled row in the middle, `.aothers-band`, decided).
 - University and college pages (`core/institution.html`, `.ihero*`, `.icard`, `.smx*`, `.icta`): header panel (round
