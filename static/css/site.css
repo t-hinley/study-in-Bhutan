@@ -228,6 +228,7 @@ details p{margin:8px 0 0}
 .ftile-ask{background:radial-gradient(circle at 100% 0,rgba(234,90,22,.3),transparent 45%),radial-gradient(circle at 0 100%,rgba(255,255,255,.08),transparent 40%),linear-gradient(150deg,#14406e,#0a2642);border-color:transparent;--fc:#fff;--fc-soft:rgba(255,255,255,.14);overflow:hidden}
 .ftile-ask:hover,.ftile-ask:focus-within{border-color:transparent;box-shadow:0 16px 34px rgba(10,38,66,.3)}
 .ftile-ask .ftile-ico{background:var(--saf);color:#0a2642;box-shadow:0 6px 16px rgba(245,180,0,.35)}
+.ftile-ask h3{padding-right:64px}  /* no icon on this card (decided December 2026); clear of the Free pill */
 .ftile-ask h3 a{color:#fff}
 .ftile-ask .ftile-n{color:#dbe6f3;margin-bottom:10px}
 .fask-free{position:absolute;top:18px;right:18px;padding:3px 11px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
@@ -301,7 +302,7 @@ details p{margin:8px 0 0}
 .smx-cards li{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .smx-cards .ichips{margin:10px 0 0}
 @media(max-width:760px){.ahero-ico{width:72px;height:72px;border-radius:18px}.ahero-ico svg{width:38px;height:38px}.smx-wrap{display:none}.smx-cards{display:grid}}
-@media(max-width:600px){.ftile-ask .ftile-n{margin:0 0 8px}.fask-list{grid-column:2;margin:0 0 12px}.fask-btn{grid-column:1/-1}.fask-free{top:14px;right:14px}}
+@media(max-width:600px){.ftile-ask{grid-template-columns:minmax(0,1fr)}.ftile-ask .ftile-n{margin:0 0 8px}.fask-list{grid-column:1;margin:0 0 12px}.fask-btn{grid-column:1/-1}.fask-free{top:14px;right:14px}}
 
 /* ---- How applying works (home): step cards joined by arrows ---- */
 .how-kicker{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#b8650f}
