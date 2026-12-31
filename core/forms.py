@@ -51,7 +51,7 @@ class ResidenceSelect(forms.Select):
 
 class EnquiryForm(forms.ModelForm):
     """The enquiry form: on a study area page (the area is fixed, the student picks a level) and the general
-    "Ask a counsellor" page (area and level both optional). Programs aren't listed on the site (decided)."""
+    "Ask our team" page (area and level both optional). Programs aren't listed on the site (decided)."""
 
     website = forms.CharField(required=False, label="Leave this empty")  # honeypot: people never see it
     residence = forms.ChoiceField(label="Country of residence", widget=ResidenceSelect(attrs={"data-residence": ""}))

@@ -110,7 +110,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   served at `/programs/<area slug>/photo/` (`views.area_photo`, public). With a photo the card gets `has-photo`: the
   photo 150px across the top, the icon overlapping its lower edge (`.ftile-ph`); on phones the photo is the small square
   in place of the icon; no photo = the icon card. Then a maroon
-  "Not sure yet?" tile (redesigned: no icon (removed, decided December 2026), "Free" pill, two ticked points, full-width saffron "Ask a counsellor"
+  "Not sure yet?" tile (redesigned: no icon (removed, decided December 2026), "Free" pill, two ticked points, full-width saffron "Ask our team"
   button; `.ftile-ask`, `.fask-*`), and `_where.html` "Where you can study" (redesigned: a card per university with a 68px round logo, name, "9 colleges across
   Bhutan" (no town, decided: "9 colleges · Thimphu" read as if all were in Thimphu), its colleges as short-name chips, a filled "View university" button; `.fwhere*`). Used on the home
   page ("Choose a study area"; there "Where you can study" comes first, above the heading, and both headings are the same, a little smaller than other section headings, `#programs .hd h2, #programs .fwhere-t`, decided) and `/programs/` ("What would you like to study?", no line under the heading, decided; "Where you can study" comes first there too, above the tiles, with no heading: `no_heading` on the include, decided). 4 a row, 2 on tablets, one compact
@@ -246,7 +246,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   (switch "Can sign in" off: enquiries keep who handled them); you can't change your own access or switch yourself off;
   the last active administrator stays one. List: Name (initials badge, name, username under it; `sd-person`), Email, Access, Account, Two-step, Last signed in; filters
   Account and Access. Groups are not in the admin (access is set per person).
-- Enquiry form layout (`_apply_form.html` + `_apply_field.html`, `.eform`/`.fset`/`.fgrid`/`.fsend`; Ask a counsellor
+- Enquiry form layout (`_apply_form.html` + `_apply_field.html`, `.eform`/`.fset`/`.fgrid`/`.fsend`; Ask our team
   and each study area page): three groups, each a white card with an icon: "Your details" (Full name across, then
   Email and Country of citizenship, Country of residence and Mobile number), "What you'd like to study" (Study area,
   Study level, Highest qualification, English test and score), "Your question". Required boxes have a red star, the
@@ -450,7 +450,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - International students: its own page `/international-students/` (decided; was a home page section; `views.international`,
   `core/international.html`, url `core:international`, in the sitemap; 404 while the university is hidden). Header panel
   like the study area pages (globe icon, "International students", a line, chips Taught in English / IELTS 5.5 /
-  Applications usually March to May, "Ask a counsellor" and "Explore study areas"), then the four cards (`#intl`,
+  Applications usually March to May, "Ask our team" and "Explore study areas"), then the four cards (`#intl`,
   `.intl-*`) and the link card. Header photo (design B, decided from two mock-ups, December 2026): `IntlPhoto` (one row,
   migration 0025; admin "International students photo" under Settings opens it straight away, `IntlPhotoAdmin`,
   `admin/core/intlphoto/change_form.html`: a small copy of the header as live preview (`data-photo-editor`, `.ipx-*` in
@@ -467,7 +467,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   tab, the whole card is the link, no buttons). Also on the RUB university page, not on college pages. The address is
   `content.INTL_URLS` (by university slug); check RUB's page each year and update the summary if it changes.
 - Home closing call to action (`.cta2*`): a full-width orange strip (not a card, decided) with a layered mountain range along the bottom (decided: the old single outline looked too simple; an inline SVG `.cta2-mtn` in `home.html`, three ridges with soft fades (far white, nearer navy), snow on the far peaks, the tall peaks on the right away from the text, stretched to the band with `preserveAspectRatio="none"`), "Ready to
-  start your application?", a line, three ticked points (Free of charge, Documents checked, We apply with you) and one
+  start your application?", a line, two ticked points (Documents checked, We apply with you; "Free of charge" removed, decided December 2026) and one
   saffron "Explore study areas" button (full width on phones). Kept compact (decided): `.band.cta2` padding 28-48px, the footer columns 28-40px above and 22-32px below.
 - Logo (decided: the site owner's logo, December 2026; transparent pictures in `static/core/`): header (`base.html`
   `.logo`): the owner's new wide logo `logo-wide.webp` (December 2026: "Study in" orange, "BHUTAN" blue with the dzong in the B, a
@@ -502,4 +502,5 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
   offset underline; breadcrumbs muted, no underline, current page bold.
+- Button and page label "Ask our team" (decided December 2026: was "Ask a counsellor"; the general enquiry page `/apply/`, the "Not sure yet?" card, the International students page).
 - Plain, short wording; Australian English. Don't invent fees, deadlines or contact details: leave them empty.

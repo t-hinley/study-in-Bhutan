@@ -167,7 +167,7 @@ def area(request, slug):
 
 
 def apply(request):
-    """General enquiry ("Ask a counsellor"): study area and level are optional."""
+    """General enquiry ("Ask our team"): study area and level are optional."""
     live = Offering.objects.live()
     fields_used = set(live.values_list("field", flat=True))
     return _enquiry(request, "core/apply.html", {}, fields=[f for f, _ in FIELDS if f in fields_used],

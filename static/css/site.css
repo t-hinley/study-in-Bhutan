@@ -433,7 +433,7 @@ details p{margin:8px 0 0}
 /* Study areas page: the university card first, above the tiles, with no heading (decided). */
 .fwhere.fwhere-top{margin:0 0 28px}
 
-/* ---- Enquiry form in three groups (Ask a counsellor, study area pages) ---- */
+/* ---- Enquiry form in three groups (Ask our team, study area pages) ---- */
 .eform{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .fset{margin:0;padding:20px 22px 22px;border:1px solid var(--line);border-radius:16px;background:var(--bg);min-width:0}
 .fset legend{float:left;width:100%;display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:0 0 14px;border-bottom:1px dashed var(--line);font-size:18px;font-weight:800;color:var(--ink)}
@@ -448,7 +448,7 @@ details p{margin:8px 0 0}
 .fsend .note{margin:0;flex:1 1 300px;font-size:14.5px}
 .fsend .btn{height:50px;padding:0 26px;font-size:16.5px}
 .wrap.two .fgrid{grid-template-columns:minmax(0,1fr)}
-/* Study area page on wide screens: the form gets more room and two boxes a row (decided), like Ask a counsellor */
+/* Study area page on wide screens: the form gets more room and two boxes a row (decided), like Ask our team */
 @media(min-width:1001px){#enquire .wrap.two{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#enquire .wrap.two .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.fgrid{grid-template-columns:minmax(0,1fr)}.fset{padding:16px}.fsend .btn{width:100%;justify-content:center}}
 
