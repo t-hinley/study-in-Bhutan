@@ -474,7 +474,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Logo (decided: the site owner's logo, December 2026; transparent pictures in `static/core/`): header (`base.html`
   `.logo`): the owner's new wide logo `logo-wide.webp` (December 2026: "Study in" orange, "BHUTAN" blue with the dzong in the B, a
   graduation cap and the roof line; made transparent and cropped from the owner's picture, 600 × 221; 56px tall, 42px on phones;
-  alt "Study in Bhutan"; the round `logo-mark.webp` stays for the admin, sign-in pages and browser tab) with the tagline "Where
+  alt "Study in Bhutan"; the round `logo-mark.webp` stays for the admin and sign-in pages; the browser tab has the new logo's "B", see below) with the tagline "Where
   Knowledge Meets Happiness" under it, as on the printed logo (decided): navy (#0a2642) Cormorant Garamond italics, the printed logo's tagline font (self-hosted, OFL, 600 italic
   only, `fonts.css`; 11px, 10px on phones, decided) between two
   short saffron-to-orange lines; no "STUDY IN BHUTAN" text beside it (decided: the mark already says it).
@@ -492,7 +492,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   and, along the bottom, the mountains and dzong cut from the top-left logo of the owner's logo sheet (`login-dzong.webp`,
   faded to 28%, its foot fading into the cream; decided from three mock-ups), the round mark only (`logo-mark.webp`, no tagline or white tile, 100px, 84px on phones), a card
   with a crisp edge (clear border, tight shadow, 14px corners), "Back to Website" a white pill (`logo-full.webp` removed). Admin sidebar and site name: the circle mark. Browser tab:
-  `favicon-64.png`, phones `apple-touch-icon.png` (the mark on white). The old mountain `logo.svg` was removed.
+  `favicon-64.png` (the blue "B" with the dzong cut from the new logo, design A, decided December 2026: the full logo is unreadable at tab size; transparent around it), phones `apple-touch-icon.png` (the same "B" on white). The old mountain `logo.svg` was removed.
 - Footer (`base.html`, `.foot2*`, every public page): dark band with a saffron top edge; "STUDY IN BHUTAN" as text (no logo, decided) and a short line;
   "Explore" (Study areas, How to apply, Living here, Questions) and "Contact" (email, phone and address from
   `content.CONTACT`: `.env` BUSINESS_EMAIL / BUSINESS_PHONE / BUSINESS_ADDRESS, empty = the office's details from the
