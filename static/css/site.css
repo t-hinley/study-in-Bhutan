@@ -265,6 +265,11 @@ details p{margin:8px 0 0}
 .ahero-ico{display:grid;place-items:center;width:150px;height:150px;border-radius:24px;background:var(--fc-soft);color:var(--fc)}
 .ahero-ico svg{width:72px;height:72px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 :where(.ahero){--fc:var(--maroon);--fc-soft:var(--saf2)}
+/* With a Study area photo: the photo fills the box, the area's icon a small badge on its lower right corner. */
+.ahero-ico.has-photo{position:relative;background:var(--fc-soft)}
+.ahero-ico.has-photo img{width:100%;height:100%;object-fit:cover;border-radius:inherit;box-shadow:0 8px 20px rgba(10,38,66,.14)}
+.ahero-badge{position:absolute;right:-10px;bottom:-10px;display:grid;place-items:center;width:50px;height:50px;border-radius:14px;background:#fff;color:var(--fc);box-shadow:0 4px 12px rgba(10,38,66,.18)}
+.ahero-ico .ahero-badge svg{width:28px;height:28px}
 .ifacts .ifact-when{background:#e6eefa;color:var(--sky)}
 .ifact-when svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .aticks{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
@@ -299,7 +304,7 @@ details p{margin:8px 0 0}
 .smx-cards{display:none;list-style:none;margin:16px 0 0;padding:0;gap:10px}
 .smx-cards li{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .smx-cards .ichips{margin:10px 0 0}
-@media(max-width:760px){.ahero-ico{width:72px;height:72px;border-radius:18px}.ahero-ico svg{width:38px;height:38px}.smx-wrap{display:none}.smx-cards{display:grid}}
+@media(max-width:760px){.ahero-ico{width:72px;height:72px;border-radius:18px}.ahero-ico svg{width:38px;height:38px}.ahero-badge{width:30px;height:30px;border-radius:9px;right:-7px;bottom:-7px}.ahero-ico .ahero-badge svg{width:18px;height:18px}.smx-wrap{display:none}.smx-cards{display:grid}}
 @media(max-width:600px){.ftile-ask .ftile-n{margin:0 0 8px}.fask-list{grid-column:2;margin:0 0 12px}.fask-btn{grid-column:1/-1}.fask-free{top:14px;right:14px}}
 
 /* ---- How applying works (home): step cards joined by arrows ---- */

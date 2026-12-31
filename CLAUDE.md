@@ -109,7 +109,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   (`models.validate_photo`, Pillow check), random name in `area-photos/`, old file removed when replaced or removed;
   served at `/programs/<area slug>/photo/` (`views.area_photo`, public). With a photo the card gets `has-photo`: the
   photo 150px across the top, the icon overlapping its lower edge (`.ftile-ph`); on phones the photo is the small square
-  in place of the icon; no photo = the icon card. Then a maroon
+  in place of the icon; no photo = the icon card. The same photo fills the header box of that area's own page (`/programs/<slug>/`, `.ahero-ico.has-photo`, the icon as a small white badge on its lower right corner; fixed December 2026: the page kept showing the icon); no photo = the icon. Then a maroon
   "Not sure yet?" tile (redesigned: saffron icon, "Free" pill, two ticked points, full-width saffron "Ask a counsellor"
   button; `.ftile-ask`, `.fask-*`), and `_where.html` "Where you can study" (redesigned: a card per university with a 68px round logo, name, "9 colleges across
   Bhutan" (no town, decided: "9 colleges · Thimphu" read as if all were in Thimphu), its colleges as short-name chips, a filled "View university" button; `.fwhere*`). Used on the home
