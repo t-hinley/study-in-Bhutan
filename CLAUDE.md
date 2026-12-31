@@ -373,9 +373,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).
-- Home "How applying works" (`#how`, `.hsteps`/`.hstep`): no label above the heading (decided), four step cards
-  (`content.STEPS`; icon by position, no "Step N" pill (removed, decided; the `<ol>` keeps the order), the last icon filled maroon) joined by arrows on wide screens; no buttons
-  or text under the steps (decided: "Choose a study area" and "Not sure yet? Ask us" removed). Stacks on phones.
+- Home "How applying works" (`#how`, `.hsteps`/`.hstep`): no label above the heading (decided), four steps
+  (`content.STEPS`; icon by position, no "Step N" pill (removed, decided; the `<ol>` keeps the order)) as a timeline (design A, decided December 2026: no cards): big round navy
+  icons with yellow symbols joined by a dashed line, the words centred under each, the last icon orange; two a row with no line under 1000px; on phones the line runs down the left with the words beside each icon. No buttons
+  or text under the steps (decided: "Choose a study area" and "Not sure yet? Ask us" removed).
 - Home "Living in Bhutan" (`#living`, `.lv-*`): kicker "Before you arrive", three info cards with icons (Where you
   live, Student visa, Money; icons design B, decided December 2026: a hostel building, a passport with a globe and
   banknotes, white in a coloured circle with a light ring, orange / blue / green, `.lv-ico-c`, `.lv-ico--home/visa/money`) beside a "Rough monthly costs" card (maroon header "Per month, in <currency name>"; "Show in"
@@ -465,7 +466,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   ways to study, entry requirements (IELTS 5.5), how to apply (March to May, US$100 fee, documents, insurance),
   tuition fees as rules only (SAARC 1.5 times, others three times the government scholarship rate; no amounts, decided:
   amounts change yearly)), then a maroon link card to that page (`_intl_link.html`, the university's round logo, new
-  tab, the whole card is the link, no buttons). Also on the RUB university page, not on college pages. The address is
+  tab, the whole card is the link; a white "Visit website" pill with an arrow on the right, yellow on hover, full width under the text on phones (design A, decided December 2026: was a small yellow icon), `.intl-go`). Also on the RUB university page, not on college pages. The address is
   `content.INTL_URLS` (by university slug); check RUB's page each year and update the summary if it changes.
 - Home closing call to action (`.cta2*`): a full-width orange strip (not a card, decided) with a layered mountain range along the bottom (decided: the old single outline looked too simple; an inline SVG `.cta2-mtn` in `home.html`, three ridges with soft fades (far white, nearer navy), snow on the far peaks, the tall peaks on the right away from the text, stretched to the band with `preserveAspectRatio="none"`), "Ready to
   start your application?", a line, two ticked points (Documents checked, We apply with you; "Free of charge" removed, decided December 2026) and one
@@ -500,8 +501,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `content.SOCIAL` from `.env` SOCIAL_FACEBOOK / SOCIAL_INSTAGRAM / SOCIAL_TIKTOK / SOCIAL_YOUTUBE (https addresses only)
   and SOCIAL_WHATSAPP (a number, linked as wa.me); new tab; only those set are shown, none set = no "Follow us") with saffron headings and icons; links without underline until hovered; a
   bottom bar with the copyright ("© <year> Study in Bhutan"; no "Not an official ..." line, removed, decided), Privacy and Back to top.
+- College link icons (design A, decided December 2026): "What you can study", "Explore programs on the <label> website" and the college cards' "Programs on the <label> website" have their arrow in a small round badge (`.bico-b`; see-through white on a filled button, yellow on a white button and on card links; a diagonal arrow for the outside links instead of the box-and-arrow icon, a down arrow for "What you can study", `.bico-down`).
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
   offset underline; breadcrumbs muted, no underline, current page bold.
-- Button and page label "Ask our team" (decided December 2026: was "Ask a counsellor"; the general enquiry page `/apply/`, the "Not sure yet?" card, the International students page).
+- Button and page label "Ask our team" (decided December 2026: was "Ask a counsellor"; the general enquiry page `/apply/`, the "Not sure yet?" card, the International students page; the Rough monthly costs note "ask our team for current figures" and the sample FAQ, December 2026).
 - Plain, short wording; Australian English. Don't invent fees, deadlines or contact details: leave them empty.

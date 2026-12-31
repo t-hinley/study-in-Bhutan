@@ -102,9 +102,9 @@ bottom of a slide's photo or video.{% endcomment %}
         {% for code, sym, name in cur_options %}<button type="button" class="lv-cur-b" data-cur="{{ code }}" data-cur-label="{{ name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" title="{{ name }}">{{ code }}</button>{% endfor %}
       </div>{% endif %}
       <ul class="lv-rows">{% for c in costs %}<li><span>{{ c.item }}</span><b>{% for code, sym, amt in c.amounts %}<span class="lv-amt" data-amt="{{ code }}"{% if not forloop.first %} hidden{% endif %}>{{ sym }} {{ amt }}</span>{% endfor %}</b></li>{% endfor %}</ul>
-      <p class="lv-note">A guide only. Prices differ between towns and colleges; ask your counsellor for current figures.
+      <p class="lv-note">A guide only. Prices differ between towns and colleges; ask our team for current figures.
         <span class="lv-rate" data-cur-rate hidden>Converted from Nu. at the rates of {{ cur_when|date:"j M Y" }}, rounded. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></span></p>
-      {% else %}<p class="lv-note">Ask your counsellor for current living costs.</p>{% endif %}
+      {% else %}<p class="lv-note">Ask our team for current living costs.</p>{% endif %}
     </div>
   </div>
 </div></section>
