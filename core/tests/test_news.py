@@ -103,3 +103,12 @@ class NewsHeaderTests(TestCase):
         r = self.client.get(reverse("admin:core_newsphoto_changelist"))
         self.assertEqual(r.status_code, 302)
         self.assertContains(self.client.get(r["Location"]), "Photo on the News &amp; events page")
+
+
+class WhyMenuNoFaqTests(TestCase):
+    """FAQ has its own top menu item, so the Why Bhutan dropdown doesn't repeat it (December 2026, decided)."""
+
+    def test_why_bhutan_has_no_faq_link(self):
+        from core import menu
+        why = next(s for s in menu.sections() if s["slug"] == "why-bhutan")
+        self.assertNotIn("FAQ", [link.title for link in why["links"]])
