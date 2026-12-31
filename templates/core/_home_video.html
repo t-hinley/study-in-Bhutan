@@ -1,52 +1,35 @@
-{% load static %}{% comment %}Home page video (admin "Home page video"; on the right of the Why choose Bhutan headings, design B).
-Design (decided): it must read as a video at first glance: a rounded frame with our cover, a "Video" badge
-(red dot) top left, a saffron play button with "Play video" under it, the title, and a player-style bar
-along the bottom (play icon, track, 0:00, sound and full-screen icons; decoration only). Two sources (both kept, decided):
-- Uploaded video: our own player (site.js data-vplayer). Without JavaScript the browser's own player shows.
-- YouTube link (added December 2026): nothing loads from YouTube until play is pressed; site.js then puts YouTube's
-  privacy-enhanced player (youtube-nocookie.com, an iframe; no YouTube script) in the frame. Without JavaScript the
-  link opens the video on YouTube in a new tab. No pause panel (YouTube's player has its own controls).
+{% comment %}Home page video (admin "Home page video"; on the right of the Why choose Bhutan headings, design B).
+No cover (decided December 2026: the owner asked for the real player straight away; the old cover picture, "Video"
+badge, play button and player-style bar were removed, and so was the admin "Cover picture"). Three sources:
+- Uploaded video: the browser's own player, its first frame showing (preload metadata); our pause/end panel
+  (site.js data-vplayer): Resume / Watch from the start, or Watch again.
+- YouTube link: YouTube's privacy-enhanced player (youtube-nocookie.com, an iframe, no YouTube script) with its own
+  thumbnail; loaded lazily, YouTube sets no cookies until it plays.
+- Facebook link: Facebook's plain video player (an iframe, no Facebook script); it loads with the page.
 - Video courtesy (optional): "Video courtesy: <name>" under the frame, any source; plus an optional
-  "YouTube channel" link (`channel_url`, new tab).
-- Facebook link: nothing loads from Facebook until play is pressed; site.js then loads Facebook's video player
-  (data-fbvideo) and covers Facebook's suggestions with our own panel when it is paused or ends. Without JavaScript
-  the link opens the video on Facebook in a new tab.
-Pause and end panels (both sources): Resume / Watch from the start, or Watch again. Nothing else is suggested.{% endcomment %}
+  "YouTube channel" link (`channel_url`, new tab).{% endcomment %}
 <figure class="whyvid">
   <div class="whyvid-ring">
   {% if video.source == "upload" %}
   <div class="whyvid-frame" data-vplayer>
-    <video src="{{ video.video_url }}" poster="{% if video.cover_url %}{{ video.cover_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" controls preload="none" playsinline{% if video.title %} aria-label="{{ video.title }}"{% endif %}></video>
-    <button type="button" class="whyvid-cover" data-vstart>
-  {% elif video.source == "youtube" %}
-  <div class="whyvid-frame" data-ytplayer>
-    <a class="whyvid-cover" href="{{ video.youtube_url }}" target="_blank" rel="noopener noreferrer" data-ytvideo="{{ video.youtube_embed }}" data-yttitle="{{ video.title|default:'Video' }}">
-  {% else %}
-  <div class="whyvid-frame" data-fbplayer>
-    <a class="whyvid-cover" href="{{ video.facebook_url }}" target="_blank" rel="noopener noreferrer" data-fbvideo="{{ video.embed_url }}" data-fbhref="{{ video.facebook_url }}" data-fbtitle="{{ video.title|default:'Video' }}">
-  {% endif %}
-      <img src="{% if video.cover_url %}{{ video.cover_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="" loading="lazy" width="1280" height="720">
-      <span class="whyvid-shade" aria-hidden="true"></span>
-      <span class="whyvid-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-      <span class="whyvid-badge" aria-hidden="true"><i></i>Video</span>
-      <span class="whyvid-cta" aria-hidden="true">Play video</span>
-      <span class="whyvid-info" aria-hidden="true">{% if video.title %}<b>{{ video.title }}</b>{% endif %}</span>
-      <span class="whyvid-bar" aria-hidden="true">
-        <svg class="whyvid-bi" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
-        <span class="whyvid-track"><i></i></span>
-        <span class="whyvid-clock">0:00</span>
-        <svg class="whyvid-bi whyvid-bo" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
-        <svg class="whyvid-bi whyvid-bo" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-      </span>
-      <span class="sr">Play the video{% if video.title %}: {{ video.title }}{% endif %}{% if video.source == "facebook" %}, plays from Facebook{% elif video.source == "youtube" %}, plays from YouTube{% endif %}</span>
-  {% if video.source == "upload" %}</button>{% else %}</a>{% endif %}
+    <video src="{{ video.video_url }}#t=0.1" controls preload="metadata" playsinline{% if video.title %} aria-label="{{ video.title }}"{% endif %}></video>
     <div class="whyvid-panel" data-vpanel hidden>
       <p class="whyvid-ptitle" data-vpanel-title>Paused</p>
       <button type="button" class="whyvid-pbtn" data-vresume><span class="whyvid-play whyvid-play--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><span data-vresume-text>Resume</span></button>
       <button type="button" class="whyvid-plink" data-vrestart><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg>Watch from the start</button>
     </div>
   </div>
+  {% elif video.source == "youtube" %}
+  <div class="whyvid-frame">
+    <iframe src="{{ video.youtube_embed }}" title="{{ video.title|default:'Video' }}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </div>
+  {% else %}
+  <div class="whyvid-frame">
+    <iframe src="{{ video.embed_url }}" title="{{ video.title|default:'Video' }}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+  </div>
+  {% endif %}
+  </div>
+  {% if video.title %}<figcaption class="whyvid-title">{{ video.title }}</figcaption>{% endif %}
   {% if video.courtesy or video.channel_url %}<p class="whyvid-credit">{% if video.courtesy %}<span>Video courtesy: {{ video.courtesy }}</span>{% endif %}
     {% if video.channel_url %}<a class="whyvid-chan" href="{{ video.channel_url }}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>YouTube channel<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}</p>{% endif %}
   {% if video.source == "youtube" %}<p class="whyvid-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Plays from YouTube, which may set its own cookies once it plays.</p>

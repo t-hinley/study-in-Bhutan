@@ -975,6 +975,7 @@ def clean_youtube_channel_url(url):
 
 
 def cover_path(instance, filename):
+    # The home page video's cover picture was removed (migration 0032); kept because older migrations name it.
     return f"covers/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
 
 
@@ -1014,7 +1015,6 @@ class HomeVideo(models.Model):
     channel_url = models.URLField("YouTube channel link", max_length=300, blank=True,
                                   help_text="Optional: shown under the video as a link to the channel.")
     title = models.CharField(max_length=80, blank=True, default="See student life in Bhutan")
-    cover = models.ImageField(upload_to=cover_path, blank=True, validators=[validate_logo], verbose_name="Cover picture")
     show_on_website = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -1081,29 +1081,23 @@ class HomeVideo(models.Model):
         """YouTube's privacy-enhanced player (no cookies until play), started by the visitor's click; rel=0 keeps the
         end suggestions to the same channel."""
         vid = self.youtube_url.rsplit("v=", 1)[-1] if self.youtube_url else ""
-        return ("https://www.youtube-nocookie.com/embed/%s?autoplay=1&rel=0&playsinline=1" % vid) if vid else ""
+        return ("https://www.youtube-nocookie.com/embed/%s?rel=0&playsinline=1" % vid) if vid else ""
 
     @property
     def embed_url(self):
         from urllib.parse import urlencode
         return "https://www.facebook.com/plugins/video.php?" + urlencode(
-            {"href": self.facebook_url, "show_text": "false", "autoplay": "true", "width": "1280"})
+            {"href": self.facebook_url, "show_text": "false", "width": "1280"})
 
-    @property
-    def cover_url(self):
-        if not self.cover:
-            return ""
-        version = os.path.splitext(os.path.basename(self.cover.name))[0][:8]
-        return reverse("core:home_video_cover") + "?v=" + version
 
 
 @receiver(models.signals.pre_save, sender="core.HomeVideo")
 def _remove_old_cover(sender, instance, **kwargs):
-    """A replaced or removed cover picture or video file is deleted from the disk."""
+    """A replaced or removed video file is deleted from the disk."""
     if not instance.pk:
         return
-    old = HomeVideo.objects.filter(pk=instance.pk).values("cover", "video_file").first() or {}
-    for name in ("cover", "video_file"):
+    old = HomeVideo.objects.filter(pk=instance.pk).values("video_file").first() or {}
+    for name in ("video_file",):
         f = getattr(instance, name)
         if old.get(name) and old[name] != (f.name if f else ""):
             try:
