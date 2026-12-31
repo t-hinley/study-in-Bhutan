@@ -127,3 +127,13 @@ class NoCantFindBandTests(TestCase):
             self.assertNotContains(r, "class=\"gask", msg_prefix=url)
             self.assertNotContains(r, "find what you need", msg_prefix=url)
             self.assertNotContains(r, "find your answer", msg_prefix=url)
+
+
+class FindWhatYouNeedTests(TestCase):
+    """Home "Find what you need" has the study area search and Scholarships only (December 2026, decided)."""
+
+    def test_no_educational_tours_card(self):
+        html = self.client.get("/").content.decode()
+        box = html[html.index('class="band gfind"'):html.index('id="why"')]
+        self.assertIn("Scholarships", box)
+        self.assertNotIn("Educational tours", box)

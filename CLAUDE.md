@@ -94,7 +94,7 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   (`content.PILLARS`, `.gpil`/`.gpc`: navy icon square with yellow line icon, title, line, Learn more; Visa & immigration
   opens the Visa and immigration page once it is live, else Plan & apply; 3 a row, 2 on tablets, 1 on phones); "Find
   what you need" (`.gfind`): the study area search (moved here from the old `.hsearch` card under the slideshow, same
-  form and `data-search-enter`), Scholarships & the education system, Educational tours; no "Useful information" / "Plan your studies" row (removed, decided December 2026); then Why choose Bhutan, Choose a study area, How applying works, Living in Bhutan as before; then
+  form and `data-search-enter`) and Scholarships & the education system, two a row, one column under 1000px (no Educational tours card, removed December 2026, decided: it is in the top menu); no "Useful information" / "Plan your studies" row (removed, decided December 2026); then Why choose Bhutan, Choose a study area, How applying works, Living in Bhutan as before; then
   "Information for everyone" (`.gaud-*`: Students, Institutions & agents, Tour & exchange groups), "Colleges in
   Bhutan" (renamed from Institutions in Bhutan, no "Where you can study" label above it, decided December 2026; round
   logos of the colleges shown on the website, not a university that runs colleges, e.g. RUB (decided December 2026),
