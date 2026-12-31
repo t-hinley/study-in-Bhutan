@@ -1,4 +1,4 @@
-{% comment %}Enquiry form (Ask a counsellor and each study area page), in three groups: Your details, What you'd like to study, Your question. Required boxes have a red star; the rest say "Optional".{% endcomment %}
+{% comment %}Enquiry form (Ask our team and each study area page), in three groups: Your details, What you'd like to study, Your question. Required boxes have a red star; the rest say "Optional".{% endcomment %}
 <form class="form eform" method="post" novalidate>
   {% csrf_token %}
   {% if form.non_field_errors %}<div class="err full" role="alert">{{ form.non_field_errors }}</div>{% endif %}
