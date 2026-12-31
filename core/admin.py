@@ -8,7 +8,7 @@ from django.utils.html import format_html
 
 from .admin_lists import FilterBarMixin
 from . import airtable
-from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, Document, Enquiry, Faq, HomePhoto, HomeSlide, HomePromo, HomeVideo, Institution, IntlPhoto, Offering,
+from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, MenuLink, Document, Enquiry, Faq, HomePhoto, HomeSlide, HomePromo, HomeVideo, Institution, IntlPhoto, Offering,
                      StudyAreaPhoto,
                      ReportDownload)
 
@@ -682,6 +682,36 @@ class CostItemForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         for f in self.fields.values():
             f.help_text = ""
+
+
+class MenuLinkForm(forms.ModelForm):
+    """A link in the top menu's Programme dropdown: text and address, examples as placeholders, no help lines."""
+
+    class Meta:
+        model = MenuLink
+        fields = ("title", "url", "is_active", "sort_order")
+        widgets = {
+            "title": forms.TextInput(attrs={"placeholder": "For example DGI Summer Programme"}),
+            "url": forms.TextInput(attrs={"placeholder": "For example https://summerprogramme.dgi.edu.bt/", "inputmode": "url"}),
+            "sort_order": forms.NumberInput(attrs={"min": 0}),
+        }
+        help_texts = {"url": ""}
+
+
+@admin.register(MenuLink)
+class MenuLinkAdmin(FilterBarMixin, admin.ModelAdmin):
+    """The top menu's "Programme" dropdown (decided December 2026): one row per link, cards page
+    `admin/core/menulink/change_form.html` (Link text, Link address; side panel Show on website, Order in lists, Save)."""
+    form = MenuLinkForm
+    change_form_template = "admin/core/menulink/change_form.html"
+    list_display = ("title", "url", "sort_order", "is_active")
+    list_editable = ("sort_order", "is_active")
+    search_fields = ("title", "url")
+    list_tabs = (("All", {}, ""), ("Shown", {"is_active__exact": "1"}, ""), ("Hidden", {"is_active__exact": "0"}, ""))
+    list_title = "Programme menu"
+    list_subtitle = "Links in the top menu's Programme dropdown"
+    search_placeholder = "Search links…"
+    add_label = "Add link"
 
 
 @admin.register(CostItem)

@@ -1,6 +1,6 @@
 from django.conf import settings
 
-from .content import CONTACT, SOCIAL, SUMMER_URL
+from .content import CONTACT, SOCIAL
 
 
 def _asset_version():
@@ -16,11 +16,17 @@ def _asset_version():
 ASSET_V = _asset_version()
 
 
+def _menu_links():
+    """The top menu's Programme dropdown (admin "Programme menu"); called only when a page draws the menu."""
+    from .models import MenuLink
+    return list(MenuLink.objects.filter(is_active=True))
+
+
 def site(request):
     return {
         "contact": CONTACT,
         "social": SOCIAL,
-        "summer_url": SUMMER_URL,
+        "menu_links": _menu_links,
         "site_url": settings.SITE_URL.rstrip("/") or request.build_absolute_uri("/").rstrip("/"),
         "asset_v": ASSET_V,
         "staff_idle_seconds": settings.STAFF_IDLE_SECONDS,

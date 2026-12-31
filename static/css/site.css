@@ -75,6 +75,22 @@ nav.top .links{gap:4px 30px}
 nav.top .links a{font-weight:600;font-size:17px;color:#3b2a2e;padding:8px 0}
 nav.top .btn.sm{white-space:nowrap}
 @media(max-width:1400px){nav.top .links{column-gap:22px}}
+/* "Programme" dropdown in the top menu (decided December 2026; links from the admin's "Programme menu"): the label looks
+   like the other links with a small chevron; its list is a white card under it. Opens on hover or keyboard focus, and
+   by clicking the label (site.js .is-open). */
+.navdd{position:relative;display:flex}
+.navdd-btn{display:inline-flex;align-items:center;gap:5px;padding:8px 0;border:0;background:none;font:inherit;font-weight:600;font-size:17px;color:#3b2a2e;cursor:pointer}
+.navdd-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.navdd-btn:hover,.navdd.is-open .navdd-btn{color:var(--maroon)}
+.navdd-btn:focus-visible{outline:2px solid var(--maroon);outline-offset:3px;border-radius:4px}
+.navdd-menu{position:absolute;top:100%;left:-14px;z-index:30;min-width:240px;margin-top:6px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(16,28,46,.16);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s,transform .15s,visibility .15s}
+.navdd-menu::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
+.navdd:hover .navdd-menu,.navdd:focus-within .navdd-menu,.navdd.is-open .navdd-menu{opacity:1;visibility:visible;transform:none}
+.navdd:hover .navdd-btn svg,.navdd.is-open .navdd-btn svg{transform:rotate(180deg)}
+.navdd.is-shut .navdd-menu,.navdd.is-shut:hover .navdd-menu,.navdd.is-shut:focus-within .navdd-menu{opacity:0;visibility:hidden;transform:translateY(-4px)}
+.navdd.is-shut:hover .navdd-btn svg{transform:none}
+nav.top .links .navdd-menu a{display:block;padding:10px 12px;border-radius:9px;font-size:16px;font-weight:600;white-space:nowrap;color:var(--ink)}
+nav.top .links .navdd-menu a:hover,nav.top .links .navdd-menu a:focus-visible{background:var(--saf2);color:var(--maroon)}
 @media(max-width:700px){.tstrip{display:none}}
 /* Menu button for small screens (decided): logo on the left, then the button and Apply now on the right; the links open
    as a panel under the header. Only with JavaScript (nav.top.has-menu); without it the links stay a scrolling row. */
@@ -97,6 +113,15 @@ nav.top .btn.sm{white-space:nowrap}
   nav.top.has-menu .links a{padding:12px 14px;border-radius:10px;font-size:17px}
   nav.top.has-menu .links a:hover{background:var(--saf2)}
   nav.top.has-menu .links a[aria-current]{box-shadow:inset 3px 0 var(--saf);background:#fffaf4}
+  /* In the folded menu the Programme links open under its label (click), indented. */
+  nav.top.has-menu .navdd{flex-direction:column}
+  nav.top.has-menu .navdd-btn{justify-content:space-between;width:100%;padding:12px 14px;border-radius:10px;text-align:left}
+  nav.top.has-menu .navdd-btn:hover{background:var(--saf2)}
+  nav.top.has-menu .navdd-menu{position:static;display:none;min-width:0;margin:0 0 4px 14px;padding:0 0 0 10px;border:0;border-left:2px solid var(--line);border-radius:0;box-shadow:none;opacity:1;visibility:visible;transform:none;transition:none}
+  nav.top.has-menu .navdd.is-open .navdd-menu{display:block}
+  nav.top.has-menu .navdd:hover .navdd-btn svg{transform:none}
+  nav.top.has-menu .navdd.is-open .navdd-btn svg{transform:rotate(180deg)}
+  nav.top.has-menu .links .navdd-menu a{white-space:normal}
 }
 /* hero */
 .hero{position:relative;background:#0a1a2c;overflow:hidden}
@@ -541,6 +566,9 @@ details p{margin:8px 0 0}
    the photo clear, with no shading over it (decided; the words have a soft shadow), the title and text near the top, the small label bottom left and a white button bottom right (decided); the whole banner is the link, and on hover only the button
    changes (saffron; decided: the photo and words stay as they are). */
 .whypromo{position:relative;display:flex;overflow:hidden;border-radius:22px;min-height:clamp(200px,18vw,250px);color:#fff;text-decoration:none;box-shadow:0 10px 26px rgba(10,38,66,.14);isolation:isolate}
+/* Taller beside the headings (December 2026: the headings' + buttons made their column taller, so the banner fills the
+   space above the video; with the video, wide screens only). */
+@media(min-width:1001px){.whyside:has(.whyvid) .whypromo{min-height:clamp(300px,26vw,340px)}}
 .whypromo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .whypromo b,.whypromo-text{text-shadow:0 1px 3px rgba(0,0,0,.75),0 2px 14px rgba(0,0,0,.5)}
 .whypromo-in{display:flex;flex-direction:column;gap:16px;box-sizing:border-box;flex:1;min-width:0;padding:20px 22px 18px 26px}

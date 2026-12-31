@@ -1837,3 +1837,44 @@ class HomePromoTests(HomeSlideTests):
         self.client.force_login(User.objects.get(username="boss"))
         self.client.post(url, {**{k: v for k, v in data.items() if k not in ("photo", "show_on_website")}, "photo-clear": "on"})
         self.assertFalse(os.path.exists(path))
+
+
+@override_settings(STORAGES=STATIC)
+class ProgrammeMenuTests(TestCase):
+    """Top menu "Programme" dropdown: links from the admin's "Programme menu" (MenuLink)."""
+
+    def test_migration_adds_dgi_summer_programme(self):
+        from core.models import MenuLink
+        link = MenuLink.objects.get()
+        self.assertEqual((link.title, link.url, link.is_active), ("DGI Summer Programme", "https://summerprogramme.dgi.edu.bt/", True))
+
+    def test_menu_shows_shown_links_in_order(self):
+        from core.models import MenuLink
+        MenuLink.objects.create(title="Winter school", url="https://example.com/winter", sort_order=5)
+        MenuLink.objects.create(title="Hidden one", url="https://example.com/hidden", is_active=False)
+        MenuLink.objects.create(title="Our page", url="/international-students/", sort_order=50)
+        html = self.client.get("/").content.decode()
+        self.assertIn('class="navdd-btn" aria-expanded="false" aria-controls="navdd-programme">Programme', html)
+        self.assertNotIn("Hidden one", html)
+        self.assertLess(html.index("Winter school"), html.index("DGI Summer Programme"))
+        self.assertIn('<a href="https://summerprogramme.dgi.edu.bt/" target="_blank" rel="noopener noreferrer">DGI Summer Programme', html)
+        self.assertIn('<a href="/international-students/">Our page</a>', html)
+
+    def test_no_links_no_menu(self):
+        from core.models import MenuLink
+        MenuLink.objects.update(is_active=False)
+        self.assertNotContains(self.client.get("/"), "navdd")
+
+    def test_admin_adds_link_and_checks_address(self):
+        from django.contrib.auth.models import User
+
+        from core.models import MenuLink
+        self.client.force_login(User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1"))
+        add = reverse("admin:core_menulink_add")
+        self.assertContains(self.client.get(add), "Link address")
+        bad = self.client.post(add, {"title": "Bad", "url": "javascript:alert(1)", "sort_order": 1, "is_active": "on"})
+        self.assertContains(bad, "Enter a full address starting with https://")
+        ok = self.client.post(add, {"title": "Short courses", "url": "https://example.com/short", "sort_order": 20, "is_active": "on"})
+        self.assertEqual(ok.status_code, 302)
+        self.assertTrue(MenuLink.objects.filter(title="Short courses").exists())
+        self.assertContains(self.client.get(reverse("admin:core_menulink_changelist")), "Short courses")
