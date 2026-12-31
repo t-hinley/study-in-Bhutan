@@ -66,7 +66,10 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   only the section's links, three columns (the peach box with its icon, line and "See all" was removed,
   December 2026, decided; the section pages stay, linked from the home page cards); the panel hangs from the
   bottom of the header, full width of the page column; the items take the header row's height so the mouse can move
-  down into it; same `data-navdd` code in `site.js`; folded menu (1240px and under): the links open indented under each
+  down into it; same `data-navdd` code in `site.js`; on wide screens (1241px and up) a dropdown closes when the pointer
+  leaves it or moves onto another menu item, even after its label or a link was clicked (fixed December 2026:
+  Educational tours stayed open after its link opened another website in a new tab, because the clicked link kept
+  focus); keyboard focus still keeps it open; folded menu (1240px and under): the links open indented under each
   section, no lines). Links come from `core/menu.py` `sections()` (`gate_menu` in the context processor, lazy):
   built-in pages per section (`_builtin`: e.g. Study areas, each university, International students; How applying
   works, Contact us; Cost of living; Educational tours = the admin's "Programme menu" links (the old Programme
