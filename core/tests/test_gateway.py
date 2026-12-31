@@ -78,8 +78,7 @@ class GatewayHomeTests(TestCase):
         html = self.client.get("/").content.decode()
         for title, *_ in content.PILLARS:
             self.assertIn(title.replace("&", "&amp;"), html)
-        self.assertIn("Cost of living", html)  # built-in, always there
-        self.assertNotIn(">Insurance</a>", html)  # page not written yet
+        self.assertNotIn("Plan your studies", html)  # "Useful information" row removed
         self.assertIn("Partner with Study in Bhutan", html)
 
 

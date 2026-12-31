@@ -33,29 +33,20 @@ def home(request):
 
 
 def _gateway():
-    """Home page parts for the gateway design (option A, December 2026): the six service cards, the "Useful
-    information" row (only pages that are on the website, or built-in ones) and the logos of the colleges."""
+    """Home page parts for the gateway design (option A, December 2026): the six service cards and the logos of the
+    colleges."""
     from .menu import page_url
-
-    def target(fallback):
-        anchor = fallback.split("#", 1)
-        return reverse("core:" + anchor[0]) + ("#" + anchor[1] if len(anchor) > 1 else "")
 
     pillars = []
     for title, line, section, slug in content.PILLARS:
         url = (page_url(slug) if slug else "") or reverse("core:section", args=[section])
         icon = content.GATE_ICONS[content.PILLAR_ICONS.get(title, section)]
         pillars.append({"title": title, "line": line, "url": url, "icon": icon})
-    useful = []
-    for label, icon, slug, fallback in content.USEFUL:
-        url = (page_url(slug) if slug else "") or (target(fallback) if fallback else "")
-        if url:
-            useful.append({"label": label, "url": url, "icon": content.GATE_ICONS[icon]})
     # Colleges only: a university that runs colleges (e.g. RUB) is left out (decided December 2026).
     partners = list(Institution.objects.filter(show_on_website=True, colleges__isnull=True).distinct()
                     .order_by("parent_id", "sort_order", "name"))
     from .models import NewsItem, StudentStory
-    return {"pillars": pillars, "useful": useful, "partners": partners,
+    return {"pillars": pillars, "partners": partners,
             "home_news": NewsItem.objects.news()[:3], "home_events": NewsItem.objects.upcoming_events()[:3],
             "home_stories": StudentStory.live()[:3],
             "partner_url": reverse("core:section", args=["partner-with-us"])}

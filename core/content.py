@@ -158,16 +158,3 @@ PILLARS = [
 ]
 PILLAR_ICONS = {"Visa & immigration": "visa"}
 
-# Home "Useful information" row: (label, icon, information page slug, built-in fallback or ""). Shown only when the
-# page is on the website, or there is a fallback.
-USEFUL = [
-    ("Education system", "system", "education-system", ""),
-    ("Scholarships", "scholarship", "scholarships", ""),
-    ("How to apply", "plan-and-apply", "", "home#how"),
-    ("Admission requirements", "requirements", "admission-requirements", ""),
-    ("Student visa", "visa", "visa-and-immigration", ""),
-    ("Accommodation", "student-life", "accommodation", ""),
-    ("Transport", "transport", "transport", ""),
-    ("Insurance", "insurance", "insurance", ""),
-    ("Cost of living", "cost", "", "home#living"),
-]
