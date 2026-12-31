@@ -392,9 +392,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   browser supports it. No buttons or links in this section (decided). One column under 900px.
 - Home "Why choose Bhutan" (`#why`): the intro (the owner's text, December 2026: four short paragraphs in
   `.lead.why-intro`, from "In Bhutan, the lesson doesn't end at the classroom window." to "Study in Bhutan."), then design B (decided from two mock-ups, December 2026: the
-  points' paragraphs removed, headings only): each heading (`content.WHY` titles, seven since "Affordable tuition fees" was added first, December 2026; the texts stay in `content.py`,
-  unused) with a yellow line icon on a navy square (`content.WHY_ICONS`, `.whyb-ic`), between thin lines (`.whyb`,
-  `.whyb-list` in `site.css`). Full screen: "Why choose Bhutan" and the intro across the full width (decided, December 2026:
+  points' paragraphs removed, headings only): each heading (`content.WHY` titles, seven since "Affordable tuition fees" was added first, December 2026) with a yellow line icon on a navy square (`content.WHY_ICONS`, `.whyb-ic`). Each heading opens to
+  its paragraph (dropdown design B, decided December 2026: a white card with a round + button; open, the card turns cream with an orange
+  left edge and the button orange with a minus (not a cross, decided); all start closed and opening one closes the others, `<details name="why">`;
+  `.whyd*` in `site.css`; the Affordable tuition fees text is from RUB's international students page, no amounts). Full screen: "Why choose Bhutan" and the intro across the full width (decided, December 2026:
   a narrow intro column left too much space above and below the video), then the seven headings on the left and the video
   on the right in the middle of their height (`.whyb.has-video`, grid areas "h h" "l l" "u v"); no video:
   the headings in two columns; under 1000px one column: heading, intro, the video, then the headings two a row; under

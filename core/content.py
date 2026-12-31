@@ -44,7 +44,10 @@ def _social():
 SOCIAL = _social()
 
 WHY = [
-    ("Affordable tuition fees", ""),  # heading only (December 2026); fees are on RUB's page, not here
+    # From RUB's international students page (FY 2026-27, as summarised on our International students page); no amounts.
+    ("Affordable tuition fees", "Tuition is set as a multiple of the government scholarship rate: 1.5 times for "
+     "students from SAARC countries and three times for others (Royal University of Bhutan, 2026-27). Living costs "
+     "are modest too."),
     ("Taught in English", "English is the language of instruction in Bhutan's universities and colleges, so you can "
      "start your degree without learning a new language first. You'll pick up some Dzongkha along the way."),
     ("A country built on wellbeing", "Gross National Happiness guides national policy. Students in business, "
@@ -60,7 +63,7 @@ WHY = [
      "easy place to settle, focus and make friends from across South Asia and beyond."),
 ]
 
-# Icons for the "Why choose Bhutan" headings (design B, decided December 2026: headings only, no paragraphs). SVG
+# Icons for the "Why choose Bhutan" headings (each heading opens to its paragraph above, dropdown design B, December 2026). SVG
 # paths drawn on a 24 x 24 grid, shown in yellow lines on a navy square.
 WHY_ICONS = {
     "Affordable tuition fees": '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',

@@ -46,7 +46,8 @@ bottom of a slide's photo or video.{% endcomment %}
       <p>Study where happiness is a national goal. Study in Bhutan.</p>
     </div>
     {% if video or promo %}<div class="whyside">{% if promo %}{% include "core/_home_promo.html" %}{% endif %}{% if video %}{% include "core/_home_video.html" %}{% endif %}</div>{% endif %}
-    <ul class="whyb-list">{% for title, icon in why %}<li class="fact"><span class="whyb-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{{ icon|safe }}</svg></span><b>{{ title }}</b></li>{% endfor %}</ul>
+    {% comment %}Each heading opens to its paragraph (dropdown design B, decided December 2026): all start closed, opening one closes the others (name="why").{% endcomment %}
+    <ul class="whyb-list">{% for title, text, icon in why %}<li class="fact"><details class="whyd" name="why"><summary><span class="whyb-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{{ icon|safe }}</svg></span><b>{{ title }}</b><span class="whyd-pm" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="whyd-v" d="M12 5v14"/><path d="M5 12h14"/></svg></span></summary>{% if text %}<p>{{ text }}</p>{% endif %}</details></li>{% endfor %}</ul>
   </div>
 </div></section>
 
