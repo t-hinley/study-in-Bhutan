@@ -31,7 +31,7 @@ def _faq_menu():
 def site(request):
     from django.utils.functional import SimpleLazyObject
 
-    from .menu import sections
+    from .menu import partner_shown, sections
     return {
         # The gateway sections for the top menu and footer (core/menu.py), worked out only if a page draws them.
         "gate_menu": SimpleLazyObject(sections),
@@ -39,6 +39,8 @@ def site(request):
         "social": SOCIAL,
         "menu_links": _menu_links,
         "faq_menu": SimpleLazyObject(_faq_menu),
+        # Partner with us switched on in the menus (admin dashboard); the top strip's link follows it.
+        "partner_menu": SimpleLazyObject(partner_shown),
         "site_url": settings.SITE_URL.rstrip("/") or request.build_absolute_uri("/").rstrip("/"),
         "asset_v": ASSET_V,
         "staff_idle_seconds": settings.STAFF_IDLE_SECONDS,

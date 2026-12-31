@@ -9,6 +9,11 @@ document.querySelectorAll("select[data-nav]").forEach(function (sel) {
 document.addEventListener("click", function (e) {
   document.querySelectorAll(".fb-more[open]").forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute("open"); });
 });
+/* Forms saved as soon as a switch in them changes (the dashboard's Top menu); their Save button is then not needed. */
+document.querySelectorAll("form[data-autosubmit]").forEach(function (f) {
+  f.querySelectorAll("[data-autosubmit-btn]").forEach(function (b) { b.hidden = true; });
+  f.addEventListener("change", function () { f.submit(); });
+});
 /* Forms that ask "Are you sure?" first. */
 document.querySelectorAll("form[data-confirm]").forEach(function (f) {
   f.addEventListener("submit", function (e) { if (!window.confirm(f.dataset.confirm)) e.preventDefault(); });

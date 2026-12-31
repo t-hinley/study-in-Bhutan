@@ -49,6 +49,7 @@ def sections(include_hidden=False):
     """[{slug, title, line, icon, url, links}] for every section in the top menu and footer, in menu order
     (not content.MENU_HIDDEN, unless include_hidden: the section pages)."""
     from .models import InfoPage
+    hidden = hidden_sections() if not include_hidden else set()
     pages = {}
     for p in InfoPage.objects.live():
         pages.setdefault(p.section, []).append(
@@ -59,11 +60,22 @@ def sections(include_hidden=False):
             url = reverse("core:section", args=[slug])
         except NoReverseMatch:
             url = "#"
-        if slug in content.MENU_HIDDEN and not include_hidden:
+        if slug in hidden and not include_hidden:
             continue
         out.append({"slug": slug, "title": title, "line": line, "icon": content.GATE_ICONS[slug], "url": url,
                     "links": _builtin(slug) + pages.get(slug, [])})
     return out
+
+
+def partner_shown():
+    """Partner with us is in the menus unless switched off on the admin dashboard (MenuSetting)."""
+    from .models import MenuSetting
+    return MenuSetting.current().show_partner
+
+
+def hidden_sections():
+    """Sections left out of the top menu and footer: content.MENU_HIDDEN, plus Partner with us while switched off."""
+    return set(content.MENU_HIDDEN) | (set() if partner_shown() else {"partner-with-us"})
 
 
 def page_url(slug):

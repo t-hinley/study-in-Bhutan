@@ -1404,3 +1404,22 @@ class NewsPhoto(models.Model):
 @receiver(models.signals.pre_save, sender="core.NewsPhoto")
 def _remove_old_news_header(sender, instance, **kwargs):
     _replace_old_file(NewsPhoto, instance, "photo")
+
+
+class MenuSetting(models.Model):
+    """Switches for the top menu, set from the admin dashboard (December 2026, decided). One row, made by migration
+    0038. Off: the section is left out of the top menu, the folded menu, the footer's Explore column and (Partner with
+    us) the top strip's "For institutions & agents" link; its page and information pages still open by address."""
+    show_partner = models.BooleanField("Partner with us in the menu", default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "top menu"
+        verbose_name_plural = "top menu"
+
+    def __str__(self):
+        return "Top menu"
+
+    @classmethod
+    def current(cls):
+        return cls.objects.first() or cls(show_partner=True)

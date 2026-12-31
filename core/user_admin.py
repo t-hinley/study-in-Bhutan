@@ -51,10 +51,11 @@ AREAS = [
     ("homeslide", "Home page slides", None),
     ("intlphoto", "International students photo", ("view", "change")),
     ("homepromo", "Home page promotion", ("view", "change")),
+    ("menusetting", "Top menu", ("view", "change")),  # the dashboard's Partner with us switch
 ]
 ACCESS_GROUPS = [
     ("Colleges", ["institution"]),
-    ("Website pages", ["infopage", "newsitem", "newsphoto", "studentstory", "faq", "menulink", "costitem", "homeslide", "homevideo", "homepromo", "studyareaphoto", "intlphoto"]),
+    ("Website pages", ["infopage", "newsitem", "newsphoto", "studentstory", "faq", "menulink", "costitem", "homeslide", "homevideo", "homepromo", "studyareaphoto", "intlphoto", "menusetting"]),
 ]
 
 

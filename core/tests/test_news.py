@@ -137,3 +137,41 @@ class FindWhatYouNeedTests(TestCase):
         box = html[html.index('class="band gfind"'):html.index('id="why"')]
         self.assertIn("Scholarships", box)
         self.assertNotIn("Educational tours", box)
+
+
+class PartnerMenuSwitchTests(TestCase):
+    """The admin dashboard's Top menu switch hides Partner with us from the menus (December 2026, decided)."""
+
+    def setUp(self):
+        self.boss = User.objects.create_superuser("boss", "boss@example.com", "a-long-password-123")
+
+    def test_switch_off_and_on(self):
+        from core.models import MenuSetting
+        home = self.client.get("/").content.decode()
+        self.assertIn("For institutions &amp; agents", home)
+        self.assertIn('href="/partner-with-us/"', home[:home.index('id="main"')] if 'id="main"' in home else home)
+        self.client.force_login(self.boss)
+        dash = self.client.get(reverse("admin:index"))
+        self.assertContains(dash, "Top menu")
+        self.assertContains(dash, 'name="show_partner" checked')
+        r = self.client.post(reverse("admin:menu_switch"), {})
+        self.assertRedirects(r, reverse("admin:index"), fetch_redirect_response=False)
+        self.assertFalse(MenuSetting.current().show_partner)
+        self.client.logout()
+        home = self.client.get("/").content.decode()
+        self.assertNotIn("For institutions &amp; agents", home)
+        foot = home[home.index('class="foot2'):]
+        self.assertNotIn("Partner with us", foot)
+        from core import menu
+        self.assertNotIn("partner-with-us", [s["slug"] for s in menu.sections()])
+        self.assertEqual(self.client.get("/partner-with-us/").status_code, 200)  # its page still opens
+        self.client.force_login(self.boss)
+        self.client.post(reverse("admin:menu_switch"), {"show_partner": "on"})
+        self.assertTrue(MenuSetting.current().show_partner)
+
+    def test_staff_without_access_cannot_switch(self):
+        staff = User.objects.create_user("st", "st@example.com", "a-long-password-123", is_staff=True)
+        self.client.force_login(staff)
+        self.assertNotContains(self.client.get(reverse("admin:index")), "Top menu")
+        self.assertEqual(self.client.post(reverse("admin:menu_switch"), {}).status_code, 403)
+        self.assertEqual(self.client.get(reverse("admin:menu_switch")).status_code, 405)
