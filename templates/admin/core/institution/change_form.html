@@ -99,9 +99,8 @@ website reads these), Programs (optional, collapsed), and a side panel with the 
         {% if f.sort_order.errors %}<div class="ia-err">{{ f.sort_order.errors|join:" " }}</div>{% endif %}
       </div>
       <button type="submit" name="_save" class="ia-btn">Save</button>
-      {% if original %}<div class="ia-links">
-        {% if original.show_on_website %}<a href="{{ original.get_absolute_url }}" target="_blank" rel="noopener">See it on the website</a>{% endif %}
-        {% if has_delete_permission %}<a class="ia-del" href="{% url 'admin:core_institution_delete' original.pk %}">Delete</a>{% endif %}
+      {% if original and has_delete_permission %}<div class="ia-links ia-links--end">
+        <a class="ia-del" href="{% url 'admin:core_institution_delete' original.pk %}">Delete</a>
       </div>{% endif %}
     </section>
   </aside>
