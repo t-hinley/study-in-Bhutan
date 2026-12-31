@@ -54,6 +54,19 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     return fbLoading;
   }
+  // YouTube home page video: our cover until play is pressed, then YouTube's privacy-enhanced player in the frame.
+  document.querySelectorAll("a[data-ytvideo]").forEach(function (link) {
+    link.addEventListener("click", function (e) {
+      var src = link.getAttribute("data-ytvideo");
+      if (!/^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}\?/.test(src)) return;   // follow the link instead
+      e.preventDefault();
+      var f = document.createElement("iframe");
+      f.src = src; f.title = link.getAttribute("data-yttitle") || "Video";
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      link.replaceWith(f); f.focus();
+    });
+  });
   document.querySelectorAll("a[data-fbvideo]").forEach(function (link) {
     link.addEventListener("click", function (e) {
       var src = link.getAttribute("data-fbvideo"), href = link.getAttribute("data-fbhref"),

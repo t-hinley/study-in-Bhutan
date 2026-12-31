@@ -63,8 +63,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   "Back to Website" pill; messages with a close button (success fades after 6 seconds). The two-step and password reset
   pages use the same buttons.
 - Content-Security-Policy (`core/headers.py`): only the site's own scripts, no inline `<script>` or `on...=`
-  attributes, no external fonts or scripts. Don't add any without discussing it. (Agreed exception: Facebook's video
-  script, loaded only after a visitor presses play on a Facebook home page video.)
+  attributes, no external fonts or scripts. Don't add any without discussing it. (Agreed exceptions: Facebook's video
+  script, loaded only after a visitor presses play on a Facebook home page video; YouTube's privacy-enhanced player
+  as an iframe (frame-src only, no script), after play on a YouTube home page video, December 2026.)
 - Two-step admin sign-in is compulsory on the live site (DEBUG off); tests force it off and turn it on with
   `override_settings`. No "remember this device".
 - Passwords: minimum length 12, and not one of your last 5 passwords (decided: `core.passwords.NotUsedBeforeValidator`
@@ -415,8 +416,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   before; with no video the banner is there on its own. First promotion: the summer programme
   (https://summerprogramme.dgi.edu.bt/, the default link; its title and line come from the owner, not made up).
 - Home page video: `HomeVideo` (one row, migration 0008; admin "Home page video" under Settings opens it straight away,
-  `HomeVideoAdmin`, `admin/core/homevideo/change_form.html`). Two sources, both kept (decided; `source`, migration 0012):
-  "Play from" as two option cards (Uploaded video / Facebook link: icon and title only, no line under them (decided); the chosen one maroon with a tick, the other's boxes
+  `HomeVideoAdmin`, `admin/core/homevideo/change_form.html`). Three sources, all kept (decided; `source`, migration 0012; YouTube link added December 2026, migration 0030):
+  "Play from" as three option cards (Uploaded video / Facebook link / YouTube link: icon and title only, no line under them (decided); the chosen one maroon with a tick, the other's boxes
   dimmed, `.hv-*`, `data-hv-source` in `admin_ui.js`). Uploaded video: `video_file`, MP4 or WebM up to 1 GB (decided, December 2026)
   (`models.validate_video` checks it really is one), random name in `videos/`, old file removed when replaced; preview
   in the admin; "Uploading the video..." note while it sends. Served at `/video/` (`views.home_video_file`) only while
@@ -449,6 +450,15 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   seconds, Facebook's plain player iframe is used (no panel). CSP: `script-src https://connect.facebook.net` and
   `frame-src https://www.facebook.com https://web.facebook.com` for it (agreed with the site owner). The privacy page
   mentions it. Facebook can't be reached from the development environment, so the Facebook panel is untested there.
+  YouTube link (decided December 2026; the owner chose YouTube only, not Instagram, TikTok or Vimeo): `youtube_url`,
+  checked and tidied to https://www.youtube.com/watch?v=<id> (`models.clean_youtube_url`: watch, youtu.be, Shorts,
+  live and embed links); nothing loads from YouTube until play is pressed, then `site.js` (`data-ytvideo`) puts
+  YouTube's privacy-enhanced player (`HomeVideo.youtube_embed`, youtube-nocookie.com, autoplay, rel=0) in the frame as
+  an iframe, no YouTube script and no pause panel; without JavaScript the cover opens the video on YouTube. CSP
+  `frame-src https://www.youtube-nocookie.com` (agreed with the site owner). "Plays from YouTube, which may set its own
+  cookies once it plays." under it; the privacy page mentions it.
+  Video courtesy (December 2026): optional `HomeVideo.courtesy` (admin box beside Title), shown under the frame as
+  "Video courtesy: <name>" for any source (`.whyvid-credit`).
 - International students: its own page `/international-students/` (decided; was a home page section; `views.international`,
   `core/international.html`, url `core:international`, in the sitemap; 404 while the university is hidden). Header panel
   like the study area pages (globe icon, "International students", a line, chips Taught in English / IELTS 5.5 /

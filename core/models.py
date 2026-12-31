@@ -934,6 +934,31 @@ def clean_facebook_video_url(url):
     return urlunsplit(("https", "www.facebook.com", path, query, ""))
 
 
+YT_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be", "www.youtube-nocookie.com"}
+YT_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
+
+
+def clean_youtube_url(url):
+    """A YouTube video link (watch, youtu.be, Shorts, live, embed) -> https://www.youtube.com/watch?v=<id>;
+    ValueError if it isn't one."""
+    from urllib.parse import parse_qs, urlsplit
+    parts = urlsplit((url or "").strip())
+    host = (parts.hostname or "").lower()
+    if parts.scheme not in ("https", "http") or host not in YT_HOSTS:
+        raise ValueError("Paste the link of a video on YouTube (it starts with https://www.youtube.com/ or https://youtu.be/).")
+    bits = [b for b in parts.path.split("/") if b]
+    vid = ""
+    if host == "youtu.be":
+        vid = bits[0] if bits else ""
+    elif bits[:1] == ["watch"]:
+        vid = (parse_qs(parts.query).get("v") or [""])[0]
+    elif len(bits) >= 2 and bits[0] in ("shorts", "live", "embed", "v"):
+        vid = bits[1]
+    if not YT_ID.match(vid):
+        raise ValueError("This is not a video link. On the video, use Share, then Copy.")
+    return "https://www.youtube.com/watch?v=" + vid
+
+
 def cover_path(instance, filename):
     return f"covers/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
 
@@ -962,12 +987,15 @@ def video_path(instance, filename):
 
 class HomeVideo(models.Model):
     """The promotional video beside "Why choose Bhutan" on the home page (one row, made by migration 0008).
-    Two ways to play it (decided, both kept): an uploaded video in our own player (no Facebook, nothing suggested
-    after it), or a Facebook video link, loaded only after the visitor presses play."""
-    SOURCES = [("upload", "Uploaded video"), ("facebook", "Facebook link")]
+    Three ways to play it (decided, all kept): an uploaded video in our own player (nothing suggested after it), or a
+    Facebook or YouTube video link (YouTube added December 2026), loaded only after the visitor presses play."""
+    SOURCES = [("upload", "Uploaded video"), ("facebook", "Facebook link"), ("youtube", "YouTube link")]
     source = models.CharField(max_length=10, choices=SOURCES, default="facebook", verbose_name="Play from")
     video_file = models.FileField(upload_to=video_path, blank=True, validators=[validate_video], verbose_name="Video file")
     facebook_url = models.URLField(max_length=500, blank=True, verbose_name="Facebook video link")
+    youtube_url = models.URLField(max_length=500, blank=True, verbose_name="YouTube video link")
+    courtesy = models.CharField("Video courtesy", max_length=120, blank=True,
+                                help_text='Shown under the video as "Video courtesy: ...". Leave empty for none.')
     title = models.CharField(max_length=80, blank=True, default="See student life in Bhutan")
     cover = models.ImageField(upload_to=cover_path, blank=True, validators=[validate_logo], verbose_name="Cover picture")
     show_on_website = models.BooleanField(default=False)
@@ -986,6 +1014,13 @@ class HomeVideo(models.Model):
                 self.facebook_url = clean_facebook_video_url(self.facebook_url)
             except ValueError as e:
                 raise ValidationError({"facebook_url": str(e)})
+        if self.youtube_url:
+            try:
+                self.youtube_url = clean_youtube_url(self.youtube_url)
+            except ValueError as e:
+                raise ValidationError({"youtube_url": str(e)})
+        if self.show_on_website and self.source == "youtube" and not self.youtube_url:
+            raise ValidationError({"youtube_url": "Paste the video link before showing it on the website."})
         if self.show_on_website and self.source == "facebook" and not self.facebook_url:
             raise ValidationError({"facebook_url": "Paste the video link before showing it on the website."})
         if self.show_on_website and self.source == "upload" and not self.video_file:
@@ -993,7 +1028,9 @@ class HomeVideo(models.Model):
 
     @property
     def ready(self):
-        return bool(self.video_file) if self.source == "upload" else bool(self.facebook_url)
+        if self.source == "upload":
+            return bool(self.video_file)
+        return bool(self.youtube_url) if self.source == "youtube" else bool(self.facebook_url)
 
     @classmethod
     def current(cls):
@@ -1011,6 +1048,18 @@ class HomeVideo(models.Model):
     @property
     def video_type(self):
         return "video/webm" if self.video_file.name.lower().endswith(".webm") else "video/mp4"
+
+    @property
+    def link_url(self):
+        """The video on its own site (opened without JavaScript)."""
+        return self.youtube_url if self.source == "youtube" else self.facebook_url
+
+    @property
+    def youtube_embed(self):
+        """YouTube's privacy-enhanced player (no cookies until play), started by the visitor's click; rel=0 keeps the
+        end suggestions to the same channel."""
+        vid = self.youtube_url.rsplit("v=", 1)[-1] if self.youtube_url else ""
+        return ("https://www.youtube-nocookie.com/embed/%s?autoplay=1&rel=0&playsinline=1" % vid) if vid else ""
 
     @property
     def embed_url(self):

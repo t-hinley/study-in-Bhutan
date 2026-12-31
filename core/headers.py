@@ -21,7 +21,8 @@ CSP = {
     "img-src": ["'self'", "data:"],
     # The home page video plays in Facebook's video player (an iframe, added only after the visitor presses play;
     # no Facebook scripts run on our pages). Agreed with the site owner.
-    "frame-src": ["https://www.facebook.com", "https://web.facebook.com"],
+    # YouTube's privacy-enhanced player too (December 2026, agreed with the site owner: an iframe only, after play).
+    "frame-src": ["https://www.facebook.com", "https://web.facebook.com", "https://www.youtube-nocookie.com"],
     "connect-src": ["'self'"],
     "form-action": ["'self'"],
     "frame-ancestors": ["'none'"],

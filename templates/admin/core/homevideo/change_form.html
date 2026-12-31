@@ -11,10 +11,10 @@ standard page.{% endcomment %}
   <div class="ia-main">
     <section class="ia-card" data-hv-source>
       <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>Video</h2>
-      <p class="ia-note">Shown beside "Why choose Bhutan" on the home page. Keep both ready and choose which one plays.</p>
+      <p class="ia-note">Shown beside "Why choose Bhutan" on the home page. Keep them ready and choose which one plays.</p>
       <div class="hv-src" role="radiogroup" aria-label="Play from">
         {% for r in f.source %}<label class="hv-opt" for="{{ r.id_for_label }}">{{ r.tag }}
-          <span class="hv-opt-ico" aria-hidden="true">{% if r.data.value == "upload" %}<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>{% else %}<svg viewBox="0 0 24 24"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H7v3.5h2V21h3.5v-8.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H16V3z"/></svg>{% endif %}</span>
+          <span class="hv-opt-ico" aria-hidden="true">{% if r.data.value == "upload" %}<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>{% elif r.data.value == "youtube" %}<svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.3v5.4l4.6-2.7z"/></svg>{% else %}<svg viewBox="0 0 24 24"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H7v3.5h2V21h3.5v-8.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H16V3z"/></svg>{% endif %}</span>
           <span class="hv-opt-t"><b>{{ r.choice_label }}</b></span>
           <i class="hv-opt-tick" aria-hidden="true"></i></label>{% endfor %}
       </div>
@@ -54,8 +54,15 @@ standard page.{% endcomment %}
         <p class="ia-hint">The video must be Public and posted by the Page. On the video use Share, then Copy link.</p>
       </div>
 
+      <div class="hv-block" data-hv-for="youtube">
+        <div class="ia-grid">{% include "admin/_ia_field.html" with f=f.youtube_url wide=1 %}</div>
+        <p class="ia-hint">The video must be Public or Unlisted, with embedding allowed. On the video use Share, then Copy. Videos and Shorts both work.</p>
+      </div>
+
       <div class="ia-grid hv-text">
-        {% include "admin/_ia_field.html" with f=f.title wide=1 %}
+        {% include "admin/_ia_field.html" with f=f.title %}
+        {% include "admin/_ia_field.html" with f=f.courtesy %}
+        <p class="ia-hint ia-wide">Video courtesy is shown under the video as "Video courtesy: ..." (whichever way it plays). Leave it empty for none.</p>
       </div>
     </section>
 
@@ -67,9 +74,9 @@ standard page.{% endcomment %}
       {% if f.show_on_website.errors %}<div class="ia-err">{{ f.show_on_website.errors|join:" " }}</div>{% endif %}
       <button type="submit" name="_save" class="ia-btn" data-hv-save>Save</button>
       <p class="hv-uploading" data-hv-uploading hidden>Uploading the video. Keep this page open; a large video can take a few minutes.</p>
-      {% if original.show_on_website and original.ready or original.facebook_url %}<div class="ia-links">
+      {% if original.show_on_website and original.ready or original.facebook_url or original.youtube_url %}<div class="ia-links">
         {% if original.show_on_website and original.ready %}<a href="{% url 'core:home' %}#why" target="_blank" rel="noopener">See it on the website</a>{% endif %}
-        {% if original.facebook_url %}<a href="{{ original.facebook_url }}" target="_blank" rel="noopener noreferrer">Open the video on Facebook</a>{% endif %}
+        {% if original.source == "youtube" and original.youtube_url %}<a href="{{ original.youtube_url }}" target="_blank" rel="noopener noreferrer">Open the video on YouTube</a>{% elif original.facebook_url %}<a href="{{ original.facebook_url }}" target="_blank" rel="noopener noreferrer">Open the video on Facebook</a>{% endif %}
       </div>{% endif %}
     </section>
   </aside>

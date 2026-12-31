@@ -657,6 +657,9 @@ details p{margin:8px 0 0}
 .whyvid-plink:hover{background:rgba(255,255,255,.12);color:#fff}
 .whyvid-plink svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .whyvid-pbtn:focus-visible,.whyvid-plink:focus-visible{outline:3px solid var(--saf);outline-offset:3px}
+/* "Video courtesy: ..." under the video (admin Home page video, optional; December 2026). */
+.whyvid-credit{margin:12px 12px 0;font-size:14px;color:var(--soft);font-style:italic}
+.whyvid-credit+.whyvid-note{margin-top:4px}
 .whyvid-note{display:flex;align-items:center;gap:6px;margin:14px 12px 0;font-size:13px;color:var(--soft)}
 .whyvid-note svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media(max-width:560px){.whyvid-frame,.whyvid-ring{border-radius:16px}.whyvid-ring{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--saf),0 0 0 8px var(--bg),0 0 0 9px rgba(10,38,66,.45);margin:9px}.whyvid-play{width:52px;height:52px}.whyvid-play svg{width:20px;height:20px}.whyvid-info{left:14px;right:14px;bottom:44px}.whyvid-info b{font-size:16px}.whyvid-badge{left:10px;top:10px;font-size:12px;padding:4px 10px 4px 8px}.whyvid-cta{display:none}.whyvid-bar{height:36px;gap:9px;padding:0 12px}.whyvid-bo:last-child{display:none}.whyvid-pbtn{font-size:15px}}
