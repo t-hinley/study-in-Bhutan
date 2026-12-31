@@ -111,7 +111,10 @@ class WhyMenuNoFaqTests(TestCase):
     def test_why_bhutan_has_no_faq_link(self):
         from core import menu
         why = next(s for s in menu.sections() if s["slug"] == "why-bhutan")
-        self.assertNotIn("FAQ", [link.title for link in why["links"]])
+        titles = [link.title for link in why["links"]]
+        self.assertNotIn("FAQ", titles)
+        self.assertNotIn("News & events", titles)  # in the top strip instead (December 2026, decided)
+        self.assertIn("Student stories", titles)
 
 
 class NoCantFindBandTests(TestCase):

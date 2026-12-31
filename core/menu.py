@@ -25,8 +25,7 @@ def _builtin(slug):
     if slug == "why-bhutan":
         out = [Link("Why study in Bhutan", _home("why"), "What makes Bhutan a good place to study.", "why-bhutan"),
                Link("Living in Bhutan", _home("living"), "Where you live, student visas and money.", "student-life"),
-               Link("Student stories", reverse("core:stories"), "Students in Bhutan, in their own words.", "story"),
-               Link("News & events", reverse("core:news"), "What's new, and events coming up.", "news")]
+               Link("Student stories", reverse("core:stories"), "Students in Bhutan, in their own words.", "story")]
     elif slug == "study":
         out = [Link("Study areas", reverse("core:programs"), "What you can study, and at which colleges.", "study")]
         for uni in Institution.objects.filter(show_on_website=True, parent__isnull=True, colleges__show_on_website=True).distinct():
