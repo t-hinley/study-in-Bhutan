@@ -204,7 +204,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   colour) on college/university pages, college cards and "Where you can study". Nginx `client_max_body_size 12m` (documents).
 - Campus photos (design A, decided from two mock-ups, December 2026): `Institution.photo` ("Campus photo", migration
   0020), PNG/JPG/WebP up to 5 MB (`validate_photo`), random name in `campus-photos/`, old file removed when replaced,
-  removed or the college deleted. Served at `/colleges/<slug>/photo/` (`views.institution_photo`, `photo_url` with a
+  removed or the college deleted (cards in a row line up, decided December 2026: the top panel is 150px with or without a photo, 128px on
+  phones, and "Programs on the ... website" sits at the bottom of each card). Served at `/colleges/<slug>/photo/` (`views.institution_photo`, `photo_url` with a
   version; hidden colleges' photos only for staff). On college cards (`.icard`, study area and university pages) the
   photo fills the top panel (150px, 128px on tablets) as it is, slightly darker towards the bottom, the round logo over
   it (`.ilogobox.has-photo`, `.ilogo-ph`); no photo = the colour panel. Admin college page card "Campus photo" (after
