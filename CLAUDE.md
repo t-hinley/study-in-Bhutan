@@ -465,7 +465,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   ways to study, entry requirements (IELTS 5.5), how to apply (March to May, US$100 fee, documents, insurance),
   tuition fees as rules only (SAARC 1.5 times, others three times the government scholarship rate; no amounts, decided:
   amounts change yearly)), then a maroon link card to that page (`_intl_link.html`, the university's round logo, new
-  tab, the whole card is the link, no buttons). Also on the RUB university page, not on college pages. The address is
+  tab, the whole card is the link; a white "Visit website" pill with an arrow on the right, yellow on hover, full width under the text on phones (design A, decided December 2026: was a small yellow icon), `.intl-go`). Also on the RUB university page, not on college pages. The address is
   `content.INTL_URLS` (by university slug); check RUB's page each year and update the summary if it changes.
 - Home closing call to action (`.cta2*`): a full-width orange strip (not a card, decided) with a layered mountain range along the bottom (decided: the old single outline looked too simple; an inline SVG `.cta2-mtn` in `home.html`, three ridges with soft fades (far white, nearer navy), snow on the far peaks, the tall peaks on the right away from the text, stretched to the band with `preserveAspectRatio="none"`), "Ready to
   start your application?", a line, two ticked points (Documents checked, We apply with you; "Free of charge" removed, decided December 2026) and one

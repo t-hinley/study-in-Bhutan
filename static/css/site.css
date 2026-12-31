@@ -471,10 +471,15 @@ details p{margin:8px 0 0}
 .intl-link-t{flex:1;min-width:0;display:grid;gap:3px}
 .intl-link-t b{font-size:19px;color:#fff}
 .intl-link-t span{color:#dbe6f3;font-size:15px}
-.intl-ext{flex:none;width:34px;height:34px;padding:8px;border-radius:50%;background:var(--saf);fill:none;stroke:#0a2642;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* "Visit website" pill (design A, decided December 2026; was a small yellow icon): yellow on hover, the arrow nudges up-right;
+   full width under the text on phones. */
+.intl-go{flex:none;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:99px;background:#fff;color:#0a2642;font-weight:700;font-size:16px;box-shadow:0 4px 12px rgba(0,0,0,.15);transition:background-color .2s}
+.intl-go svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.intl-link:hover .intl-go,.intl-link:focus-visible .intl-go{background:var(--saf)}
+.intl-link:hover .intl-go svg,.intl-link:focus-visible .intl-go svg{transform:translate(2px,-2px)}
 .intl-band h2{margin-bottom:.2em}
 @media(max-width:800px){.intl-grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.intl-card{padding:18px}.intl-link{padding:16px;gap:14px}.intl-link .intl-logo{width:48px;height:48px}.intl-link-t b{font-size:17px}}
+@media(max-width:600px){.intl-link{flex-wrap:wrap}.intl-link-t{flex:1 1 calc(100% - 70px)}.intl-go{width:100%;justify-content:center}.intl-card{padding:18px}.intl-link{padding:16px;gap:14px}.intl-link .intl-logo{width:48px;height:48px}.intl-link-t b{font-size:17px}}
 .intl-logo{display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--ic);font-size:15px;font-weight:800;overflow:hidden;box-shadow:0 0 0 4px rgba(255,255,255,.18)}
 .intl-logo img{width:100%;height:100%;object-fit:contain}
 /* Closing call to action as a full-width strip, not a card (decided): the band carries the colour and the mountains. */
