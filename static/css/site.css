@@ -696,7 +696,7 @@ a:hover{color:#d24a0e}
 /* Laptops and desktops: the hero is the picture only, 16:9 of the width (never taller than the screen below the
    header); the search card sits under it (`.hsearch`, decided December 2026: the search box used to cover the bottom of
    a slide, then sat on a navy strip). */
-@media(min-width:1101px),(min-width:761px) and (orientation:landscape){.hero .in{padding-bottom:clamp(44px,6vw,90px)}.hero::after{background:linear-gradient(180deg,rgba(6,18,34,0) 62%,rgba(6,18,34,.3) 100%),linear-gradient(90deg,rgba(6,18,34,.55),rgba(6,18,34,.2) 45%,rgba(6,18,34,0) 65%)}}
+@media(min-width:1101px),(min-width:761px) and (orientation:landscape){.hero .in{padding-bottom:clamp(64px,9vw,140px)}.hero::after{background:linear-gradient(180deg,rgba(6,18,34,0) 62%,rgba(6,18,34,.3) 100%),linear-gradient(90deg,rgba(6,18,34,.55),rgba(6,18,34,.2) 45%,rgba(6,18,34,0) 65%)}}
 @media (max-width:700px){.hs-pill{font-size:14px}.hs-logo,.hs-star{width:28px;height:28px}}
 
 /* International students header with a photo (design B, decided December 2026): the photo fills the left 42% of the
