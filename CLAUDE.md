@@ -63,9 +63,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   "Back to Website" pill; messages with a close button (success fades after 6 seconds). The two-step and password reset
   pages use the same buttons.
 - Content-Security-Policy (`core/headers.py`): only the site's own scripts, no inline `<script>` or `on...=`
-  attributes, no external fonts or scripts. Don't add any without discussing it. (Agreed exceptions: Facebook's video
-  script, loaded only after a visitor presses play on a Facebook home page video; YouTube's privacy-enhanced player
-  as an iframe (frame-src only, no script), after play on a YouTube home page video, December 2026.)
+  attributes, no external fonts or scripts. Don't add any without discussing it. (Agreed exceptions: the home page
+  video's Facebook player and YouTube's privacy-enhanced player, as iframes only (frame-src, no scripts), December 2026.)
 - Two-step admin sign-in is compulsory on the live site (DEBUG off); tests force it off and turn it on with
   `override_settings`. No "remember this device".
 - Passwords: minimum length 12, and not one of your last 5 passwords (decided: `core.passwords.NotUsedBeforeValidator`
@@ -417,7 +416,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   (https://summerprogramme.dgi.edu.bt/, the default link; its title and line come from the owner, not made up).
 - Home page video: `HomeVideo` (one row, migration 0008; admin "Home page video" under Settings opens it straight away,
   `HomeVideoAdmin`, `admin/core/homevideo/change_form.html`). Three sources, all kept (decided; `source`, migration 0012; YouTube link added December 2026, migration 0030):
-  "Play from" as three option cards (Uploaded video / Facebook link / YouTube link: icon and title only, no line under them (decided); the chosen one maroon with a tick, the other's boxes
+  "Play from" as three option cards (Uploaded video / Facebook link / YouTube link: icon and title only, no line under them (decided); the chosen one maroon with a tick, the others' boxes
   dimmed, `.hv-*`, `data-hv-source` in `admin_ui.js`). Uploaded video: `video_file`, MP4 or WebM up to 1 GB (decided, December 2026)
   (`models.validate_video` checks it really is one), random name in `videos/`, old file removed when replaced; preview
   in the admin; "Uploading the video..." note while it sends. Served at `/video/` (`views.home_video_file`) only while
@@ -426,41 +425,29 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   page video address takes up to 1100 MB (its own Nginx location; Gunicorn `--timeout 180` to save it). While it uploads
   the admin's idle sign-out waits and keeps the session alive (`data-busy` on `<body>`, `admin_shell.js`), so a long upload is not lost. Facebook link: checked and tidied
   (`models.clean_facebook_video_url`). Also Title only (decided: no Length or Short line, migration 0015). The upload hint is only "MP4 or WebM, up to
-  1 GB." (decided). "Cover picture" sits on the right of the Video file box (decided; `.hv-split`: heading only, no note or hint, not
-  dimmed when Facebook is chosen because both sources use it; stacked under 900px; both sides in the same order, title, button, picture, so the Choose video and Choose picture
-  buttons and the two pictures line up (decided; CSS subgrid rows); 16:9 preview,
-  `data-cover-editor`; PNG/JPG/WebP up to 2 MB, `validate_logo`, `covers/`, served by `/video-cover/` only while shown;
-  none = the home page photo).
-  On the home page (`core/_home_video.html`, `.whyvid*`; redesigned, decided) it sits on the right of the Why choose
-  Bhutan headings, below the full-width intro, in the middle of their height (full width above the headings under 1000px). It must read as a video at first glance (decided): one rounded
-  frame with our cover, a "Video" badge with a red dot top left, a saffron play button (64px, 52px on phones, decided) with a soft pulse and
-  "Play video" under it, the title, and a player-style bar along the bottom (play icon, track with a saffron
-  dot, 0:00, sound and full-screen icons; decoration only, `.whyvid-bar`). On phones "Play video"
-  and the full-screen icon are hidden. A double line around the frame (decided, `.whyvid-ring`): a saffron line close
-  to it, then a thin maroon line further out, the page colour between;
-  "Plays from Facebook, which may set its own cookies." under it only for Facebook. Pause and end show our own panel
-  over the player (decided: nothing else is suggested): "Paused" with Resume and Watch from the start, or "Thanks for
-  watching" with Watch again (`site.js` `videoPanel`). Uploaded: our cover starts the `<video>` (`data-vplayer`;
-  without JavaScript the browser's own player shows). Facebook: nothing loads from Facebook until play is pressed;
-  then `site.js` loads Facebook's video script (`connect.facebook.net`, `fb-video`) and its player events (paused,
-  finishedPlaying) show our panel over Facebook's "More in Video" suggestions. One click plays it: our cover stays on
-  top with a spinner and "Loading video..." until Facebook's player is ready; Facebook's frame is given
-  `allow="autoplay"` (and loaded again at once) so the browser lets it start with sound, then `player.play()` as a
-  back-up. If the script can't load within 8
-  seconds, Facebook's plain player iframe is used (no panel). CSP: `script-src https://connect.facebook.net` and
-  `frame-src https://www.facebook.com https://web.facebook.com` for it (agreed with the site owner). The privacy page
-  mentions it. Facebook can't be reached from the development environment, so the Facebook panel is untested there.
-  YouTube link (decided December 2026; the owner chose YouTube only, not Instagram, TikTok or Vimeo): `youtube_url`,
-  checked and tidied to https://www.youtube.com/watch?v=<id> (`models.clean_youtube_url`: watch, youtu.be, Shorts,
-  live and embed links); nothing loads from YouTube until play is pressed, then `site.js` (`data-ytvideo`) puts
-  YouTube's privacy-enhanced player (`HomeVideo.youtube_embed`, youtube-nocookie.com, autoplay, rel=0) in the frame as
-  an iframe, no YouTube script and no pause panel; without JavaScript the cover opens the video on YouTube. CSP
-  `frame-src https://www.youtube-nocookie.com` (agreed with the site owner). "Plays from YouTube, which may set its own
-  cookies once it plays." under it; the privacy page mentions it.
+  1 GB." (decided). No cover picture (removed December 2026, decided, migration 0032 deleted the field and its files).
+  On the home page (`core/_home_video.html`, `.whyvid*`) it sits on the right of the Why choose Bhutan headings, below
+  the full-width intro, in the middle of their height (full width above the headings under 1000px). No cover (decided
+  December 2026, the owner: "remove cover page for home page video"; the old cover picture, "Video" badge, play button and
+  player-style bar are gone): the real player shows straight away, in one rounded frame with a double line around it
+  (decided, `.whyvid-ring`: a saffron line close to it, then a thin navy line further out, the page colour between); the
+  title under the frame (`.whyvid-title`). Uploaded: the browser's own player, its first frame showing (`#t=0.1`,
+  preload metadata); pause and end show our own panel over it (`site.js` `videoPanel`, `data-vplayer`): "Paused" with
+  Resume and Watch from the start, or "Thanks for watching" with Watch again. Facebook: Facebook's plain player
+  (`HomeVideo.embed_url`, an iframe, lazy; no Facebook script, no panel, so Facebook's own suggestions can show when it
+  is paused); it loads with the page. YouTube link (decided December 2026; the owner chose YouTube only, not Instagram,
+  TikTok or Vimeo): `youtube_url`, checked and tidied to https://www.youtube.com/watch?v=<id>
+  (`models.clean_youtube_url`: watch, youtu.be, Shorts, live and embed links); YouTube's privacy-enhanced player
+  (`HomeVideo.youtube_embed`, youtube-nocookie.com, rel=0, an iframe, lazy, no YouTube script) with its own thumbnail.
+  CSP: `frame-src https://www.facebook.com https://web.facebook.com https://www.youtube-nocookie.com` (agreed with the
+  site owner); `script-src` is only 'self' (Facebook's script no longer used). "Plays from Facebook/YouTube, which may set
+  its own cookies" under it; the privacy page mentions both. Facebook and YouTube can't be reached from the development
+  environment, so their players are untested there.
   Video courtesy (December 2026): optional `HomeVideo.courtesy` (admin box beside Title), shown under the frame as
   "Video courtesy: <name>" for any source (`.whyvid-credit`); optional "YouTube channel link" (`HomeVideo.channel_url`,
   migration 0031, checked by `models.clean_youtube_channel_url`: @handle, /channel/, /c/, /user/) shown on the same line
-  as a "YouTube channel" pill with the red YouTube icon (`.whyvid-chan`, new tab), with or without a courtesy name.
+  at the bottom right (decided December 2026) as a "YouTube channel" pill with the red YouTube icon (`.whyvid-chan`, new
+  tab), with or without a courtesy name.
 - International students: its own page `/international-students/` (decided; was a home page section; `views.international`,
   `core/international.html`, url `core:international`, in the sitemap; 404 while the university is hidden). Header panel
   like the study area pages (globe icon, "International students", a line, chips Taught in English / IELTS 5.5 /

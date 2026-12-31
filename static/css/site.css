@@ -614,36 +614,8 @@ details p{margin:8px 0 0}
    with the page colour between them; drawn by .whyvid-ring so the frame keeps its overflow clipping. */
 .whyvid-ring{position:relative;border-radius:20px;box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--saf),0 0 0 11px var(--bg),0 0 0 12px rgba(10,38,66,.45);margin:12px}
 .whyvid-frame>video,.whyvid-frame iframe,.whyvid-frame .whyvid-fb{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-.whyvid-frame .whyvid-fb span,.whyvid-frame .whyvid-fb iframe{width:100%!important;height:100%!important}
-.whyvid-frame[data-vplayer]:not(.is-js) .whyvid-cover{display:none}
-.whyvid-cover{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:#061626;cursor:pointer;text-align:left;font:inherit;color:#fff;text-decoration:none}
-.whyvid-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
-.whyvid-cover:hover img{transform:scale(1.04)}
-.whyvid-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,18,34,.05) 30%,rgba(6,18,34,.82));pointer-events:none}
 .whyvid-play{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:var(--saf);display:grid;place-items:center;box-shadow:0 12px 26px rgba(0,0,0,.35);transition:transform .2s}
-.whyvid-play::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(245,180,0,.55);animation:whyvid-pulse 2.2s ease-out infinite}
-@keyframes whyvid-pulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.35);opacity:0}}
-.whyvid-cover:hover .whyvid-play,.whyvid-cover:focus-visible .whyvid-play{transform:translate(-50%,-50%) scale(1.08)}
-.whyvid-cover:focus-visible{outline:3px solid var(--saf);outline-offset:-3px}
 .whyvid-play svg{width:26px;height:26px;fill:#152033;margin-left:3px}
-.whyvid-badge{position:absolute;left:16px;top:16px;display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:99px;background:rgba(20,8,10,.62);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:800;letter-spacing:.02em;pointer-events:none}
-.whyvid-badge i{width:8px;height:8px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.3)}
-.whyvid-cta{position:absolute;left:50%;top:calc(40% + 46px);transform:translateX(-50%);padding:4px 12px;border-radius:99px;background:rgba(20,8,10,.5);color:#fff;font-size:14px;font-weight:800;letter-spacing:.02em;white-space:nowrap;pointer-events:none}
-.whyvid-info{position:absolute;left:20px;right:20px;bottom:54px;display:flex;flex-direction:column;gap:2px;pointer-events:none}
-.whyvid-info b{font-size:21px;line-height:1.2;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
-.whyvid-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;height:42px;padding:0 16px;background:linear-gradient(0deg,rgba(10,4,5,.8),rgba(10,4,5,.35));color:#fff;pointer-events:none}
-.whyvid-bi{flex:none;width:18px;height:18px;fill:#fff}
-.whyvid-bo{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.whyvid-track{position:relative;flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.35)}
-.whyvid-track i{position:absolute;left:0;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--saf);box-shadow:0 0 0 3px rgba(245,180,0,.3)}
-.whyvid-clock{flex:none;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;opacity:.95}
-/* While Facebook's player loads (our cover stays on top until it is ready): the play icon turns into a spinner, so it's
-   clear the click worked and there is no need to click again. */
-.whyvid-cover[aria-busy] .whyvid-play svg{display:none}
-.whyvid-cover[aria-busy] .whyvid-play::after{content:"";width:24px;height:24px;border-radius:50%;border:3px solid rgba(16,28,46,.25);border-top-color:#152033;animation:whyvid-spin .8s linear infinite}
-.whyvid-cover[aria-busy] .whyvid-cta{font-size:0}
-.whyvid-cover[aria-busy] .whyvid-cta::after{content:"Loading video…";font-size:14px}
-@keyframes whyvid-spin{to{transform:rotate(360deg)}}
 .whyvid-panel{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:rgba(6,18,34,.78);backdrop-filter:blur(3px);color:#fff;text-align:center}
 .whyvid-panel[hidden],.whyvid-plink[hidden]{display:none}
 .whyvid-ptitle{margin:0;font-size:17px;font-weight:700;color:rgba(255,255,255,.9)}
@@ -657,9 +629,13 @@ details p{margin:8px 0 0}
 .whyvid-plink:hover{background:rgba(255,255,255,.12);color:#fff}
 .whyvid-plink svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .whyvid-pbtn:focus-visible,.whyvid-plink:focus-visible{outline:3px solid var(--saf);outline-offset:3px}
+/* The video's title under the player (no cover since December 2026). */
+.whyvid-title{margin:16px 12px 0;font-size:18px;font-weight:700;line-height:1.25;color:var(--maroon)}
 /* "Video courtesy: ..." under the video (admin Home page video, optional; December 2026). */
 .whyvid-credit{margin:12px 12px 0;font-size:14px;color:var(--soft);font-style:italic}
 .whyvid-credit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.whyvid-credit{max-width:none}
+.whyvid-chan{margin-left:auto}  /* bottom right under the video (decided December 2026) */
 .whyvid-chan{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border:1px solid #e5d9cf;border-radius:999px;background:var(--card,#fff);color:var(--maroon);font-size:13px;font-style:normal;font-weight:700;text-decoration:none;transition:background .2s,border-color .2s}
 .whyvid-chan svg{width:18px;height:18px;fill:#ff0000;stroke:none}
 .whyvid-chan svg path{fill:#fff}
@@ -667,7 +643,7 @@ details p{margin:8px 0 0}
 .whyvid-credit+.whyvid-note{margin-top:4px}
 .whyvid-note{display:flex;align-items:center;gap:6px;margin:14px 12px 0;font-size:13px;color:var(--soft)}
 .whyvid-note svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-@media(max-width:560px){.whyvid-frame,.whyvid-ring{border-radius:16px}.whyvid-ring{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--saf),0 0 0 8px var(--bg),0 0 0 9px rgba(10,38,66,.45);margin:9px}.whyvid-play{width:52px;height:52px}.whyvid-play svg{width:20px;height:20px}.whyvid-info{left:14px;right:14px;bottom:44px}.whyvid-info b{font-size:16px}.whyvid-badge{left:10px;top:10px;font-size:12px;padding:4px 10px 4px 8px}.whyvid-cta{display:none}.whyvid-bar{height:36px;gap:9px;padding:0 12px}.whyvid-bo:last-child{display:none}.whyvid-pbtn{font-size:15px}}
+@media(max-width:560px){.whyvid-frame,.whyvid-ring{border-radius:16px}.whyvid-ring{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--saf),0 0 0 8px var(--bg),0 0 0 9px rgba(10,38,66,.45);margin:9px}.whyvid-title{font-size:16px}.whyvid-pbtn{font-size:15px}}
 
 /* Logo colours (design B, decided): orange buttons and bands, navy text, yellow only as small touches */
 :root{--robe:#d24a0e;--navy:#0a2642;--orange:#ea5a16;--dd-pri:#0a2642;--sd-cb-on:#0a2642;--dp-pri:#0a2642}

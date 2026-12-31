@@ -275,20 +275,6 @@ class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
     success_url = reverse_lazy("password_reset_complete")
 
 
-def home_video_cover(request):
-    """The home page video's cover picture (only while the video is shown; staff always, for the admin preview)."""
-    v = HomeVideo.objects.first()
-    if not v or not v.cover or not (v.show_on_website or request.user.is_staff):
-        raise Http404
-    try:
-        resp = FileResponse(v.cover.open("rb"))
-    except OSError:
-        raise Http404
-    resp["Cache-Control"] = "public, max-age=86400" if v.show_on_website else "private, no-store"
-    resp["X-Content-Type-Options"] = "nosniff"
-    return resp
-
-
 def home_video_file(request):
     """The uploaded home page video (only while shown; staff always, for the admin)."""
     v = HomeVideo.objects.first()

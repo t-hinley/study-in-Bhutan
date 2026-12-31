@@ -1,12 +1,8 @@
 // Study in Bhutan: small page helpers (no inline scripts: the Content-Security-Policy blocks them).
 document.documentElement.classList.add("js");
 document.addEventListener("DOMContentLoaded", function () {
-  // Home page video: nothing loads from Facebook until play is pressed; then Facebook's player replaces the cover.
-  // Home page video. Both sources share our pause/end panel (data-vpanel): Resume / Watch from the start, or Watch
-  // again, so nothing else is ever suggested. Uploaded video: our cover starts the <video>. Facebook link: nothing
-  // loads from Facebook until play is pressed; then Facebook's script draws its player and tells us when it pauses
-  // or ends, and our panel covers Facebook's "More in Video" suggestions. If its script can't load, its plain player
-  // is used instead (no panel).
+  // Home page video (no cover, December 2026). An uploaded video gets our pause/end panel (data-vpanel): Resume /
+  // Watch from the start, or Watch again. YouTube and Facebook videos are their own players (iframes), no script here.
   function videoPanel(frame, api) {
     var panel = frame.querySelector("[data-vpanel]");
     if (!panel) return { show: function () {}, hide: function () {} };
@@ -24,102 +20,16 @@ document.addEventListener("DOMContentLoaded", function () {
     };
   }
   document.querySelectorAll("[data-vplayer]").forEach(function (frame) {
-    var video = frame.querySelector("video"), start = frame.querySelector("[data-vstart]");
-    if (!video || !start) return;
+    var video = frame.querySelector("video");
+    if (!video) return;
     frame.classList.add("is-js");
     var panel = videoPanel(frame, {
       play: function () { video.play(); },
       restart: function () { video.currentTime = 0; video.play(); }
     });
-    start.addEventListener("click", function () {
-      video.preload = "auto"; start.remove(); video.play(); video.focus({ preventScroll: true });
-    });
     video.addEventListener("pause", function () { if (!video.ended && !video.seeking) panel.show(false); });
     video.addEventListener("ended", function () { panel.show(true); });
     video.addEventListener("play", function () { panel.hide(); });
-  });
-  var fbLoading = null;
-  function loadFacebook() {
-    if (window.FB && window.FB.XFBML) return Promise.resolve(window.FB);
-    if (fbLoading) return fbLoading;
-    fbLoading = new Promise(function (resolve, reject) {
-      window.fbAsyncInit = function () {
-        window.FB.init({ xfbml: false, version: "v21.0" });
-        resolve(window.FB);
-      };
-      var sc = document.createElement("script");
-      sc.src = "https://connect.facebook.net/en_GB/sdk.js"; sc.async = true; sc.crossOrigin = "anonymous";
-      sc.onerror = reject; document.body.appendChild(sc);
-      setTimeout(function () { reject(new Error("timeout")); }, 8000);
-    });
-    return fbLoading;
-  }
-  // YouTube home page video: our cover until play is pressed, then YouTube's privacy-enhanced player in the frame.
-  document.querySelectorAll("a[data-ytvideo]").forEach(function (link) {
-    link.addEventListener("click", function (e) {
-      var src = link.getAttribute("data-ytvideo");
-      if (!/^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}\?/.test(src)) return;   // follow the link instead
-      e.preventDefault();
-      var f = document.createElement("iframe");
-      f.src = src; f.title = link.getAttribute("data-yttitle") || "Video";
-      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
-      f.referrerPolicy = "strict-origin-when-cross-origin";
-      link.replaceWith(f); f.focus();
-    });
-  });
-  document.querySelectorAll("a[data-fbvideo]").forEach(function (link) {
-    link.addEventListener("click", function (e) {
-      var src = link.getAttribute("data-fbvideo"), href = link.getAttribute("data-fbhref"),
-          frame = link.closest("[data-fbplayer]");
-      if (!/^https:\/\/www\.facebook\.com\/plugins\/video\.php\?/.test(src) || !frame) return;   // follow the link instead
-      e.preventDefault();
-      if (link.getAttribute("aria-busy")) return;
-      link.setAttribute("aria-busy", "true");
-      function plainPlayer() {   // Facebook's plain player, as before (its own suggestions show when paused)
-        var f = document.createElement("iframe");
-        f.src = src; f.title = link.getAttribute("data-fbtitle") || "Video";
-        f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
-        link.replaceWith(f); f.focus();
-      }
-      loadFacebook().then(function (FB) {
-        var id = "fbv" + Date.now(), box = document.createElement("div");
-        box.className = "fb-video whyvid-fb"; box.id = id;
-        box.setAttribute("data-href", href); box.setAttribute("data-autoplay", "true");
-        box.setAttribute("data-allowfullscreen", "true"); box.setAttribute("data-show-text", "false");
-        box.setAttribute("data-width", String(Math.round(frame.clientWidth)));
-        var ready = false, started = false, done = setTimeout(function () { if (!ready) { box.remove(); plainPlayer(); } }, 8000);
-        // One click, not two: the browser lets Facebook's frame start with sound only if the frame is allowed to
-        // autoplay (our click counts for it). Facebook's script makes its frame without that, so we add it and load
-        // the frame again straight away, before anything has played.
-        var watch = new MutationObserver(function () {
-          var f = box.querySelector("iframe");
-          if (!f || f.getAttribute("data-sd-allow")) return;
-          f.setAttribute("data-sd-allow", "1");
-          if (!/autoplay/.test(f.getAttribute("allow") || "")) {
-            f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
-            if (f.src) f.src = f.src;
-          }
-          watch.disconnect();
-        });
-        watch.observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
-        FB.Event.subscribe("xfbml.ready", function (msg) {
-          if (msg.type !== "video" || msg.id !== id || ready) return;
-          ready = true; clearTimeout(done);
-          var player = msg.instance;
-          var panel = videoPanel(frame, {
-            play: function () { player.play(); },
-            restart: function () { player.seek(0); player.play(); }
-          });
-          player.subscribe("paused", function () { panel.show(false); });
-          player.subscribe("finishedPlaying", function () { panel.show(true); });
-          player.subscribe("startedPlaying", function () { started = true; panel.hide(); });
-          link.remove();
-          setTimeout(function () { if (!started) player.play(); }, 300);   // in case autoplay didn't start it
-        });
-        frame.insertBefore(box, link);
-        FB.XFBML.parse(frame);
-      }).catch(plainPlayer);
-    });
   });
   // Small screens: the top menu folds into a button (decided). Opens and closes the panel; Escape, a click outside or
   // choosing a link closes it.

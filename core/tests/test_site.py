@@ -746,7 +746,7 @@ class PhdLevelTests(TestCase):
 
 
 class HomeVideoTests(TestCase):
-    """Home page video from Facebook: our cover and play button only, Facebook's player loaded after play (site.js)."""
+    """Home page video from Facebook: Facebook's plain player straight away (no cover since December 2026)."""
 
     def setUp(self):
         from core.models import HomeVideo
@@ -754,20 +754,19 @@ class HomeVideoTests(TestCase):
 
     def test_hidden_until_switched_on(self):
         r = self.client.get("/")
-        self.assertNotContains(r, "data-fbvideo")
-        self.assertEqual(self.client.get(reverse("core:home_video_cover")).status_code, 404)
+        self.assertNotContains(r, "whyvid-frame")
 
-    def test_shown_with_cover_and_link(self):
+    def test_shown_with_player(self):
         self.v.facebook_url = "https://www.facebook.com/studyinbhutan/videos/1234567890"
         self.v.title, self.v.show_on_website = "Campus and culture", True
         self.v.save()
         r = self.client.get("/")
-        self.assertContains(r, 'href="https://www.facebook.com/studyinbhutan/videos/1234567890"')
-        self.assertContains(r, 'data-fbvideo="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fstudyinbhutan%2Fvideos%2F1234567890')
+        self.assertContains(r, '<iframe src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fstudyinbhutan%2Fvideos%2F1234567890')
         self.assertContains(r, "Campus and culture")
-        self.assertNotContains(r, "<iframe")  # nothing from Facebook until play is pressed
+        self.assertNotContains(r, "whyvid-cover")
+        self.assertNotIn("connect.facebook.net", r["Content-Security-Policy"])  # no Facebook script any more
         self.assertIn("frame-src https://www.facebook.com", r["Content-Security-Policy"])
-        self.assertIn("data-vpanel", r.content.decode())  # our pause panel covers Facebook's suggestions
+        self.assertNotIn("data-vpanel", r.content.decode())  # the panel is only for uploaded videos
 
     def test_link_checks(self):
         from django.core.exceptions import ValidationError
@@ -791,7 +790,7 @@ class HomeVideoTests(TestCase):
         self.assertRedirects(r, reverse("admin:core_homevideo_change", args=[self.v.pk]))
         r = self.client.get(reverse("admin:core_homevideo_change", args=[self.v.pk]))
         self.assertContains(r, "Facebook video link")
-        self.assertContains(r, "data-cover-editor")
+        self.assertNotContains(r, "Cover picture")
         r = self.client.post(reverse("admin:core_homevideo_change", args=[self.v.pk]), {
             "source": "facebook",
             "facebook_url": "https://www.facebook.com/studyinbhutan", "title": "T",
@@ -807,7 +806,7 @@ class HomeVideoTests(TestCase):
 
 
 class HomeVideoYouTubeTests(TestCase):
-    """Home page video from YouTube (December 2026): our cover until play, then YouTube's privacy-enhanced player;
+    """Home page video from YouTube (December 2026): YouTube's privacy-enhanced player straight away;
     plus the optional "Video courtesy" line for any source."""
 
     def setUp(self):
@@ -826,17 +825,15 @@ class HomeVideoYouTubeTests(TestCase):
             with self.assertRaises(ValueError):
                 clean_youtube_url(bad)
 
-    def test_shown_with_cover_link_and_courtesy(self):
+    def test_shown_with_player_and_courtesy(self):
         self.v.source, self.v.youtube_url = "youtube", "https://youtu.be/dQw4w9WgXcQ"
         self.v.courtesy, self.v.show_on_website = "Samtse College of Education", True
         self.v.full_clean(); self.v.save()
         r = self.client.get("/")
-        self.assertContains(r, 'href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"')
-        self.assertContains(r, 'data-ytvideo="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&amp;rel=0&amp;playsinline=1"')
+        self.assertContains(r, '<iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&amp;playsinline=1"')
         self.assertContains(r, "Video courtesy: Samtse College of Education")
         self.assertContains(r, "Plays from YouTube")
-        self.assertNotContains(r, "data-fbvideo")
-        self.assertNotContains(r, "<iframe")  # nothing from YouTube until play is pressed
+        self.assertNotContains(r, "facebook.com/plugins")
         self.assertIn("https://www.youtube-nocookie.com", r["Content-Security-Policy"])
 
     def test_courtesy_with_facebook_and_none_when_empty(self):

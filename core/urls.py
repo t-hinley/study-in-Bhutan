@@ -10,7 +10,6 @@ urlpatterns = [
     path("programs/<slug:slug>/", views.area, name="area"),
     path("programs/<slug:slug>/photo/", views.area_photo, name="area_photo"),  # a study area; old program addresses redirect
     path("colleges/<slug:slug>/", views.institution, name="institution"),
-    path("video-cover/", views.home_video_cover, name="home_video_cover"),
     path("video/", views.home_video_file, name="home_video_file"),
     path("colleges/<slug:slug>/logo/", views.institution_logo, name="institution_logo"),
     path("colleges/<slug:slug>/photo/", views.institution_photo, name="institution_photo"),
