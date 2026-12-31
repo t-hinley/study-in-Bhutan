@@ -1,0 +1,50 @@
+{% extends "admin/change_form.html" %}
+{% comment %}Student story (gateway stage 5, December 2026), in cards: "Student" (name, From, College, What they study),
+"Their story" (Short quote, Their story), "Photo" (round preview); side panel "They agreed to share it", Show on website,
+Order in lists, Save, links, Delete. View-only users get the standard page.{% endcomment %}
+
+{% block field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% else %}
+{% with f=adminform.form %}
+{% if f.non_field_errors %}<div class="ia-err ia-err-top">{{ f.non_field_errors|join:" " }}</div>{% endif %}
+<div class="ia-page">
+  <div class="ia-main">
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg></span>Student</h2>
+      <div class="ia-grid">
+        {% include "admin/_ia_field.html" with f=f.name %}
+        {% include "admin/_ia_field.html" with f=f.home %}
+        {% include "admin/_ia_field.html" with f=f.institution %}
+        {% include "admin/_ia_field.html" with f=f.studies %}
+      </div>
+    </section>
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/></svg></span>Their story</h2>
+      <p class="ia-note">In the student's own words, as they gave it to you. Leave a blank line between paragraphs.</p>
+      {% include "admin/_ia_field.html" with f=f.quote wide=1 %}
+      {% include "admin/_ia_field.html" with f=f.body wide=1 %}
+    </section>
+    {% include "admin/_photo_card.html" with f=f.photo round=1 hint="PNG, JPG or WebP, up to 5 MB. Shown in a circle; only with the student's agreement." %}
+  </div>
+  <aside class="ia-side">
+    <section class="ia-card ia-save">
+      <label class="ia-switch" for="{{ f.consent.id_for_label }}"><span>They agreed to share it</span>{{ f.consent }}<i aria-hidden="true"></i></label>
+      {% if f.consent.errors %}<div class="ia-err">{{ f.consent.errors|join:" " }}</div>{% endif %}
+      <label class="ia-switch" for="{{ f.is_active.id_for_label }}"><span>Show on website</span>{{ f.is_active }}<i aria-hidden="true"></i></label>
+      <div class="ia-field ia-order{% if f.sort_order.errors %} has-error{% endif %}" title="Smaller numbers come first.">
+        <label for="{{ f.sort_order.id_for_label }}">Order in lists</label>{{ f.sort_order }}
+      </div>
+      <button type="submit" name="_save" class="ia-btn">Save</button>
+      <div class="ia-links">
+        {% if original %}<a href="{{ original.get_absolute_url }}" target="_blank" rel="noopener">{% if original.is_active and original.consent %}See it on the website{% else %}Preview (staff only){% endif %}</a>{% endif %}
+        <a href="{% url 'admin:core_studentstory_changelist' %}">All stories</a>
+        {% if original and has_delete_permission %}<a class="ia-del" href="{% url 'admin:core_studentstory_delete' original.pk %}">Delete</a>{% endif %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endwith %}
+{% endif %}{% endblock %}
+{% block inline_field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}{% if not has_change_permission and not add %}{{ block.super }}{% endif %}{% endblock %}
+{% block object-tools %}{% endblock %}
+{% block content_subtitle %}{% endblock %}

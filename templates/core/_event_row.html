@@ -1,0 +1,4 @@
+{% comment %}An event (news list, home page): a date block (day, month), title, place and dates.{% endcomment %}<li><a class="erow{% if e.is_past %} is-past{% endif %}" href="{{ e.get_absolute_url }}">
+  <span class="erow-date" aria-hidden="true"><b>{{ e.starts_on|date:"j" }}</b>{{ e.starts_on|date:"M" }}</span>
+  <span class="erow-t"><b>{{ e.title }}</b><span><time datetime="{{ e.starts_on|date:'Y-m-d' }}">{{ e.starts_on|date:"j F Y" }}</time>{% if e.ends_on and e.ends_on != e.starts_on %} to {{ e.ends_on|date:"j F Y" }}{% endif %}{% if e.place %} · {{ e.place }}{% endif %}</span></span>
+</a></li>

@@ -1,0 +1,4 @@
+{% comment %}A student story card: photo (or initials), the quote, name, where they are from and what/where they study.{% endcomment %}<li><a class="scard" href="{{ s.get_absolute_url }}">
+  <span class="scard-q">“{{ s.quote }}”</span>
+  <span class="scard-who">{% if s.photo %}<img src="{{ s.photo_url }}" alt="" loading="lazy" width="64" height="64">{% else %}<span class="scard-ini" aria-hidden="true">{{ s.initials }}</span>{% endif %}<span><b>{{ s.name }}</b>{% if s.home %}<span>From {{ s.home }}</span>{% endif %}{% if s.studies or s.institution %}<span>{{ s.studies }}{% if s.studies and s.institution %}, {% endif %}{{ s.institution.label|default:"" }}</span>{% endif %}</span></span>
+</a></li>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Student stories – Study in Bhutan{% endblock %}
+{% block description %}Students studying in Bhutan, in their own words.{% endblock %}
+{% block content %}
+{% comment %}Student stories (views.stories; admin "Student stories"): only stories the students agreed to share.{% endcomment %}
+<section class="band ihero-band"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a><span aria-hidden="true">›</span><span aria-current="page">Student stories</span></nav>
+  <h1 class="pageh">Student stories</h1>
+  <p class="lead">Students studying in Bhutan, in their own words.</p>
+</div></section>
+<section class="band"><div class="wrap">
+  {% if stories %}<ul class="scards">{% for s in stories %}{% include "core/_story_card.html" %}{% endfor %}</ul>
+  {% else %}<p class="note">No stories yet. Please check back soon.</p>{% endif %}
+</div></section>
+{% endblock %}

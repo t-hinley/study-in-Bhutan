@@ -59,7 +59,7 @@ The client's vision: Study in Bhutan as the national gateway to education in Bhu
 education information, student recruitment, educational tourism, visa and immigration, student support and
 institutional collaboration. Stage 1 (built): menu, home page, section and information pages. Still to come: 2 the
 Plan & apply and Student life pages' content, 3 educational tours, 4 Partner with us (information only, no forms:
-see "No forms on the website"), 5 News & events and student stories.
+see "No forms on the website"). Stage 5, News & events and student stories, is built (below).
 - Sections (`content.SECTIONS`, `SECTION_SLUGS`): Why Bhutan, Study, Plan & apply, Student life, Educational tours,
   Partner with us. Each is a top menu item with a large dropdown (`base.html` `.navdd--mega`, `.mega-*` in `site.css`:
   the section's links in two columns, then a peach box with its icon, line and "See all"; the panel hangs from the
@@ -95,7 +95,27 @@ see "No forms on the website"), 5 News & events and student stories.
   "Information for everyone" (`.gaud-*`: Students, Institutions & agents, Tour & exchange groups), "Institutions in
   Bhutan" (round logos of the colleges shown on the website, `.gprt-*`), the FAQ, a navy "Partner with Study in Bhutan"
   band (`.gpband`) and the closing orange band. Line icons: `content.GATE_ICONS` (`gate_icon` filter).
-- Top contact strip: "For institutions & agents" (Partner with us) after "Information for international and Bhutanese
+- News & events and student stories (stage 5, built December 2026; migration 0035). `NewsItem` (admin "News & events",
+  `NewsItemAdmin`, card page `admin/core/newsitem/change_form.html`: What it is News / Event, Show from, Title, Short
+  summary; card "Event" (Event date, Last day, Where) shown only for an event (`data-kind-form` in `admin_ui.js`); Text
+  (infotext) and More information link (https only); Photo card (`admin/_photo_card.html`, live preview, `.npx-*`);
+  side panel Show on website, Save, See it on the website / Preview; tabs All / News / Events / Hidden). On the website
+  while switched on and from its Show from date (`NewsItem.objects.live()`, `news()`, `upcoming_events()`: until its
+  last day). `/news-and-events/` (`views.news`, `news.html`): Upcoming events (date blocks, `_event_row.html`, `.erow*`),
+  Latest news (cards, `_news_card.html`, `.ncard*`, photo 16:9 or a navy panel with the news icon; 12 a page, Newer /
+  Older), Past events (grey dates, the last 6); `/news-and-events/<page address>/` (`news_item.html`: kicker, title,
+  summary, photo, text, More information; side "When and where" for an event, more news or upcoming events). Photos at
+  `/news-and-events/<slug>/photo/` (random names in `news-photos/`, only while shown, staff always). `StudentStory`
+  (admin "Student stories", `StudentStoryAdmin`, `admin/core/studentstory/change_form.html`: Student's name, From,
+  College, What they study; Short quote, Their story; round photo; side panel "They agreed to share it" (required to
+  show: `StudentStory.clean`, decided: the website collects nothing, staff add stories students give them), Show on
+  website, Order in lists). `/student-stories/` (`stories.html`, `_story_card.html`, `.scard*`: quote, photo or initials,
+  name, From, studies and college) and `/student-stories/<page address>/` (`story.html`, `.shero`, `.squote`). Home page
+  (before the FAQ, `views._gateway` `home_news`/`home_events`/`home_stories`): "News & events" (two news cards beside
+  "Upcoming events"; three cards with no events) and "Student stories" (three cards), each only when there is something
+  to show. Links: top strip "News & events", Why Bhutan menu (Student stories, News & events), footer Popular, sitemap.
+  Access rows "News & events", "Student stories". Tests: `core/tests/test_news.py`.
+- Top contact strip: "News & events" and "For institutions & agents" (Partner with us) after "Information for international and Bhutanese
   students". Header button "Contact us" (was Enquire now). Footer: "Explore" = the six sections, "Popular" = Study
   areas, International students, How to apply, Cost of living, Questions; then Contact (its last link Contact us).
   Service card "Plan & apply" (was "Enquire & apply"). Study area tiles end with a "Have a question?" tile (Contact us;

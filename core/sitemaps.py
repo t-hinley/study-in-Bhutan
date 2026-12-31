@@ -2,7 +2,7 @@ from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
 from . import content
-from .models import FIELDS, InfoPage, Institution, Offering, field_slug
+from .models import FIELDS, InfoPage, NewsItem, StudentStory, Institution, Offering, field_slug
 
 
 class StaticViewSitemap(Sitemap):
@@ -47,11 +47,15 @@ class GatewaySitemap(Sitemap):
     priority = 0.6
 
     def items(self):
-        return [("section", s) for s in content.SECTION_SLUGS] + [("page", p) for p in InfoPage.objects.live().order_by("pk")]
+        return ([("section", s) for s in content.SECTION_SLUGS] + [("page", p) for p in InfoPage.objects.live().order_by("pk")]
+                + [("url", "core:news"), ("url", "core:stories")] + [("page", n) for n in NewsItem.objects.live().order_by("pk")]
+                + [("page", s) for s in StudentStory.live().order_by("pk")])
 
     def location(self, item):
         kind, obj = item
-        return reverse("core:section", args=[obj]) if kind == "section" else obj.get_absolute_url()
+        if kind == "section":
+            return reverse("core:section", args=[obj])
+        return reverse(obj) if kind == "url" else obj.get_absolute_url()
 
 
 SITEMAPS = {"pages": StaticViewSitemap, "areas": AreaSitemap, "colleges": InstitutionSitemap, "gateway": GatewaySitemap}

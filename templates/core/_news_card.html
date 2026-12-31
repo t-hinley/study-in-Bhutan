@@ -1,0 +1,4 @@
+{% comment %}A news card (news list, home page): photo or a navy panel with the news icon, date, title, summary.{% endcomment %}{% load gate %}<li><a class="ncard" href="{{ n.get_absolute_url }}">
+  <span class="ncard-top">{% if n.photo %}<img src="{{ n.photo_url }}" alt="" loading="lazy" decoding="async" width="400" height="225">{% else %}<svg aria-hidden="true" viewBox="0 0 24 24">{{ "news"|gate_icon }}</svg>{% endif %}</span>
+  <span class="ncard-body"><time datetime="{{ n.published_on|date:'Y-m-d' }}">{{ n.published_on|date:"j F Y" }}</time><b>{{ n.title }}</b>{% if n.summary %}<span>{{ n.summary }}</span>{% endif %}</span>
+</a></li>

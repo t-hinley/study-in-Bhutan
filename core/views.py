@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from . import content
@@ -51,8 +52,70 @@ def _gateway():
         if url:
             useful.append({"label": label, "url": url, "icon": content.GATE_ICONS[icon]})
     partners = list(Institution.objects.filter(show_on_website=True).order_by("parent_id", "sort_order", "name"))
+    from .models import NewsItem, StudentStory
     return {"pillars": pillars, "useful": useful, "partners": partners,
+            "home_news": NewsItem.objects.news()[:3], "home_events": NewsItem.objects.upcoming_events()[:3],
+            "home_stories": StudentStory.live()[:3],
             "partner_url": reverse("core:section", args=["partner-with-us"])}
+
+
+def news(request):
+    """News & events (`/news-and-events/`): upcoming events, then news (newest first, 12 a page), then past events."""
+    from django.core.paginator import Paginator
+
+    from .models import NewsItem
+    page = Paginator(NewsItem.objects.news(), 12).get_page(request.GET.get("page"))
+    today = timezone.localdate()
+    past = NewsItem.objects.live().filter(kind=NewsItem.EVENT).filter(
+        Q(ends_on__lt=today) | Q(ends_on__isnull=True, starts_on__lt=today)).order_by("-starts_on")[:6]
+    return render(request, "core/news.html", {
+        "events": NewsItem.objects.upcoming_events(), "page": page, "past": past})
+
+
+def news_item(request, slug):
+    from .models import NewsItem
+    qs = NewsItem.objects.all() if request.user.is_staff else NewsItem.objects.live()
+    item = get_object_or_404(qs, slug=slug)
+    more = (NewsItem.objects.upcoming_events().exclude(pk=item.pk) if item.is_event else NewsItem.objects.news().exclude(pk=item.pk))[:3]
+    return render(request, "core/news_item.html", {"item": item, "more": more})
+
+
+def _photo(obj, shown, request):
+    """A news or story photo: only while shown (staff always, for the admin preview)."""
+    if not obj.photo or not (shown or request.user.is_staff):
+        raise Http404
+    try:
+        resp = FileResponse(obj.photo.open("rb"))
+    except OSError:
+        raise Http404
+    resp["Cache-Control"] = "public, max-age=86400" if shown else "private, no-store"
+    resp["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
+def news_photo(request, slug):
+    from .models import NewsItem
+    item = get_object_or_404(NewsItem, slug=slug)
+    return _photo(item, NewsItem.objects.live().filter(pk=item.pk).exists(), request)
+
+
+def stories(request):
+    """Student stories (`/student-stories/`): a card per story the student agreed to share."""
+    from .models import StudentStory
+    return render(request, "core/stories.html", {"stories": StudentStory.live()})
+
+
+def story(request, slug):
+    from .models import StudentStory
+    qs = StudentStory.objects.all() if request.user.is_staff else StudentStory.live()
+    s = get_object_or_404(qs.select_related("institution"), slug=slug)
+    return render(request, "core/story.html", {"story": s, "more": StudentStory.live().exclude(pk=s.pk)[:3]})
+
+
+def story_photo(request, slug):
+    from .models import StudentStory
+    s = get_object_or_404(StudentStory, slug=slug)
+    return _photo(s, StudentStory.live().filter(pk=s.pk).exists(), request)
 
 
 def section(request, slug):

@@ -8,7 +8,7 @@ from django.utils.html import format_html
 
 from .admin_lists import FilterBarMixin
 from . import airtable
-from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, MenuLink, Document, Enquiry, Faq, HomePhoto, HomeSlide, HomePromo, HomeVideo, InfoPage, Institution, IntlPhoto, Offering,
+from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, MenuLink, Document, Enquiry, Faq, HomePhoto, HomeSlide, HomePromo, HomeVideo, InfoPage, Institution, NewsItem, StudentStory, IntlPhoto, Offering,
                      StudyAreaPhoto,
                      ReportDownload)
 
@@ -760,6 +760,85 @@ class InfoPageAdmin(FilterBarMixin, admin.ModelAdmin):
     def written(self, obj):
         return format_html('<span class="sd-pill sd-pill--ok">{}</span>', "Written") if obj.body.strip() else \
             format_html('<span class="sd-pill sd-pill--warn">{}</span>', "Not written yet")
+
+
+class NewsItemForm(forms.ModelForm):
+    class Meta:
+        model = NewsItem
+        fields = ("kind", "title", "summary", "published_on", "starts_on", "ends_on", "place", "body", "link_url",
+                  "photo", "is_active")
+        widgets = {
+            "title": forms.TextInput(attrs={"placeholder": "For example Applications open for July intake"}),
+            "summary": forms.TextInput(attrs={"placeholder": "One line, shown on cards"}),
+            "published_on": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "starts_on": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "ends_on": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "place": forms.TextInput(attrs={"placeholder": "For example Thimphu, or Online"}),
+            "body": forms.Textarea(attrs={"rows": 12, "class": "ip-body"}),
+            "link_url": forms.URLInput(attrs={"placeholder": "Optional: https://..."}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for f in self.fields.values():
+            f.help_text = ""
+
+
+@admin.register(NewsItem)
+class NewsItemAdmin(FilterBarMixin, admin.ModelAdmin):
+    """News & events (gateway stage 5, December 2026): card page `admin/core/newsitem/change_form.html`."""
+    form = NewsItemForm
+    change_form_template = "admin/core/newsitem/change_form.html"
+    list_display = ("title", "kind", "published_on", "starts_on", "is_active")
+    list_editable = ("is_active",)
+    list_filter = ("kind",)
+    primary_filters = ("kind",)
+    search_fields = ("title", "summary", "body", "place")
+    list_tabs = (("All", {}, ""), ("News", {"kind__exact": "news"}, ""), ("Events", {"kind__exact": "event"}, ""),
+                 ("Hidden", {"is_active__exact": "0"}, ""))
+    list_title = "News & events"
+    list_subtitle = "News and events on the website"
+    search_placeholder = "Search news and events…"
+    add_label = "Add news or event"
+    actions = None
+
+
+class StudentStoryForm(forms.ModelForm):
+    class Meta:
+        model = StudentStory
+        fields = ("name", "home", "institution", "studies", "quote", "body", "photo", "consent", "is_active", "sort_order")
+        widgets = {
+            "name": forms.TextInput(attrs={"placeholder": "For example Priya"}),
+            "home": forms.TextInput(attrs={"placeholder": "For example India, or Paro"}),
+            "studies": forms.TextInput(attrs={"placeholder": "For example Engineering & IT"}),
+            "quote": forms.TextInput(attrs={"placeholder": "One or two sentences in their words"}),
+            "body": forms.Textarea(attrs={"rows": 12, "class": "ip-body"}),
+            "sort_order": forms.NumberInput(attrs={"min": 0}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["institution"].empty_label = "Not given"
+        self.fields["institution"].widget.can_add_related = False
+        for f in self.fields.values():
+            f.help_text = ""
+
+
+@admin.register(StudentStory)
+class StudentStoryAdmin(FilterBarMixin, admin.ModelAdmin):
+    """Student stories (gateway stage 5, December 2026): shown only with the student's agreement. Card page
+    `admin/core/studentstory/change_form.html`."""
+    form = StudentStoryForm
+    change_form_template = "admin/core/studentstory/change_form.html"
+    list_display = ("name", "home", "institution", "consent", "sort_order", "is_active")
+    list_editable = ("sort_order", "is_active")
+    search_fields = ("name", "home", "studies", "quote")
+    list_tabs = (("All", {}, ""), ("Shown", {"is_active__exact": "1"}, ""), ("Hidden", {"is_active__exact": "0"}, ""))
+    list_title = "Student stories"
+    list_subtitle = "Stories students agreed to share"
+    search_placeholder = "Search stories…"
+    add_label = "Add story"
+    actions = None
 
 
 @admin.register(CostItem)

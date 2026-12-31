@@ -344,3 +344,13 @@ document.addEventListener("change", function (e) {
     input.addEventListener("input", sync); sync();
   });
 })();
+
+/* News or event page: the "Event" card shows only while "What it is" is Event (data-kind-form, data-for-event). */
+(function () {
+  document.querySelectorAll("[data-kind-form]").forEach(function (form) {
+    var kind = form.querySelector("select[name=kind]"), card = form.querySelector("[data-for-event]");
+    if (!kind || !card) return;
+    function sync() { card.hidden = kind.value !== "event"; }
+    kind.addEventListener("change", sync); sync();
+  });
+})();
