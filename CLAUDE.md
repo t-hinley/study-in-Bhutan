@@ -103,7 +103,12 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   (infotext) and More information link (https only); Photo card (`admin/_photo_card.html`, live preview, `.npx-*`);
   side panel Show on website, Save, See it on the website / Preview; tabs All / News / Events / Hidden). On the website
   while switched on and from its Show from date (`NewsItem.objects.live()`, `news()`, `upcoming_events()`: until its
-  last day). `/news-and-events/` (`views.news`, `news.html`): Upcoming events (date blocks, `_event_row.html`, `.erow*`),
+  last day). `/news-and-events/` (`views.news`, `news.html`): header design B (decided December 2026 from two
+  mock-ups): a photo across the full width under a navy shade (`.nhero`), the breadcrumb (it names the page), then
+  "Stay in the loop" and "The latest news, and events coming up." (decided: not "News & events" twice); the photo is
+  admin "News & events photo" (`NewsPhoto`, one row, migration 0037, opens straight away, `NewsPhotoAdmin`,
+  `admin/core/newsphoto/change_form.html`: a small copy of the header as live preview, `.nhx-*`; access row; random
+  name in `news-header/`, served at `/news-and-events/header-photo/`), empty = the built-in campus photo; then Upcoming events (date blocks, `_event_row.html`, `.erow*`),
   Latest news (cards, `_news_card.html`, `.ncard*`, photo 16:9 or a navy panel with the news icon; 12 a page, Newer /
   Older), Past events (grey dates, the last 6); `/news-and-events/<page address>/` (`news_item.html`: kicker, title,
   summary, photo, text, More information; side "When and where" for an event, more news or upcoming events). Photos at
@@ -418,7 +423,14 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   afternoon / Good evening, <name>" instead of "Welcome back" (5:00-11:59 morning, 12:00-16:59 afternoon, else evening).
   The server picks it by the site's time zone (`core/templatetags/greeting.py`, `{% greeting %}` in `admin/base.html`);
   `admin_ui.js` (`data-greet`) then sets it from the person's own computer clock. Test: `core/tests/test_greeting.py`.
-- Admin dashboard (`SiteAdmin.index`, `admin/index.html`): administrators, and staff with Colleges access,
+- Admin without enquiries (December 2026, decided: the website collects no enquiries): the sidebar has no Enquiries,
+  Reports or Report downloads (`SiteAdmin.UNUSED`); the user page has no "Students" (Enquiries) access group; the
+  dashboard is one page for everyone: six cards, three a row (`.sib-cards--site`), each with how many are on the
+  website and a short hint, linking to its list when the person can open it: Colleges, Study areas, Information pages,
+  News & events, Student stories, FAQs (no enquiry cards, Latest enquiries, counsellor dashboard or Airtable card).
+  Enquiries already received stay in the database and their admin pages still open by address. The notes below on
+  the dashboard, Reports and the enquiry pages describe the old admin.
+- (Old) Admin dashboard (`SiteAdmin.index`, `admin/index.html`): administrators, and staff with Colleges access,
   see the site overview (enquiry cards, Colleges, Study areas on the website, Latest enquiries). Counsellors (enquiry
   access only) get their own (decided: no program or college cards): four cards with a coloured edge and a hint (My
   open enquiries, Waiting for a counsellor, Mine this month, Enrolled), then "My students" (open, latest changed first)

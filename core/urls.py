@@ -39,6 +39,7 @@ urlpatterns = [
     path("faq/", views.faq, name="faq"),
     path("privacy/", views.privacy, name="privacy"),
     path("news-and-events/", views.news, name="news"),
+    path("news-and-events/header-photo/", views.news_header_photo, name="news_header_photo"),
     path("news-and-events/<slug:slug>/", views.news_item, name="news_item"),
     path("news-and-events/<slug:slug>/photo/", views.news_photo, name="news_photo"),
     path("student-stories/", views.stories, name="stories"),

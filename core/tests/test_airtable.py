@@ -188,7 +188,6 @@ class AirtableTests(TestCase):
         e = self.submit()
         boss = User.objects.create_superuser("boss", "b@example.com", PW)
         self.client.force_login(boss)
-        self.assertContains(self.client.get(reverse("admin:index")), "Airtable failures")
         r = self.client.get(reverse("admin:core_enquiry_changelist") + "?airtable_status__exact=failed")
         self.assertContains(r, "Pema Lhamo")
         self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])), "UNKNOWN_FIELD_NAME")
@@ -203,7 +202,6 @@ class AirtableTests(TestCase):
         e = self.submit()
         self.client.force_login(self.staff)
         self.assertNotContains(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])), "UNKNOWN_FIELD_NAME")
-        self.assertNotContains(self.client.get(reverse("admin:index")), "Airtable failures")
 
     def test_pasted_airtable_address_is_accepted_as_base_id(self):
         import os

@@ -1370,3 +1370,37 @@ def _remove_old_story_photo(sender, instance, **kwargs):
 @receiver(models.signals.post_delete, sender="core.StudentStory")
 def _remove_story_photo(sender, instance, **kwargs):
     _delete_file(instance.photo)
+
+
+def news_header_path(instance, filename):
+    return f"news-header/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
+class NewsPhoto(models.Model):
+    """The photo behind the News & events page's header (design B, decided December 2026: full width under a navy
+    shade, "Stay in the loop"). One row, made when first needed; empty = the built-in campus photo. Admin
+    "News & events photo" under Website pages opens it straight away."""
+    photo = models.ImageField(upload_to=news_header_path, blank=True, validators=[validate_photo])
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "news & events photo"
+        verbose_name_plural = "news & events photo"
+
+    def __str__(self):
+        return "News & events photo"
+
+    @classmethod
+    def current(cls):
+        return cls.objects.first()
+
+    @property
+    def photo_url(self):
+        if not self.photo:
+            return ""
+        return reverse("core:news_header_photo") + "?v=" + os.path.splitext(os.path.basename(self.photo.name))[0][:8]
+
+
+@receiver(models.signals.pre_save, sender="core.NewsPhoto")
+def _remove_old_news_header(sender, instance, **kwargs):
+    _replace_old_file(NewsPhoto, instance, "photo")

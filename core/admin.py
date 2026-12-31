@@ -8,7 +8,7 @@ from django.utils.html import format_html
 
 from .admin_lists import FilterBarMixin
 from . import airtable
-from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, MenuLink, Document, Enquiry, Faq, HomePhoto, HomeSlide, HomePromo, HomeVideo, InfoPage, Institution, NewsItem, StudentStory, IntlPhoto, Offering,
+from .models import (FIELDS, LEVELS, AuthenticatorDevice, CostItem, MenuLink, Document, Enquiry, Faq, HomePhoto, HomeSlide, HomePromo, HomeVideo, InfoPage, Institution, NewsItem, NewsPhoto, StudentStory, IntlPhoto, Offering,
                      StudyAreaPhoto,
                      ReportDownload)
 
@@ -964,6 +964,39 @@ class IntlPhotoAdmin(admin.ModelAdmin):
         messages.success(request, "Saved. The International students page shows this photo." if obj.photo
                          else "Saved. The International students page shows the globe (no photo).")
         return redirect("admin:core_intlphoto_change", obj.pk)
+
+
+class NewsPhotoForm(forms.ModelForm):
+    class Meta:
+        model = NewsPhoto
+        fields = ("photo",)
+        widgets = {"photo": forms.ClearableFileInput(attrs={"accept": ".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"})}
+
+
+@admin.register(NewsPhoto)
+class NewsPhotoAdmin(admin.ModelAdmin):
+    """One row: the sidebar opens it straight away. Card page `admin/core/newsphoto/change_form.html`: a preview of the
+    News & events header, Choose photo, Remove the photo; side panel Save, See it on the website."""
+    form = NewsPhotoForm
+    change_form_template = "admin/core/newsphoto/change_form.html"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        from django.shortcuts import redirect
+        obj = NewsPhoto.objects.first() or NewsPhoto.objects.create()
+        return redirect("admin:core_newsphoto_change", obj.pk)
+
+    def response_change(self, request, obj):
+        from django.contrib import messages
+        from django.shortcuts import redirect
+        messages.success(request, "Saved. The News & events page shows this photo." if obj.photo
+                         else "Saved. The News & events page shows the campus photo.")
+        return redirect("admin:core_newsphoto_change", obj.pk)
 
 
 class HomePromoForm(forms.ModelForm):

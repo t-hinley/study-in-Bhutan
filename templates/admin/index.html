@@ -2,67 +2,10 @@
 {% block nav-breadcrumbs %}{% endblock %}
 {% block content_title %}<h1>Dashboard</h1>{% endblock %}
 {% block content %}
-{% if counsellor %}
-{% comment %}Counsellor dashboard (staff with enquiry access only): four cards with a hint, then My students and My
-progress on the left, Waiting for a counsellor on the right (stacked on small screens). No program or college cards.{% endcomment %}
-<div class="cd-cards">
-  {% for c in cards %}<a class="cd-card" href="{{ c.url }}"><span class="sib-ico">{{ c.icon|safe }}</span><b>{{ c.n }}</b><span class="cd-l">{{ c.label }}</span><small>{{ c.hint }}</small></a>{% endfor %}
+{% comment %}Dashboard (December 2026, decided: no enquiry cards or lists, the website collects no enquiries): a card per
+part of the website with how many are shown, each linking to its list when the person can open it.{% endcomment %}
+<div class="sib-cards sib-cards--site">
+  {% for c in cards %}{% if c.url %}<a class="sib-card" href="{{ c.url }}">{% else %}<div class="sib-card">{% endif %}<span class="sib-ico">{{ c.icon|safe }}</span><b>{{ c.n }}</b><span>{{ c.label }}</span><small class="sib-hint">{{ c.hint }}</small>{% if c.url %}</a>{% else %}</div>{% endif %}{% endfor %}
 </div>
-{% if offers %}<section class="sib-panel cd-offers">
-  <div class="cd-hd"><h2>Offered to you</h2><span class="cd-total">Accept or decline on the enquiry page</span></div>
-  <ul class="cd-list">{% for e in offers %}<li>
-    <a href="{% url 'admin:core_enquiry_change' e.pk %}"><span class="cd-av cd-av--new" aria-hidden="true">{{ e.full_name|slice:":1"|upper }}</span>
-    <span class="cd-who"><b>{{ e.full_name }}</b><small>From {{ e.assigned_to.get_full_name|default:e.assigned_to.username|default:"an administrator" }}{% if e.handover_note %} · “{{ e.handover_note }}”{% endif %}</small></span>
-    <span class="eq-pill-wait">Waiting for you</span></a></li>{% endfor %}</ul>
-</section>{% endif %}
-<div class="cd-cols">
-  <div class="cd-col">
-    <section class="sib-panel">
-      <div class="cd-hd"><h2>My students</h2>{% if my_open %}<a href="{{ my_url }}">View all</a>{% endif %}</div>
-      {% if my_open %}<ul class="cd-list">{% for e in my_open %}<li>
-        <a href="{% url 'admin:core_enquiry_change' e.pk %}"><span class="cd-av" aria-hidden="true">{{ e.full_name|slice:":1"|upper }}</span>
-        <span class="cd-who"><b>{{ e.full_name }}</b><small>{{ e.subject }}</small></span>
-        <span class="eq-stage st-{{ e.status }}">{{ e.get_status_display }}</span></a></li>{% endfor %}</ul>
-      {% else %}<p class="cd-empty">No open enquiries. Pick one from Waiting for a counsellor.</p>{% endif %}
-    </section>
-    <section class="sib-panel">
-      <div class="cd-hd"><h2>My progress</h2></div>
-      {% if total %}<div class="cd-dn">
-        <div class="cd-ring"><svg viewBox="0 0 42 42" role="img" aria-label="My students by stage"><circle class="cd-ring-bg" cx="21" cy="21" r="15.915"/>{% for s in stages %}{% if s.n %}<circle class="cd-seg st-{{ s.key }}" cx="21" cy="21" r="15.915" stroke-dasharray="{{ s.arc }} {{ s.rest }}" stroke-dashoffset="{{ s.off }}"><title>{{ s.label }}: {{ s.n }}</title></circle>{% endif %}{% endfor %}</svg>
-          <div class="cd-dh"><b>{{ total }}</b><span>student{{ total|pluralize }}</span></div></div>
-        <ul class="cd-stages">{% for s in stages %}<li><a href="{{ my_url }}&amp;status__exact={{ s.key }}"{% if not s.n %} class="is-zero"{% endif %}><span class="cd-dot st-{{ s.key }}"></span><span class="cd-sl">{{ s.label }}</span><b>{{ s.n }}</b><em>{{ s.pct }}%</em></a></li>{% endfor %}</ul>
-      </div>
-      {% else %}<p class="cd-empty">Your progress shows here once enquiries are assigned to you.</p>{% endif %}
-    </section>
-  </div>
-  <div class="cd-col">
-    <section class="sib-panel">
-      <div class="cd-hd"><h2>Waiting for a counsellor</h2>{% if waiting %}<a href="{{ waiting_url }}">View all</a>{% endif %}</div>
-      {% if waiting %}<ul class="cd-list">{% for e in waiting %}<li>
-        <a href="{% url 'admin:core_enquiry_change' e.pk %}"><span class="cd-av cd-av--new" aria-hidden="true">{{ e.full_name|slice:":1"|upper }}</span>
-        <span class="cd-who"><b>{{ e.full_name }}</b><small>{{ e.subject }} · {{ e.citizenship }}</small></span>
-        <span class="cd-when">{{ e.created_at|timesince }} ago</span></a></li>{% endfor %}</ul>
-      <p class="cd-tip">Open one and choose yourself as its counsellor to take it on.</p>
-      {% else %}<p class="cd-empty">Every enquiry has a counsellor.</p>{% endif %}
-    </section>
-  </div>
-</div>
-{% else %}
-<div class="sib-cards">
-  {% for c in cards %}<a class="sib-card" href="{{ c.url }}"><span class="sib-ico">{{ c.icon|safe }}</span><b>{{ c.n }}</b><span>{{ c.label }}</span></a>{% endfor %}
-</div>
-<section class="sib-panel">
-  <h2>Latest enquiries</h2>
-  {% if recent %}
-  <table class="sib-table">
-    <thead><tr><th>Student</th><th>Wants to study</th><th>Status</th><th>Received</th></tr></thead>
-    <tbody>{% for e in recent %}<tr>
-      <td><a href="{% url 'admin:core_enquiry_change' e.pk %}">{{ e.full_name }}</a><br><small>{{ e.citizenship }}</small></td>
-      <td>{{ e.subject }}</td>
-      <td><span class="eq-stage st-{{ e.status }}">{{ e.get_status_display }}</span></td><td>{{ e.created_at|date:"j M Y" }}</td></tr>{% endfor %}</tbody>
-  </table>
-  {% else %}<p>No enquiries yet. They appear here when students use the apply form.</p>{% endif %}
-</section>
-{% endif %}
 {% endblock %}
 {% block sidebar %}{% endblock %}

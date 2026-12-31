@@ -914,3 +914,12 @@ nav.top .navdd--faq-top .navdd-menu li:first-child a{color:var(--maroon)}
 .mega-links{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:1240px){nav.top.has-menu .mega-links{display:block}}
 .tstrip-r a:first-child{margin-left:0;padding-left:0;border-left:0}
+/* News & events header, design B (December 2026): full-width photo under a navy shade, white words. */
+.nhero{position:relative;overflow:hidden;background:#0a2642}
+.nhero-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 75%}
+.nhero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,38,66,.9) 0,rgba(10,38,66,.6) 50%,rgba(10,38,66,.2))}
+.band.nhero{padding-block:clamp(56px,7vw,92px) clamp(48px,6vw,80px)}
+.nhero .wrap{position:relative;z-index:1}
+.nhero .pageh{color:#fff;margin:6px 0 10px}.nhero .lead{color:rgba(255,255,255,.92);margin:0}
+.nhero .crumbs a,.nhero .crumbs span{color:rgba(255,255,255,.8)}.nhero .crumbs [aria-current]{color:#fff}
+.nhero .crumbs a:hover{color:#fff}

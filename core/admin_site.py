@@ -4,8 +4,6 @@ two-step sign-in with an authenticator app (core/two_step.py)."""
 from django.conf import settings
 from django.contrib import admin
 from django.urls import path, reverse
-from django.db.models import Count, Q
-from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
 SITE_NAME = "Study in Bhutan"
@@ -22,6 +20,7 @@ ICONS = {
     "studyareaphoto": '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
     "homepromo": '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
     "infopage": '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    "newsphoto": '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
     "newsitem": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
     "studentstory": '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/>',
     "menulink": '<path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l3 3-3 3"/>',
@@ -42,28 +41,19 @@ def icon(name, size=20):
             % (size, size, ICONS.get(name, ICONS["default"])))
 
 
-def stage_donut(rows):
-    """'My progress' donut (SD Education's design, decided): adds the ring numbers to each stage row. The ring is an SVG
-    circle 100 units round, so a stage's arc is its share; arcs start at the top and go clockwise."""
-    total = sum(r["n"] for r in rows)
-    done = 0.0
-    for r in rows:
-        arc = 100 * r["n"] / total if total else 0
-        r.update(arc=f"{arc:.3f}", rest=f"{100 - arc:.3f}", off=f"{25 - done:.3f}")
-        done += arc
-    return rows
-
-
 class SiteAdmin(admin.AdminSite):
     site_header = "Study in Bhutan - Admin"
     site_title = "Study in Bhutan admin"
     index_title = "Dashboard"
     enable_nav_sidebar = False  # we draw our own sidebar
 
-    MAIN = ["enquiry", "institution"]
-    CONTENT = ["infopage", "newsitem", "studentstory", "faq", "menulink", "costitem", "homeslide", "homevideo", "homepromo", "studyareaphoto", "intlphoto"]
-    SETTINGS = ["user", "authenticatordevice", "reportdownload"]
-    SHORT = {"institution": "Colleges", "infopage": "Information pages", "newsitem": "News & events", "studentstory": "Student stories", "menulink": "Programme menu", "costitem": "Living costs", "homevideo": "Home page video",
+    MAIN = ["institution"]
+    # Not in the sidebar (December 2026, decided: the website collects no enquiries, so Enquiries, Reports and Report
+    # downloads are not used; enquiries already received stay in the database and their pages still open by address).
+    UNUSED = {"enquiry", "reportdownload"}
+    CONTENT = ["infopage", "newsitem", "newsphoto", "studentstory", "faq", "menulink", "costitem", "homeslide", "homevideo", "homepromo", "studyareaphoto", "intlphoto"]
+    SETTINGS = ["user", "authenticatordevice"]
+    SHORT = {"institution": "Colleges", "infopage": "Information pages", "newsitem": "News & events", "newsphoto": "News & events photo", "studentstory": "Student stories", "menulink": "Programme menu", "costitem": "Living costs", "homevideo": "Home page video",
              "studyareaphoto": "Study area photos", "intlphoto": "International students photo", "homepromo": "Home page promotion", "homeslide": "Home page slides", "authenticatordevice": "Authenticator apps",
              "reportdownload": "Report downloads"}
 
@@ -191,61 +181,33 @@ class SiteAdmin(admin.AdminSite):
         dash = {"label": "Dashboard", "url": reverse("admin:index"), "icon": icon("dashboard"),
                 "active": request.path == reverse("admin:index")}
         main = [dash] + items(self.MAIN)
-        if request.user.is_superuser:  # reports are for administrators only
-            main.append({"label": "Reports", "url": reverse("admin:reports"), "icon": icon("report"),
-                         "active": request.path.startswith(reverse("admin:reports"))})
-        known = set(self.MAIN + self.CONTENT + self.SETTINGS)
+        known = set(self.MAIN + self.CONTENT + self.SETTINGS) | self.UNUSED
         rest = items(self.CONTENT) + items(self.SETTINGS) + items([k for k in found if k not in known])
         return {"main": main, "rest": rest}
 
     def index(self, request, extra_context=None):
-        """Dashboard. Administrators, and staff who look after colleges, get the site overview; a
-        counsellor (staff with enquiry access only) gets their own work: their students, the enquiries waiting for a
-        counsellor and their progress by stage (decided: no program or college cards for counsellors)."""
-        from .models import Enquiry, Institution, Offering
-        enquiries = Enquiry.objects.all()
-        month_start = timezone.localdate().replace(day=1)
-        url = reverse("admin:core_enquiry_changelist")
+        """Dashboard (December 2026, decided: the website collects no enquiries, so no enquiry cards or lists): what is
+        on the website, a card each, linking to its list for staff who can open it."""
+        from .models import Faq, InfoPage, Institution, NewsItem, Offering, StudentStory
         user = request.user
-        site_view = user.is_superuser or user.has_perm("core.view_institution")
-        open_q = ~Q(status__in=[Enquiry.ENROLLED, Enquiry.CLOSED])
-        if not site_view:
-            mine = enquiries.filter(assigned_to=user)
-            waiting = enquiries.filter(open_q, assigned_to__isnull=True)
-            counts = dict(mine.values_list("status").annotate(n=Count("pk")).values_list("status", "n"))
-            total = sum(counts.values())
-            stages = [{"key": k, "label": label, "n": counts.get(k, 0),
-                       "pct": round(100 * counts.get(k, 0) / total) if total else 0} for k, label in Enquiry.STATUSES]
-            stage_donut(stages)
-            cards = [
-                ("My open enquiries", mine.filter(open_q).count(), url + "?assigned=me", "user", "Students you are helping now"),
-                ("Waiting for a counsellor", waiting.count(), url + "?assigned=none", "enquiry", "Nobody is looking after them yet"),
-                ("Mine this month", mine.filter(created_at__date__gte=month_start).count(), url + "?assigned=me", "enquiry", "Your enquiries received this month"),
-                ("Enrolled", counts.get(Enquiry.ENROLLED, 0), url + "?assigned=me&status__exact=enrolled", "program", "Your students who enrolled"),
-            ]
-            extra_context = {**(extra_context or {}), "counsellor": True,
-                             "cards": [{"label": a, "n": n, "url": u, "icon": icon(i, 22), "hint": h} for a, n, u, i, h in cards],
-                             "offers": enquiries.filter(handover_to=user).select_related("assigned_to"),
-                             "my_open": mine.filter(open_q).order_by("-updated_at")[:8],
-                             "waiting": waiting.order_by("created_at")[:6],
-                             "stages": stages, "total": total,
-                             "my_url": url + "?assigned=me", "waiting_url": url + "?assigned=none"}
-            return super().index(request, extra_context)
+
+        def link(model):
+            name = model._meta.model_name
+            if user.has_perm(f"core.view_{name}") or user.has_perm(f"core.change_{name}"):
+                return reverse(f"admin:core_{name}_changelist")
+            return ""
+
         cards = [
-            ("New enquiries", enquiries.filter(status=Enquiry.NEW).count(), url + "?status__exact=new", "enquiry"),
-            ("Assigned to you (open)", enquiries.filter(open_q, assigned_to=user).count(), url + "?assigned=me", "user"),
-            ("Received this month", enquiries.filter(created_at__date__gte=month_start).count(), url, "enquiry"),
-            ("Colleges", Institution.objects.filter(show_on_website=True).count(),
-             reverse("admin:core_institution_changelist"), "institution"),
-            ("Study areas on the website", Offering.objects.live().values("field").distinct().count(),
-             reverse("admin:core_institution_changelist"), "program"),
+            ("Colleges", Institution.objects.filter(show_on_website=True).count(), link(Institution), "institution",
+             "Shown on the website"),
+            ("Study areas", Offering.objects.live().values("field").distinct().count(), link(Institution), "program",
+             "Ticked by the colleges"),
+            ("Information pages", InfoPage.objects.live().count(), link(InfoPage), "infopage", "Written and shown"),
+            ("News & events", NewsItem.objects.live().count(), link(NewsItem), "newsitem", "Shown on the website"),
+            ("Student stories", StudentStory.live().count(), link(StudentStory), "studentstory", "Shown on the website"),
+            ("FAQs", Faq.objects.filter(is_active=True).count(), link(Faq), "faq", "Shown on the website"),
         ]
-        if user.is_superuser:  # Airtable copies that failed (core/airtable.py), once Airtable is set up
-            from . import airtable
-            failed = enquiries.filter(airtable_status=Enquiry.SyncStatus.FAILED).count()
-            if airtable.is_configured() or failed:
-                cards.append(("Airtable failures", failed, url + "?airtable_status__exact=failed", "faq"))
         extra_context = {**(extra_context or {}),
-                         "cards": [{"label": a, "n": n, "url": u, "icon": icon(i, 22)} for a, n, u, i in cards],
-                         "recent": enquiries.select_related("program")[:8]}
+                         "cards": [{"label": a, "n": n, "url": u, "icon": icon(i, 22), "hint": h}
+                                   for a, n, u, i, h in cards]}
         return super().index(request, extra_context)

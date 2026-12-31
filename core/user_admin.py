@@ -41,6 +41,7 @@ AREAS = [
     ("institution", "Colleges", None),
     ("infopage", "Information pages", None),
     ("newsitem", "News & events", None),
+    ("newsphoto", "News & events photo", ("view", "change")),
     ("studentstory", "Student stories", None),
     ("faq", "FAQs", None),
     ("menulink", "Programme menu", None),
@@ -52,9 +53,8 @@ AREAS = [
     ("homepromo", "Home page promotion", ("view", "change")),
 ]
 ACCESS_GROUPS = [
-    ("Students", ["enquiry"]),
     ("Colleges", ["institution"]),
-    ("Website pages", ["infopage", "newsitem", "studentstory", "faq", "menulink", "costitem", "homeslide", "homevideo", "homepromo", "studyareaphoto", "intlphoto"]),
+    ("Website pages", ["infopage", "newsitem", "newsphoto", "studentstory", "faq", "menulink", "costitem", "homeslide", "homevideo", "homepromo", "studyareaphoto", "intlphoto"]),
 ]
 
 
