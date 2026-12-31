@@ -40,6 +40,7 @@ AREAS = [
     ("enquiry", "Enquiries", ("view", "change")),  # only administrators delete enquiries
     ("institution", "Colleges", None),
     ("faq", "FAQs", None),
+    ("menulink", "Programme menu", None),
     ("costitem", "Living costs", None),
     ("homevideo", "Home page video", ("view", "change")),
     ("studyareaphoto", "Study area photos", ("view", "change")),
@@ -50,7 +51,7 @@ AREAS = [
 ACCESS_GROUPS = [
     ("Students", ["enquiry"]),
     ("Colleges", ["institution"]),
-    ("Website pages", ["faq", "costitem", "homeslide", "homevideo", "homepromo", "studyareaphoto", "intlphoto"]),
+    ("Website pages", ["faq", "menulink", "costitem", "homeslide", "homevideo", "homepromo", "studyareaphoto", "intlphoto"]),
 ]
 
 

@@ -126,6 +126,40 @@ document.addEventListener("DOMContentLoaded", function () {
       if (e.key === "Escape" && nav.classList.contains("menu-open")) { set(false); btn.focus(); }
     });
   });
+  // Home search card: Enter on a closed box sends the search once a study area is chosen. With none chosen, Enter on
+  // the study area box opens its list (dropdown.js); on the level box it sends, so the browser asks for a study area.
+  document.querySelectorAll("form[data-search-enter]").forEach(function (form) {
+    var field = form.querySelector("select[name=field]");
+    form.addEventListener("keydown", function (e) {
+      var t = e.target;
+      if (e.key !== "Enter" || t.tagName !== "SELECT" || t.getAttribute("aria-expanded") === "true") return;
+      if (!field.value && t === field) return;
+      e.preventDefault(); e.stopPropagation();
+      if (form.requestSubmit) form.requestSubmit(); else if (form.reportValidity()) form.submit();
+    });
+  });
+  // Top menu "Programme" dropdown: the label opens and closes its list (hover and focus also open it on wide screens,
+  // in CSS); Escape or a click outside closes it. After a click closes it, .is-shut keeps it shut while the pointer
+  // is still over it.
+  document.querySelectorAll("[data-navdd]").forEach(function (dd) {
+    var btn = dd.querySelector(".navdd-btn");
+    function set(open) {
+      dd.classList.toggle("is-open", open);
+      dd.classList.toggle("is-shut", !open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    btn.addEventListener("click", function () { set(!dd.classList.contains("is-open")); });
+    dd.addEventListener("mouseleave", function () { if (!dd.contains(document.activeElement)) dd.classList.remove("is-shut"); });
+    dd.addEventListener("focusout", function (e) {
+      if (!dd.contains(e.relatedTarget)) { dd.classList.remove("is-open", "is-shut"); btn.setAttribute("aria-expanded", "false"); }
+    });
+    document.addEventListener("click", function (e) { if (!dd.contains(e.target) && dd.classList.contains("is-open")) set(false); });
+    dd.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && (dd.classList.contains("is-open") || dd.contains(document.activeElement))) {
+        e.stopPropagation(); set(false); btn.focus();
+      }
+    });
+  });
   // Rough monthly costs: currency buttons show each amount in the chosen currency (worked out on the server); the
   // choice is kept in this browser. Nu. (the first) needs no rate note.
   document.querySelectorAll("[data-costs]").forEach(function (box) {

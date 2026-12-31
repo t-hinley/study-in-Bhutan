@@ -456,6 +456,41 @@ class Faq(models.Model):
         return self.question
 
 
+class MenuLink(models.Model):
+    """A link in the top menu's "Programme" dropdown (decided December 2026: the menu was the one "DGI Summer Programme"
+    link; staff now add, change, hide and reorder its links in the admin, "Programme menu"). Opens in a new tab when it
+    goes to another website. No links shown = no "Programme" menu."""
+    title = models.CharField("Link text", max_length=60)
+    url = models.CharField("Link address", max_length=500,
+                           help_text="A full address (https://...) or a page on this site starting with /.")
+    sort_order = models.PositiveIntegerField("Order in lists", default=100)
+    is_active = models.BooleanField(default=True, verbose_name="Show on website")
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        verbose_name = "Programme menu link"
+        verbose_name_plural = "Programme menu"
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def external(self):
+        return not self.url.startswith("/")
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        from django.core.validators import URLValidator
+        u = (self.url or "").strip()
+        self.url = u
+        if u.startswith("/") and not u.startswith("//"):
+            return
+        try:
+            URLValidator(schemes=["https", "http"])(u)
+        except ValidationError:
+            raise ValidationError({"url": "Enter a full address starting with https://, or a page on this site starting with /."})
+
+
 class CostItem(models.Model):
     """A row in the home page's "Rough monthly costs": entered in ngultrum (Nu.); the website converts it to the
     visitor's chosen currency at the day's rates (`core/currency.py`)."""

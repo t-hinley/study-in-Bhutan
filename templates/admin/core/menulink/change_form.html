@@ -1,0 +1,41 @@
+{% extends "admin/change_form.html" %}
+{% comment %}A link in the top menu's "Programme" dropdown, in cards like the other admin pages: "Link" (Link text, Link
+address); side panel Show on website, Order in lists, Save, All links, Delete. View-only users get the standard page.{% endcomment %}
+
+{% block field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% else %}
+{% with f=adminform.form %}
+{% if f.non_field_errors %}<div class="ia-err ia-err-top">{{ f.non_field_errors|join:" " }}</div>{% endif %}
+<div class="ia-page">
+  <div class="ia-main">
+    <section class="ia-card">
+      <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>Link</h2>
+      <p class="ia-note">Shown in the top menu under "Programme". A link to another website opens in a new tab.</p>
+      <div class="ia-grid">
+        {% include "admin/_ia_field.html" with f=f.title %}
+        {% include "admin/_ia_field.html" with f=f.url %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="ia-side">
+    <section class="ia-card ia-save">
+      <label class="ia-switch" for="{{ f.is_active.id_for_label }}"><span>Show on website</span>{{ f.is_active }}<i aria-hidden="true"></i></label>
+      <div class="ia-field ia-order{% if f.sort_order.errors %} has-error{% endif %}" title="Smaller numbers come first in the menu.">
+        <label for="{{ f.sort_order.id_for_label }}">Order in lists</label>{{ f.sort_order }}
+        {% if f.sort_order.errors %}<div class="ia-err">{{ f.sort_order.errors|join:" " }}</div>{% endif %}
+      </div>
+      <button type="submit" name="_save" class="ia-btn">Save</button>
+      <div class="ia-links">
+        <a href="{% url 'admin:core_menulink_changelist' %}">All links</a>
+        {% if original and has_delete_permission %}<a class="ia-del" href="{% url 'admin:core_menulink_delete' original.pk %}">Delete</a>{% endif %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endwith %}
+{% endif %}{% endblock %}
+
+{% block inline_field_sets %}{% if not has_change_permission and not add %}{{ block.super }}{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}{% if not has_change_permission and not add %}{{ block.super }}{% endif %}{% endblock %}
+{% block object-tools %}{% endblock %}
+{% block content_subtitle %}{% endblock %}
