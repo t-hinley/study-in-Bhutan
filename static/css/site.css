@@ -901,6 +901,7 @@ nav.top .navdd--faq-top .navdd-menu li:first-child a{color:var(--maroon)}
 .faqsec{scroll-margin-top:110px}.faqsec+.faqsec{margin-top:44px}
 .faqask{margin-top:48px}
 @media(min-width:1241px){nav.top .wrap{column-gap:18px;flex-wrap:nowrap}nav.top .links{column-gap:16px!important}nav.top .logo{flex:none}}
-/* No "See all" in the menu (December 2026, decided): the folded menu has nothing left to show in the box. */
-@media(max-width:1240px){nav.top.has-menu .mega-feat{display:none}}
-.mega-feat p{margin-bottom:0}
+/* Dropdowns show only their links (December 2026, decided: no box with the section's icon, line and "See all"). */
+.mega-in{grid-template-columns:minmax(0,1fr)}
+.mega-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1240px){nav.top.has-menu .mega-links{display:block}}

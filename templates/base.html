@@ -35,7 +35,7 @@
   <a class="logo" href="{% url 'core:home' %}"><img src="{% static 'core/logo-wide.webp' %}" alt="Study in Bhutan" width="600" height="221"><span class="logo-tag">Where Knowledge Meets Happiness</span></a>
   {% comment %}Gateway menu (design option A, decided December 2026: the client's vision of a one-stop gateway): one item
     per section (core/menu.py, content.SECTIONS), each a large dropdown with the section's links on the left and a box
-    on the right with the section's icon and line (no "See all" button, removed December 2026, decided). Opens on hover or focus without JavaScript;
+    (no box with the section's icon and line or "See all", removed December 2026, decided). Opens on hover or focus without JavaScript;
     site.js (data-navdd) makes the label open and close it (Escape, a click outside). In the folded menu on small
     screens each section's links open under it.{% endcomment %}
   <div class="links" id="topmenu">{% for sec in gate_menu %}
@@ -45,7 +45,6 @@
         <ul class="mega-links">{% for l in sec.links %}
           <li><a href="{{ l.url }}"{% if l.external %} target="_blank" rel="noopener noreferrer"{% endif %}><b>{{ l.title }}</b>{% if l.summary %}<span>{{ l.summary }}</span>{% endif %}{% if l.external %}<span class="sr-only"> (opens in a new tab)</span>{% endif %}</a></li>{% endfor %}
         </ul>
-        <div class="mega-feat"><span class="mega-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{{ sec.icon|safe }}</svg></span><b>{{ sec.title }}</b><p>{{ sec.line }}</p></div>
       </div></div>
     </div>{% endfor %}
     {% comment %}FAQ in the folded menu (small screens); on wide screens the one after Contact us is used.{% endcomment %}

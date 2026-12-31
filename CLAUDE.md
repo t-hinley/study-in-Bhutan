@@ -62,7 +62,7 @@ Plan & apply and Student life pages' content, 3 educational tours, 4 Partner wit
 see "No forms on the website"). Stage 5, News & events and student stories, is built (below).
 - Sections (`content.SECTIONS`, `SECTION_SLUGS`): Why Bhutan, Study, Plan & apply, Student life, Educational tours,
   Partner with us. Each is a top menu item with a large dropdown (`base.html` `.navdd--mega`, `.mega-*` in `site.css`:
-  the section's links in two columns, then a peach box with its icon and line (no "See all" button, removed
+  only the section's links, three columns (the peach box with its icon, line and "See all" was removed,
   December 2026, decided; the section pages stay, linked from the home page cards); the panel hangs from the
   bottom of the header, full width of the page column; the items take the header row's height so the mouse can move
   down into it; same `data-navdd` code in `site.js`; folded menu (1240px and under): the links open indented under each
