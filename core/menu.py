@@ -25,7 +25,6 @@ def _builtin(slug):
     if slug == "why-bhutan":
         out = [Link("Why study in Bhutan", _home("why"), "What makes Bhutan a good place to study.", "why-bhutan"),
                Link("Living in Bhutan", _home("living"), "Where you live, student visas and money.", "student-life"),
-               Link("FAQ", reverse("core:faq"), "Answers to questions students often ask.", "question"),
                Link("Student stories", reverse("core:stories"), "Students in Bhutan, in their own words.", "story"),
                Link("News & events", reverse("core:news"), "What's new, and events coming up.", "news")]
     elif slug == "study":

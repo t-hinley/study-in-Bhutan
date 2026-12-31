@@ -493,7 +493,7 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   (jump links), a section per category (`#<key>`, `.faqsec`), "Can't find your answer?" with Contact us. Categories:
   `Faq.category` (`models.FAQ_CATEGORIES`: Studying in Bhutan, Applying, Costs and scholarships, Visa and arrival,
   Student life; migration 0036 sorted the first five; `faq_groups()`); admin FAQs has Category (box, column, filter).
-  Footer Popular and the Why Bhutan menu link "FAQ". The question list keeps the old home design below:
+  Footer Popular links "FAQ" (not the Why Bhutan menu, removed December 2026, decided: FAQ has its own top menu item). The question list keeps the old home design below:
 - (Old home FAQ design, now used on the FAQ page) "Questions students ask" (`.faqx*`; a layout common on education sites, decided): heading and a
   short line on the left (sticky on wide screens); on the right one white panel of questions (no numbers, decided),
   each with a round chevron that turns and fills maroon when open; the open question gets a cream background and a
