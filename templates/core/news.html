@@ -1,12 +1,14 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load static %}
 {% block title %}News & events – Study in Bhutan{% endblock %}
 {% block description %}News about studying in Bhutan, and events coming up.{% endblock %}
 {% block content %}
 {% comment %}News & events (views.news; admin "News & events"): Upcoming events, Latest news (12 a page), Past events.{% endcomment %}
-<section class="band ihero-band"><div class="wrap">
+{% comment %}Header design B (decided December 2026): a photo across the full width under a navy shade (admin "News &
+events photo"; empty = the built-in campus photo), the breadcrumb (it names the page), then "Stay in the loop".{% endcomment %}
+<section class="band nhero"><img class="nhero-ph" src="{% if header_photo %}{{ header_photo }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt=""><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a><span aria-hidden="true">›</span><span aria-current="page">News &amp; events</span></nav>
-  <h1 class="pageh">News &amp; events</h1>
-  <p class="lead">What's new about studying in Bhutan, and events coming up.</p>
+  <h1 class="pageh">Stay in the loop</h1>
+  <p class="lead">The latest news, and events coming up.</p>
 </div></section>
 <section class="band"><div class="wrap">
   {% if events %}<h2>Upcoming events</h2><ul class="erows">{% for e in events %}{% include "core/_event_row.html" %}{% endfor %}</ul>{% endif %}

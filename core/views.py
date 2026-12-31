@@ -56,12 +56,13 @@ def news(request):
     """News & events (`/news-and-events/`): upcoming events, then news (newest first, 12 a page), then past events."""
     from django.core.paginator import Paginator
 
-    from .models import NewsItem
+    from .models import NewsItem, NewsPhoto
     page = Paginator(NewsItem.objects.news(), 12).get_page(request.GET.get("page"))
+    header = NewsPhoto.current()
     today = timezone.localdate()
     past = NewsItem.objects.live().filter(kind=NewsItem.EVENT).filter(
         Q(ends_on__lt=today) | Q(ends_on__isnull=True, starts_on__lt=today)).order_by("-starts_on")[:6]
-    return render(request, "core/news.html", {
+    return render(request, "core/news.html", {"header_photo": header.photo_url if header else "",
         "events": NewsItem.objects.upcoming_events(), "page": page, "past": past})
 
 
@@ -440,6 +441,21 @@ def slide_photo(request, pk):
     except OSError:
         raise Http404
     resp["Cache-Control"] = "public, max-age=86400" if shown else "private, no-store"
+    resp["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
+def news_header_photo(request):
+    """The News & events page's header photo (admin "News & events photo"). Public."""
+    from .models import NewsPhoto
+    hp = NewsPhoto.current()
+    if not hp or not hp.photo:
+        raise Http404
+    try:
+        resp = FileResponse(hp.photo.open("rb"))
+    except OSError:
+        raise Http404
+    resp["Cache-Control"] = "public, max-age=86400"
     resp["X-Content-Type-Options"] = "nosniff"
     return resp
 

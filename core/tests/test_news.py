@@ -89,3 +89,17 @@ class StoryTests(TestCase):
         r = self.client.post(add, {"name": "Tenzin", "home": "Nepal", "institution": "", "studies": "", "quote": "Hi",
                                    "body": "", "consent": "on", "is_active": "on", "sort_order": 1})
         self.assertEqual(r.status_code, 302)
+
+
+class NewsHeaderTests(TestCase):
+    def test_header_heading_and_default_photo(self):
+        r = self.client.get(reverse("core:news")).content.decode()
+        self.assertIn("Stay in the loop", r)
+        self.assertIn("images/bhutan-campus", r)  # no photo uploaded: the campus photo
+        self.assertEqual(self.client.get(reverse("core:news_header_photo")).status_code, 404)
+
+    def test_admin_opens_photo_page(self):
+        self.client.force_login(User.objects.create_superuser("boss", "b@example.com", "a-long-password-1"))
+        r = self.client.get(reverse("admin:core_newsphoto_changelist"))
+        self.assertEqual(r.status_code, 302)
+        self.assertContains(self.client.get(r["Location"]), "Photo on the News &amp; events page")

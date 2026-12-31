@@ -835,3 +835,9 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .npx-prev.npx-round{width:120px;aspect-ratio:1;border-radius:50%}
 .npx-empty{color:#c9d3dd;font-size:14px;font-weight:600}.npx-prev.has-photo .npx-empty{display:none}
 .ia-save .ia-switch+.ia-switch{margin-top:10px}
+/* News & events photo preview (December 2026): the header in small, photo under a navy shade. */
+.nhx-prev{position:relative;border-radius:16px;overflow:hidden;background:#0a2642;margin:6px 0 16px;min-height:170px;display:grid;align-items:center}
+.nhx-prev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 75%}
+.nhx-prev::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,38,66,.9) 0,rgba(10,38,66,.6) 50%,rgba(10,38,66,.2))}
+.nhx-txt{position:relative;z-index:1;display:grid;gap:6px;padding:22px 26px;color:#fff}
+.nhx-txt small{font-size:12px;opacity:.8}.nhx-txt b{font-size:26px;line-height:1.1}.nhx-txt span{font-size:14px;opacity:.9}
