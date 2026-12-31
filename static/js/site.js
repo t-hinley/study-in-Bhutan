@@ -61,18 +61,38 @@ document.addEventListener("DOMContentLoaded", function () {
       if (form.requestSubmit) form.requestSubmit(); else if (form.reportValidity()) form.submit();
     });
   });
-  // Top menu "Programme" dropdown: the label opens and closes its list (hover and focus also open it on wide screens,
+  // Top menu dropdowns (sections, FAQ): the label opens and closes its list (hover and focus also open it on wide screens,
   // in CSS); Escape or a click outside closes it. After a click closes it, .is-shut keeps it shut while the pointer
   // is still over it.
-  document.querySelectorAll("[data-navdd]").forEach(function (dd) {
+  // On wide screens a dropdown also closes when the pointer leaves it or moves onto another menu item, even after a
+  // click (a clicked label or link keeps focus, which used to hold it open, e.g. Educational tours after its link
+  // opened another website in a new tab). Keyboard focus (:focus-visible) still keeps it open.
+  var navdds = document.querySelectorAll("[data-navdd]"), wideNav = window.matchMedia("(min-width: 1241px)");
+  navdds.forEach(function (dd) {
     var btn = dd.querySelector(".navdd-btn");
     function set(open) {
       dd.classList.toggle("is-open", open);
       dd.classList.toggle("is-shut", !open);
       btn.setAttribute("aria-expanded", open ? "true" : "false");
     }
+    function letGo() {
+      dd.classList.remove("is-open", "is-shut");
+      btn.setAttribute("aria-expanded", "false");
+      var a = document.activeElement;
+      if (a && dd.contains(a) && !a.matches(":focus-visible")) a.blur();
+    }
+    dd._navLetGo = letGo;
     btn.addEventListener("click", function () { set(!dd.classList.contains("is-open")); });
-    dd.addEventListener("mouseleave", function () { if (!dd.contains(document.activeElement)) dd.classList.remove("is-shut"); });
+    dd.addEventListener("mouseenter", function () {
+      if (wideNav.matches) navdds.forEach(function (o) { if (o !== dd && o._navLetGo) o._navLetGo(); });
+    });
+    dd.addEventListener("mouseleave", function () {
+      if (wideNav.matches) letGo();
+      else if (!dd.contains(document.activeElement)) dd.classList.remove("is-shut");
+    });
+    dd.querySelectorAll(".navdd-menu a").forEach(function (a) {
+      a.addEventListener("click", function () { if (wideNav.matches) letGo(); });
+    });
     dd.addEventListener("focusout", function (e) {
       if (!dd.contains(e.relatedTarget)) { dd.classList.remove("is-open", "is-shut"); btn.setAttribute("aria-expanded", "false"); }
     });

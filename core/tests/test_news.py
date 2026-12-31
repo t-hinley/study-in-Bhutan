@@ -112,3 +112,15 @@ class WhyMenuNoFaqTests(TestCase):
         from core import menu
         why = next(s for s in menu.sections() if s["slug"] == "why-bhutan")
         self.assertNotIn("FAQ", [link.title for link in why["links"]])
+
+
+class NoCantFindBandTests(TestCase):
+    """Section pages and the FAQ page end without a "Can't find ..." band (December 2026, decided)."""
+
+    def test_no_band(self):
+        for url in ("/educational-tours/", "/why-bhutan/", reverse("core:faq")):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200, url)
+            self.assertNotContains(r, "class=\"gask", msg_prefix=url)
+            self.assertNotContains(r, "find what you need", msg_prefix=url)
+            self.assertNotContains(r, "find your answer", msg_prefix=url)

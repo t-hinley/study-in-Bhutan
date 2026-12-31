@@ -66,13 +66,16 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   only the section's links, three columns (the peach box with its icon, line and "See all" was removed,
   December 2026, decided; the section pages stay, linked from the home page cards); the panel hangs from the
   bottom of the header, full width of the page column; the items take the header row's height so the mouse can move
-  down into it; same `data-navdd` code in `site.js`; folded menu (1240px and under): the links open indented under each
+  down into it; same `data-navdd` code in `site.js`; on wide screens (1241px and up) a dropdown closes when the pointer
+  leaves it or moves onto another menu item, even after its label or a link was clicked (fixed December 2026:
+  Educational tours stayed open after its link opened another website in a new tab, because the clicked link kept
+  focus); keyboard focus still keeps it open; folded menu (1240px and under): the links open indented under each
   section, no lines). Links come from `core/menu.py` `sections()` (`gate_menu` in the context processor, lazy):
   built-in pages per section (`_builtin`: e.g. Study areas, each university, International students; How applying
   works, Contact us; Cost of living; Educational tours = the admin's "Programme menu" links (the old Programme
   dropdown, folded in; another website opens in a new tab)) then that section's information pages on the website.
 - Section page `/<section>/` (`views.section`, `section.html`, `.glink*`, `.gask`): header panel with the section's
-  icon, a card per link, "Can't find what you need?" with Contact us. Only these six addresses are caught
+  icon, a card per link (no "Can't find what you need?" band at the bottom, removed December 2026, decided). Only these six addresses are caught
   (`SectionConverter` in `core/urls.py`).
 - Information pages (`InfoPage`, migration 0033; admin "Information pages" under Website pages, `InfoPageAdmin`, card
   page `admin/core/infopage/change_form.html`: Menu section, Title, Page address (filled from the title when empty),
@@ -490,7 +493,7 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   All questions and each category that has a question on the website (`.navdd--faq-top`, context processor `faq_menu`;
   in the folded menu it is the last item, `.navdd--faq-in`; on wide screens the header row doesn't wrap: gaps 18px / 16px).
   Page `/faq/` (`views.faq`, `faq.html`, url `core:faq`, in the sitemap): "Frequently asked questions", category pills
-  (jump links), a section per category (`#<key>`, `.faqsec`), "Can't find your answer?" with Contact us. Categories:
+  (jump links), a section per category (`#<key>`, `.faqsec`; no "Can't find your answer?" band, removed December 2026, decided). Categories:
   `Faq.category` (`models.FAQ_CATEGORIES`: Studying in Bhutan, Applying, Costs and scholarships, Visa and arrival,
   Student life; migration 0036 sorted the first five; `faq_groups()`); admin FAQs has Category (box, column, filter).
   Footer Popular links "FAQ" (not the Why Bhutan menu, removed December 2026, decided: FAQ has its own top menu item). The question list keeps the old home design below:
