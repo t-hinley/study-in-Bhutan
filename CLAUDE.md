@@ -12,8 +12,7 @@ and tel: links), the social icons when set, then "Looking for something?" (Explo
 `/thank-you/` 301 to `/contact/` (`views.old_form_page`). Students explore programmes and apply on each college's own
 website (college pages: "Interested in <label>?" band with "Visit the <label> website", only when it has a website).
 "How applying works" steps: Choose a study area, Check the requirements, Apply to the college, Offer and arrival.
-Wording speaks to international and Bhutanese students (top strip "Information for international and Bhutanese
-students", footer line, hero line); no counsellors on the website. Enquiries already received stay in the admin
+Wording speaks to international and Bhutanese students (footer line, hero line); no counsellors on the website. Enquiries already received stay in the admin
 (Enquiries, hand-overs, documents, reports and Airtable still work on them; nothing new arrives). Privacy page: no
 forms, no personal details kept. The form helpers left in `site.js` (`data-name`, `data-email`, `data-countdown`)
 and `core/forms.py` (`EMAIL_RE`, used by the admin's contact correction) are no longer used by public pages.
@@ -61,8 +60,11 @@ institutional collaboration. Stage 1 (built): menu, home page, section and infor
 Plan & apply and Student life pages' content, 3 educational tours, 4 Partner with us (information only, no forms:
 see "No forms on the website"). Stage 5, News & events and student stories, is built (below).
 - Sections (`content.SECTIONS`, `SECTION_SLUGS`): Why Bhutan, Study, Plan & apply, Student life, Educational tours,
-  Partner with us. Each is a top menu item with a large dropdown (`base.html` `.navdd--mega`, `.mega-*` in `site.css`:
-  the section's links in two columns, then a peach box with its icon, line and "See all"; the panel hangs from the
+  Partner with us. Plan & apply is not in the top menu or footer (`content.MENU_HIDDEN`, removed December 2026,
+  decided: not required); its page `/plan-and-apply/` and information pages stay, linked from the home page cards.
+  Each other one is a top menu item with a large dropdown (`base.html` `.navdd--mega`, `.mega-*` in `site.css`:
+  only the section's links, three columns (the peach box with its icon, line and "See all" was removed,
+  December 2026, decided; the section pages stay, linked from the home page cards); the panel hangs from the
   bottom of the header, full width of the page column; the items take the header row's height so the mouse can move
   down into it; same `data-navdd` code in `site.js`; folded menu (1240px and under): the links open indented under each
   section, no lines). Links come from `core/menu.py` `sections()` (`gate_menu` in the context processor, lazy):
@@ -115,8 +117,8 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   "Upcoming events"; three cards with no events) and "Student stories" (three cards), each only when there is something
   to show. Links: top strip "News & events", Why Bhutan menu (Student stories, News & events), footer Popular, sitemap.
   Access rows "News & events", "Student stories". Tests: `core/tests/test_news.py`.
-- Top contact strip: "News & events" and "For institutions & agents" (Partner with us) after "Information for international and Bhutanese
-  students". Header button "Contact us" (was Enquire now). Footer: "Explore" = the six sections, "Popular" = Study
+- Top contact strip: "News & events" and "For institutions & agents" (Partner with us) on the right (the line
+  "Information for international and Bhutanese students" was removed, December 2026, decided). Header button "Contact us" (was Enquire now). Footer: "Explore" = the six sections, "Popular" = Study
   areas, International students, How to apply, Cost of living, FAQ; then Contact (its last link Contact us).
   Service card "Plan & apply" (was "Enquire & apply"). Study area tiles end with a "Have a question?" tile (Contact us;
   was "Not sure yet?").
@@ -457,10 +459,12 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).
-- Home "How applying works" (`#how`, `.hsteps`/`.hstep`): no label above the heading (decided), four steps
-  (`content.STEPS`; icon by position, no "Step N" pill (removed, decided; the `<ol>` keeps the order)) as a timeline (design A, decided December 2026: no cards): big round navy
-  icons with yellow symbols joined by a dashed line, the words centred under each, the last icon orange; two a row with no line under 1000px; on phones the line runs down the left with the words beside each icon. No buttons
-  or text under the steps (decided: "Choose a study area" and "Not sure yet? Ask us" removed).
+- Home "How applying works" (`#how`, `.hsx*`; design A, decided December 2026 from two mock-ups, modelled on Study in
+  Japan's flowchart page): heading, a short line, then four bars "STEP 1" ... "STEP 4" (`content.STEPS`; the number
+  after an orange edge on the left, the title in the middle, a chevron on the right, light peach bars) that open one at
+  a time (`<details name="how">`, the first open) to the step's icon (navy circle, yellow line icon; the last orange)
+  and text only (no "Explore study areas" or other buttons, removed December 2026, decided). No wavy underline, START flag or GOAL pill (decided). Narrower on phones,
+  the title left-aligned.
 - Home "Living in Bhutan" (`#living`, `.lv-*`): kicker "Before you arrive", three info cards with icons (Where you
   live, Student visa, Money; icons design B, decided December 2026: a hostel building, a passport with a globe and
   banknotes, white in a coloured circle with a light ring, orange / blue / green, `.lv-ico-c`, `.lv-ico--home/visa/money`) beside a "Rough monthly costs" card (maroon header "Per month, in <currency name>"; "Show in"
