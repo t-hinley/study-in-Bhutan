@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load infotext %}
+{% block title %}{{ story.name }} – Student stories – Study in Bhutan{% endblock %}
+{% block description %}{{ story.quote }}{% endblock %}
+{% block content %}
+{% comment %}One student story (views.story): photo or initials, name, from, studies, the quote, their story, more stories.{% endcomment %}
+<section class="band ihero-band gpage-band"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a><span aria-hidden="true">›</span><a href="{% url 'core:stories' %}">Student stories</a><span aria-hidden="true">›</span><span aria-current="page">{{ story.name }}</span></nav>
+  {% if not story.is_active or not story.consent %}<p class="gdraft">Draft: only staff can see this until it is switched on, with the student's agreement.</p>{% endif %}
+  <div class="shero">
+    {% if story.photo %}<img class="shero-ph" src="{{ story.photo_url }}" alt="">{% else %}<span class="shero-ini" aria-hidden="true">{{ story.initials }}</span>{% endif %}
+    <div><h1 class="pageh">{{ story.name }}</h1>
+      <p class="shero-meta">{% if story.home %}From {{ story.home }}{% endif %}{% if story.home and story.studies or story.home and story.institution %} · {% endif %}{{ story.studies }}{% if story.studies and story.institution %}, {% endif %}{% if story.institution %}<a href="{{ story.institution.get_absolute_url }}">{{ story.institution.name }}</a>{% endif %}</p>
+    </div>
+  </div>
+</div></section>
+<section class="band gpage"><div class="wrap gpage-grid">
+  <article class="gtext"><blockquote class="squote">“{{ story.quote }}”</blockquote>{{ story.body|infotext }}</article>
+  <aside class="gside">
+    {% if more %}<nav class="gside-more" aria-label="More stories"><h2>More stories</h2><ul>{% for m in more %}<li><a href="{{ m.get_absolute_url }}">{{ m.name }}{% if m.home %}, from {{ m.home }}{% endif %}</a></li>{% endfor %}</ul></nav>{% endif %}
+    <a class="btn alt" href="{% url 'core:stories' %}">All student stories</a>
+  </aside>
+</div></section>
+{% endblock %}

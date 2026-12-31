@@ -153,6 +153,21 @@ the colleges shown on the website), then "Partner with Study in Bhutan".{% endco
   </ul>
 </div></section>{% endif %}
 
+{% comment %}News & events and student stories (gateway stage 5, December 2026; admin "News & events" and "Student
+stories"): latest news beside upcoming events, then stories; each part only when there is something to show.{% endcomment %}
+{% if home_news or home_events %}<section class="band gnews" aria-labelledby="gnews-h"><div class="wrap">
+  <div class="hd gnews-hd"><div><p class="kicker">What's new</p><h2 id="gnews-h">News &amp; events</h2></div><a class="btn alt" href="{% url 'core:news' %}">All news &amp; events<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <div class="gnews-grid{% if not home_events %} no-events{% endif %}{% if not home_news %} no-news{% endif %}">
+    {% if home_news %}<ul class="ncards">{% for n in home_news %}{% include "core/_news_card.html" %}{% endfor %}</ul>{% endif %}
+    {% if home_events %}<div class="gev"><h3>Upcoming events</h3><ul class="erows">{% for e in home_events %}{% include "core/_event_row.html" %}{% endfor %}</ul></div>{% endif %}
+  </div>
+</div></section>{% endif %}
+
+{% if home_stories %}<section class="band soft gstories" aria-labelledby="gst-h"><div class="wrap">
+  <div class="hd gnews-hd"><div><p class="kicker">In their own words</p><h2 id="gst-h">Student stories</h2></div><a class="btn alt" href="{% url 'core:stories' %}">All stories<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <ul class="scards">{% for s in home_stories %}{% include "core/_story_card.html" %}{% endfor %}</ul>
+</div></section>{% endif %}
+
 {% if faqs %}<section class="band soft" id="faq"><div class="wrap faqx">
   {% comment %}FAQ (a common layout on education sites): heading and a short line on the left (sticky on wide screens; no buttons in this section, decided); on the right one panel of questions that open one at a time with a chevron.{% endcomment %}
   <div class="faqx-side">

@@ -829,3 +829,9 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .ppx [hidden]{display:none}
 /* Information page text box (gateway sections, December 2026). */
 .ia-card textarea.ip-body{width:100%;min-height:360px;font-size:16px;line-height:1.55;resize:vertical}
+/* News & events and student stories photo preview (December 2026). */
+.npx-prev{position:relative;display:grid;place-items:center;width:320px;max-width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#0a2642,#1d4b78);margin-bottom:12px}
+.npx-prev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.npx-prev.npx-round{width:120px;aspect-ratio:1;border-radius:50%}
+.npx-empty{color:#c9d3dd;font-size:14px;font-weight:600}.npx-prev.has-photo .npx-empty{display:none}
+.ia-save .ia-switch+.ia-switch{margin-top:10px}

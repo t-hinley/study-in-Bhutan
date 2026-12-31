@@ -1171,3 +1171,182 @@ class PasswordHistory(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+
+# ---- News & events and student stories (gateway design stage 5, December 2026) ---------------------------------
+def _replace_old_file(model, instance, field):
+    """Remove a record's old picture when it is replaced or cleared (pre_save)."""
+    if not instance.pk:
+        return
+    old = model.objects.filter(pk=instance.pk).values_list(field, flat=True).first()
+    new = getattr(instance, field)
+    if old and old != (new.name if new else ""):
+        try:
+            new.storage.delete(old)
+        except OSError:
+            pass
+
+
+def news_photo_path(instance, filename):
+    return f"news-photos/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
+class NewsQuerySet(models.QuerySet):
+    def live(self):
+        return self.filter(is_active=True, published_on__lte=timezone.localdate())
+
+    def upcoming_events(self):
+        today = timezone.localdate()
+        return self.live().filter(kind=NewsItem.EVENT).filter(
+            models.Q(ends_on__gte=today) | models.Q(ends_on__isnull=True, starts_on__gte=today)).order_by("starts_on", "title")
+
+    def news(self):
+        return self.live().filter(kind=NewsItem.NEWS).order_by("-published_on", "-pk")
+
+
+class NewsItem(models.Model):
+    """A piece of news or an event (admin "News & events"). News is listed newest first; an event shows under
+    "Upcoming events" until its last day, then moves to "Past events". On the website only while switched on and from
+    its "Show from" date. Address `/news-and-events/<page address>/`."""
+    NEWS, EVENT = "news", "event"
+    KINDS = [(NEWS, "News"), (EVENT, "Event")]
+    kind = models.CharField("What it is", max_length=10, choices=KINDS, default=NEWS)
+    title = models.CharField(max_length=120)
+    slug = models.SlugField("Page address", max_length=80, unique=True, blank=True)
+    summary = models.CharField("Short summary", max_length=200, blank=True)
+    body = models.TextField("Text", blank=True)
+    photo = models.ImageField(upload_to=news_photo_path, blank=True, validators=[validate_photo])
+    published_on = models.DateField("Show from", default=timezone.localdate)
+    starts_on = models.DateField("Event date", null=True, blank=True)
+    ends_on = models.DateField("Last day", null=True, blank=True, help_text="Only for events of more than one day.")
+    place = models.CharField("Where", max_length=120, blank=True)
+    link_url = models.URLField("More information link", max_length=500, blank=True)
+    is_active = models.BooleanField("Show on website", default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects = NewsQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-published_on", "-pk"]
+        verbose_name = "news or event"
+        verbose_name_plural = "News & events"
+
+    def __str__(self):
+        return self.title
+
+    def clean(self):
+        errors = {}
+        if self.kind == self.EVENT and not self.starts_on:
+            errors["starts_on"] = "Give the event's date."
+        if self.starts_on and self.ends_on and self.ends_on < self.starts_on:
+            errors["ends_on"] = "The last day can't be before the event date."
+        if self.is_active and not (self.body.strip() or self.summary.strip()):
+            errors["body"] = "Write a summary or text before showing it on the website."
+        if self.link_url and not self.link_url.startswith("https://"):
+            errors["link_url"] = "Enter a full address starting with https://"
+        if errors:
+            raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        if self.kind == self.NEWS:
+            self.starts_on = self.ends_on = None
+            self.place = ""
+        if not self.slug:
+            self.slug = unique_slug(self, self.title)
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse("core:news_item", args=[self.slug])
+
+    @property
+    def is_event(self):
+        return self.kind == self.EVENT
+
+    @property
+    def is_past(self):
+        last = self.ends_on or self.starts_on
+        return bool(self.is_event and last and last < timezone.localdate())
+
+    @property
+    def photo_url(self):
+        if not self.photo:
+            return ""
+        return reverse("core:news_photo", args=[self.slug]) + "?v=" + os.path.splitext(os.path.basename(self.photo.name))[0][:8]
+
+
+@receiver(models.signals.pre_save, sender="core.NewsItem")
+def _remove_old_news_photo(sender, instance, **kwargs):
+    _replace_old_file(NewsItem, instance, "photo")
+
+
+@receiver(models.signals.post_delete, sender="core.NewsItem")
+def _remove_news_photo(sender, instance, **kwargs):
+    _delete_file(instance.photo)
+
+
+def story_photo_path(instance, filename):
+    return f"story-photos/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
+class StudentStory(models.Model):
+    """A student's own story (admin "Student stories"): name, where they come from, what and where they study, a short
+    quote and their story. Shown only with the student's agreement ("They agreed to share it") and while switched on
+    (decided: the website collects nothing, so staff add stories the students have given them). Address
+    `/student-stories/<page address>/`."""
+    name = models.CharField("Student's name", max_length=80, help_text="As they want it shown, e.g. a first name only.")
+    slug = models.SlugField("Page address", max_length=80, unique=True, blank=True)
+    home = models.CharField("From", max_length=80, blank=True)
+    institution = models.ForeignKey("core.Institution", on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name="stories", verbose_name="College")
+    studies = models.CharField("What they study", max_length=120, blank=True)
+    quote = models.CharField("Short quote", max_length=220)
+    body = models.TextField("Their story", blank=True)
+    photo = models.ImageField(upload_to=story_photo_path, blank=True, validators=[validate_photo])
+    consent = models.BooleanField("They agreed to share it", default=False)
+    sort_order = models.PositiveIntegerField("Order in lists", default=100)
+    is_active = models.BooleanField("Show on website", default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["sort_order", "name"]
+        verbose_name = "student story"
+        verbose_name_plural = "Student stories"
+
+    def __str__(self):
+        return self.name
+
+    @classmethod
+    def live(cls):
+        return cls.objects.filter(is_active=True, consent=True).select_related("institution")
+
+    def clean(self):
+        if self.is_active and not self.consent:
+            raise ValidationError({"consent": "Only show a story the student agreed to share."})
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = unique_slug(self, self.name)
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse("core:story", args=[self.slug])
+
+    @property
+    def photo_url(self):
+        if not self.photo:
+            return ""
+        return reverse("core:story_photo", args=[self.slug]) + "?v=" + os.path.splitext(os.path.basename(self.photo.name))[0][:8]
+
+    @property
+    def initials(self):
+        return "".join(w[0] for w in self.name.split()[:2]).upper()
+
+
+@receiver(models.signals.pre_save, sender="core.StudentStory")
+def _remove_old_story_photo(sender, instance, **kwargs):
+    _replace_old_file(StudentStory, instance, "photo")
+
+
+@receiver(models.signals.post_delete, sender="core.StudentStory")
+def _remove_story_photo(sender, instance, **kwargs):
+    _delete_file(instance.photo)

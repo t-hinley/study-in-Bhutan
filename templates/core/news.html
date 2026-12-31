@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}News & events – Study in Bhutan{% endblock %}
+{% block description %}News about studying in Bhutan, and events coming up.{% endblock %}
+{% block content %}
+{% comment %}News & events (views.news; admin "News & events"): Upcoming events, Latest news (12 a page), Past events.{% endcomment %}
+<section class="band ihero-band"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a><span aria-hidden="true">›</span><span aria-current="page">News &amp; events</span></nav>
+  <h1 class="pageh">News &amp; events</h1>
+  <p class="lead">What's new about studying in Bhutan, and events coming up.</p>
+</div></section>
+<section class="band"><div class="wrap">
+  {% if events %}<h2>Upcoming events</h2><ul class="erows">{% for e in events %}{% include "core/_event_row.html" %}{% endfor %}</ul>{% endif %}
+  <h2{% if events %} class="nsp"{% endif %}>Latest news</h2>
+  {% if page.object_list %}<ul class="ncards">{% for n in page.object_list %}{% include "core/_news_card.html" %}{% endfor %}</ul>
+  {% if page.has_other_pages %}<nav class="npages" aria-label="Pages">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Newer</a>{% endif %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Older</a>{% endif %}</nav>{% endif %}
+  {% else %}<p class="note">No news yet. Please check back soon.</p>{% endif %}
+  {% if past %}<h2 class="nsp">Past events</h2><ul class="erows">{% for e in past %}{% include "core/_event_row.html" %}{% endfor %}</ul>{% endif %}
+</div></section>
+{% endblock %}
