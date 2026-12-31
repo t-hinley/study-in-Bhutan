@@ -62,7 +62,8 @@ standard page.{% endcomment %}
       <div class="ia-grid hv-text">
         {% include "admin/_ia_field.html" with f=f.title %}
         {% include "admin/_ia_field.html" with f=f.courtesy %}
-        <p class="ia-hint ia-wide">Video courtesy is shown under the video as "Video courtesy: ..." (whichever way it plays). Leave it empty for none.</p>
+        {% include "admin/_ia_field.html" with f=f.channel_url wide=1 %}
+        <p class="ia-hint ia-wide">Both are optional and shown under the video, whichever way it plays: "Video courtesy: ..." and a link to the YouTube channel (opens in a new tab).</p>
       </div>
     </section>
 

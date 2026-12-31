@@ -959,6 +959,21 @@ def clean_youtube_url(url):
     return "https://www.youtube.com/watch?v=" + vid
 
 
+def clean_youtube_channel_url(url):
+    """A YouTube channel link (@handle, /channel/, /c/, /user/) -> https://www.youtube.com/<path>; ValueError if not."""
+    from urllib.parse import urlsplit
+    parts = urlsplit((url or "").strip())
+    host = (parts.hostname or "").lower()
+    if parts.scheme not in ("https", "http") or host not in {"youtube.com", "www.youtube.com", "m.youtube.com"}:
+        raise ValueError("Paste the link of a YouTube channel (it starts with https://www.youtube.com/).")
+    bits = [b for b in parts.path.split("/") if b]
+    ok = (len(bits) >= 1 and re.match(r"^@[\w.-]{2,100}$", bits[0])) or \
+         (len(bits) >= 2 and bits[0] in ("channel", "c", "user") and re.match(r"^[\w.-]{2,100}$", bits[1]))
+    if not ok:
+        raise ValueError("This is not a channel link. Open the channel and copy the address, for example https://www.youtube.com/@name.")
+    return "https://www.youtube.com/" + "/".join(bits[:1] if bits[0].startswith("@") else bits[:2])
+
+
 def cover_path(instance, filename):
     return f"covers/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
 
@@ -996,6 +1011,8 @@ class HomeVideo(models.Model):
     youtube_url = models.URLField(max_length=500, blank=True, verbose_name="YouTube video link")
     courtesy = models.CharField("Video courtesy", max_length=120, blank=True,
                                 help_text='Shown under the video as "Video courtesy: ...". Leave empty for none.')
+    channel_url = models.URLField("YouTube channel link", max_length=300, blank=True,
+                                  help_text="Optional: shown under the video as a link to the channel.")
     title = models.CharField(max_length=80, blank=True, default="See student life in Bhutan")
     cover = models.ImageField(upload_to=cover_path, blank=True, validators=[validate_logo], verbose_name="Cover picture")
     show_on_website = models.BooleanField(default=False)
@@ -1009,6 +1026,11 @@ class HomeVideo(models.Model):
         return "Home page video"
 
     def clean(self):
+        if self.channel_url:
+            try:
+                self.channel_url = clean_youtube_channel_url(self.channel_url)
+            except ValueError as e:
+                raise ValidationError({"channel_url": str(e)})
         if self.facebook_url:
             try:
                 self.facebook_url = clean_facebook_video_url(self.facebook_url)

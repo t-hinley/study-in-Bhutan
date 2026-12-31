@@ -659,6 +659,11 @@ details p{margin:8px 0 0}
 .whyvid-pbtn:focus-visible,.whyvid-plink:focus-visible{outline:3px solid var(--saf);outline-offset:3px}
 /* "Video courtesy: ..." under the video (admin Home page video, optional; December 2026). */
 .whyvid-credit{margin:12px 12px 0;font-size:14px;color:var(--soft);font-style:italic}
+.whyvid-credit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.whyvid-chan{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border:1px solid #e5d9cf;border-radius:999px;background:var(--card,#fff);color:var(--maroon);font-size:13px;font-style:normal;font-weight:700;text-decoration:none;transition:background .2s,border-color .2s}
+.whyvid-chan svg{width:18px;height:18px;fill:#ff0000;stroke:none}
+.whyvid-chan svg path{fill:#fff}
+.whyvid-chan:hover,.whyvid-chan:focus-visible{background:#fff3ea;border-color:#ea5a16}
 .whyvid-credit+.whyvid-note{margin-top:4px}
 .whyvid-note{display:flex;align-items:center;gap:6px;margin:14px 12px 0;font-size:13px;color:var(--soft)}
 .whyvid-note svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}

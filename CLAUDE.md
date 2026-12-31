@@ -458,7 +458,9 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `frame-src https://www.youtube-nocookie.com` (agreed with the site owner). "Plays from YouTube, which may set its own
   cookies once it plays." under it; the privacy page mentions it.
   Video courtesy (December 2026): optional `HomeVideo.courtesy` (admin box beside Title), shown under the frame as
-  "Video courtesy: <name>" for any source (`.whyvid-credit`).
+  "Video courtesy: <name>" for any source (`.whyvid-credit`); optional "YouTube channel link" (`HomeVideo.channel_url`,
+  migration 0031, checked by `models.clean_youtube_channel_url`: @handle, /channel/, /c/, /user/) shown on the same line
+  as a "YouTube channel" pill with the red YouTube icon (`.whyvid-chan`, new tab), with or without a courtesy name.
 - International students: its own page `/international-students/` (decided; was a home page section; `views.international`,
   `core/international.html`, url `core:international`, in the sitemap; 404 while the university is hidden). Header panel
   like the study area pages (globe icon, "International students", a line, chips Taught in English / IELTS 5.5 /

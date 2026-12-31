@@ -848,6 +848,24 @@ class HomeVideoYouTubeTests(TestCase):
         self.v.save()
         self.assertContains(self.client.get("/"), "Video courtesy: Royal University of Bhutan")
 
+    def test_channel_link(self):
+        from django.core.exceptions import ValidationError
+        from core.models import clean_youtube_channel_url
+        self.assertEqual(clean_youtube_channel_url("https://m.youtube.com/@SamtseCE/videos"), "https://www.youtube.com/@SamtseCE")
+        self.assertEqual(clean_youtube_channel_url("https://youtube.com/channel/UC123abc"), "https://www.youtube.com/channel/UC123abc")
+        for bad in ("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://evil.example.com/@x", "javascript:alert(1)"):
+            with self.assertRaises(ValueError):
+                clean_youtube_channel_url(bad)
+        self.v.channel_url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+        with self.assertRaises(ValidationError):
+            self.v.full_clean()
+        self.v.facebook_url = "https://www.facebook.com/studyinbhutan/videos/1234567890"
+        self.v.channel_url, self.v.show_on_website = "https://www.youtube.com/@SamtseCE", True
+        self.v.save()
+        r = self.client.get("/")
+        self.assertContains(r, 'class="whyvid-chan" href="https://www.youtube.com/@SamtseCE"')
+        self.assertNotContains(r, "Video courtesy:")
+
     def test_admin_saves_youtube(self):
         from django.contrib.auth.models import User
         User.objects.create_superuser("boss", "boss@example.com", "a-long-password-123")

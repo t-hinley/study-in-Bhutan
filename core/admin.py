@@ -751,13 +751,14 @@ class HomeVideoForm(forms.ModelForm):
 
     class Meta:
         model = HomeVideo
-        fields = ("source", "video_file", "facebook_url", "youtube_url", "title", "courtesy", "cover", "show_on_website")
+        fields = ("source", "video_file", "facebook_url", "youtube_url", "title", "courtesy", "channel_url", "cover", "show_on_website")
         widgets = {
             "source": forms.RadioSelect,
             "facebook_url": forms.URLInput(attrs={"placeholder": "https://www.facebook.com/<page>/videos/1234567890"}),
             "youtube_url": forms.URLInput(attrs={"placeholder": "https://www.youtube.com/watch?v=... or https://youtu.be/..."}),
             "title": forms.TextInput(attrs={"placeholder": "For example See student life in Bhutan"}),
             "courtesy": forms.TextInput(attrs={"placeholder": "For example Samtse College of Education"}),
+            "channel_url": forms.URLInput(attrs={"placeholder": "Optional: https://www.youtube.com/@channelname"}),
         }
 
     def __init__(self, *args, **kwargs):
