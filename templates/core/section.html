@@ -4,7 +4,7 @@
 {% block content %}
 {% comment %}A gateway section's page (design option A, December 2026; views.section): header panel with the section's
 icon, then a card per link: its built-in pages first, then the information pages on the website (admin "Information
-pages"), then "Can't find what you need?" with Contact us.{% endcomment %}
+pages") (no "Can't find what you need?" band, removed December 2026, decided).{% endcomment %}
 <section class="band ihero-band"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a><span aria-hidden="true">›</span><span aria-current="page">{{ sec.title }}</span></nav>
   <div class="ihero ahero gsec-hero">
@@ -24,6 +24,5 @@ pages"), then "Can't find what you need?" with Contact us.{% endcomment %}
       <span class="glink-go" aria-hidden="true"><svg viewBox="0 0 24 24">{% if l.external %}<path d="M7 17L17 7M9 7h8v8"/>{% else %}<path d="M5 12h14M13 6l6 6-6 6"/>{% endif %}</svg></span>{% if l.external %}<span class="sr-only"> (opens in a new tab)</span>{% endif %}
     </a></li>{% endfor %}
   </ul>{% endif %}
-  <div class="gask"><div><h2>Can't find what you need?</h2><p>Email or call us with questions about studying, visiting or working with institutions in Bhutan.</p></div><a class="btn" href="{% url 'core:contact' %}">Contact us<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 </div></section>
 {% endblock %}
