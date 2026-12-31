@@ -505,5 +505,5 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
   offset underline; breadcrumbs muted, no underline, current page bold.
-- Button and page label "Ask our team" (decided December 2026: was "Ask a counsellor"; the general enquiry page `/apply/`, the "Not sure yet?" card, the International students page).
+- Button and page label "Ask our team" (decided December 2026: was "Ask a counsellor"; the general enquiry page `/apply/`, the "Not sure yet?" card, the International students page; the Rough monthly costs note "ask our team for current figures" and the sample FAQ, December 2026).
 - Plain, short wording; Australian English. Don't invent fees, deadlines or contact details: leave them empty.

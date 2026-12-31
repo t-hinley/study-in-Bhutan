@@ -114,7 +114,7 @@ FAQS = [
      "study only."),
     ("Does it cost anything to apply through you?", "No. Our help with choosing a program and applying is free."),
     ("Are there scholarships?", "Some government and partner scholarships exist for students from specific countries. "
-     "Ask your counsellor what you may be eligible for."),
+     "Ask our team what you may be eligible for."),
 ]
 # Rough monthly guides in Nu. (the earlier US$ guides at about Nu. 85 to the dollar, rounded); check with colleges.
 COSTS = [("Hostel room on campus", 5000, 10000), ("Shared flat in Thimphu", 12500, 25000), ("Food", 10000, 17000),
