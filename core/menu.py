@@ -47,8 +47,9 @@ def _builtin(slug):
     return out
 
 
-def sections():
-    """[{slug, title, line, icon, url, links}] for every section, in menu order."""
+def sections(include_hidden=False):
+    """[{slug, title, line, icon, url, links}] for every section in the top menu and footer, in menu order
+    (not content.MENU_HIDDEN, unless include_hidden: the section pages)."""
     from .models import InfoPage
     pages = {}
     for p in InfoPage.objects.live():
@@ -60,6 +61,8 @@ def sections():
             url = reverse("core:section", args=[slug])
         except NoReverseMatch:
             url = "#"
+        if slug in content.MENU_HIDDEN and not include_hidden:
+            continue
         out.append({"slug": slug, "title": title, "line": line, "icon": content.GATE_ICONS[slug], "url": url,
                     "links": _builtin(slug) + pages.get(slug, [])})
     return out

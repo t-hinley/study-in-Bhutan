@@ -156,5 +156,8 @@ PILLARS = [
     ("Student life", "Accommodation, transport, insurance and the cost of living.", "student-life", ""),
     ("Partner with us", "For Bhutanese institutions, education agents and global partners.", "partner-with-us", ""),
 ]
+# Sections left out of the top menu and footer (December 2026, decided: "Plan & apply" not required in the menu).
+# Their page and information pages stay; the home page cards still link to them.
+MENU_HIDDEN = {"plan-and-apply"}
 PILLAR_ICONS = {"Visa & immigration": "visa"}
 

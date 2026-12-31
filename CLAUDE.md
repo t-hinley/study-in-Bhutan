@@ -61,7 +61,9 @@ institutional collaboration. Stage 1 (built): menu, home page, section and infor
 Plan & apply and Student life pages' content, 3 educational tours, 4 Partner with us (information only, no forms:
 see "No forms on the website"). Stage 5, News & events and student stories, is built (below).
 - Sections (`content.SECTIONS`, `SECTION_SLUGS`): Why Bhutan, Study, Plan & apply, Student life, Educational tours,
-  Partner with us. Each is a top menu item with a large dropdown (`base.html` `.navdd--mega`, `.mega-*` in `site.css`:
+  Partner with us. Plan & apply is not in the top menu or footer (`content.MENU_HIDDEN`, removed December 2026,
+  decided: not required); its page `/plan-and-apply/` and information pages stay, linked from the home page cards.
+  Each other one is a top menu item with a large dropdown (`base.html` `.navdd--mega`, `.mega-*` in `site.css`:
   only the section's links, three columns (the peach box with its icon, line and "See all" was removed,
   December 2026, decided; the section pages stay, linked from the home page cards); the panel hangs from the
   bottom of the header, full width of the page column; the items take the header row's height so the mouse can move

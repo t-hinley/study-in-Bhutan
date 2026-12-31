@@ -12,6 +12,8 @@ class GatewayMenuTests(TestCase):
     def test_every_section_in_menu_and_footer(self):
         html = self.client.get("/").content.decode()
         for slug, title, _ in content.SECTIONS:
+            if slug in content.MENU_HIDDEN:
+                continue
             self.assertIn(f'aria-controls="navdd-{slug}">{title.replace("&", "&amp;")}', html)
             self.assertIn(f'href="/{slug}/"', html)
 
@@ -116,3 +118,14 @@ class FaqPageTests(TestCase):
         self.assertIn('/faq/#visa">Visa and arrival', nav)
         self.assertNotIn("Student life", nav)
         self.assertContains(self.client.get("/sitemap.xml"), "/faq/")
+
+
+class MenuHiddenTests(TestCase):
+    def test_plan_and_apply_not_in_menu(self):
+        html = self.client.get("/").content.decode()
+        nav = html[html.index('<nav class="top"'):html.index("</nav>", html.index('<nav class="top"'))]
+        self.assertNotIn("Plan &amp; apply", nav)
+        self.assertIn("Why Bhutan", nav)
+        foot = html[html.index("<footer"):]
+        self.assertNotIn(">Plan &amp; apply<", foot)
+        self.assertEqual(self.client.get("/plan-and-apply/").status_code, 200)  # its page stays

@@ -114,7 +114,7 @@ def story_photo(request, slug):
 def section(request, slug):
     """A gateway section's page (`/<section>/`): its built-in links and its information pages, as cards."""
     from .menu import sections
-    sec = next((s for s in sections() if s["slug"] == slug), None)
+    sec = next((s for s in sections(include_hidden=True) if s["slug"] == slug), None)
     if sec is None:
         raise Http404
     return render(request, "core/section.html", {"sec": sec})
@@ -126,7 +126,7 @@ def info_page(request, section, slug):
     from .models import InfoPage
     qs = InfoPage.objects.all() if request.user.is_staff else InfoPage.objects.live()
     page = get_object_or_404(qs, section=section, slug=slug)
-    sec = next(s for s in sections() if s["slug"] == section)
+    sec = next(s for s in sections(include_hidden=True) if s["slug"] == section)
     more = [link for link in sec["links"] if link.url != page.get_absolute_url()]
     return render(request, "core/info_page.html", {"page": page, "sec": sec, "more": more})
 
