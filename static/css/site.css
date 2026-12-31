@@ -319,17 +319,23 @@ details p{margin:8px 0 0}
 
 /* ---- How applying works (home): step cards joined by arrows ---- */
 .how-kicker{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#b8650f}
-.hsteps{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
-.hstep{position:relative;display:flex;flex-direction:column;padding:22px 22px 20px;background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 14px rgba(16,28,46,.04)}
-.hstep:not(:last-child)::after{content:"";position:absolute;top:44px;right:-23px;width:18px;height:18px;background:var(--maroon);opacity:.35;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
-.hstep-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
-.hstep-ico{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--saf2);color:var(--maroon)}
-.hstep-ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.hstep:last-child .hstep-ico{background:var(--maroon);color:#fff}
-.hstep h3{margin:0 0 6px;font-size:20px;line-height:1.2}
-.hstep p{margin:0;font-size:15.5px;color:var(--soft);line-height:1.5}
-@media(max-width:1000px){.hsteps{grid-template-columns:repeat(2,minmax(0,1fr))}.hstep:nth-child(2)::after{display:none}}
-@media(max-width:600px){.hsteps{grid-template-columns:minmax(0,1fr);gap:14px}.hstep::after{display:none}}
+/* How applying works: a timeline (design A, decided December 2026): big round navy icons (yellow symbols) joined by a dashed
+   line, the words centred under each, no cards; the last step orange. 2 a row (no line) under 1000px; down the left on phones. */
+.hsteps{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;position:relative}
+.hsteps::before{content:"";position:absolute;top:36px;left:12.5%;right:12.5%;border-top:2px dashed #e7c9b0}
+.hstep{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 6px;text-align:center}
+.hstep-top{display:flex;justify-content:center;margin-bottom:18px;position:relative;z-index:1}
+.hstep-ico{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#0a2642;color:var(--saf);box-shadow:0 0 0 8px var(--saf2),0 10px 22px rgba(10,38,66,.18)}
+.hstep-ico svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hstep:last-child .hstep-ico{background:#ea5a16;color:#fff}
+.hstep h3{margin:0 0 6px;font-size:21px;line-height:1.2}
+.hstep p{margin:0 auto;max-width:28ch;font-size:15.5px;color:var(--soft);line-height:1.5}
+@media(max-width:1000px){.hsteps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:34px}.hsteps::before{display:none}}
+@media(max-width:600px){.hsteps{grid-template-columns:minmax(0,1fr);row-gap:26px}
+.hsteps::before{display:block;top:28px;bottom:28px;left:36px;right:auto;border-top:0;border-left:2px dashed #e7c9b0}
+.hstep{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:16px;align-items:start;padding:0;text-align:left}
+.hstep-top{grid-row:1/span 2;margin:0}.hstep-ico{width:56px;height:56px;margin:0 8px}.hstep-ico svg{width:24px;height:24px}
+.hstep h3{margin:6px 0 4px}.hstep p{margin:0;max-width:none}}
 
 /* ---- Living in Bhutan (home): info cards with icons beside a monthly costs card ---- */
 .lv-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}

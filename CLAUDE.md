@@ -373,9 +373,10 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 - Enquiries: `Enquiry.field` ("Study area") and `level` (migration 0002); `Enquiry.subject` = "<area> (<level>)", else
   the old `program_name`, else "General enquiry" (admin list "Wants to study", dashboard, emails, thank-you page);
   older enquiries keep program, program name and intake (admin "From the old program pages", only when filled).
-- Home "How applying works" (`#how`, `.hsteps`/`.hstep`): no label above the heading (decided), four step cards
-  (`content.STEPS`; icon by position, no "Step N" pill (removed, decided; the `<ol>` keeps the order), the last icon filled maroon) joined by arrows on wide screens; no buttons
-  or text under the steps (decided: "Choose a study area" and "Not sure yet? Ask us" removed). Stacks on phones.
+- Home "How applying works" (`#how`, `.hsteps`/`.hstep`): no label above the heading (decided), four steps
+  (`content.STEPS`; icon by position, no "Step N" pill (removed, decided; the `<ol>` keeps the order)) as a timeline (design A, decided December 2026: no cards): big round navy
+  icons with yellow symbols joined by a dashed line, the words centred under each, the last icon orange; two a row with no line under 1000px; on phones the line runs down the left with the words beside each icon. No buttons
+  or text under the steps (decided: "Choose a study area" and "Not sure yet? Ask us" removed).
 - Home "Living in Bhutan" (`#living`, `.lv-*`): kicker "Before you arrive", three info cards with icons (Where you
   live, Student visa, Money; icons design B, decided December 2026: a hostel building, a passport with a globe and
   banknotes, white in a coloured circle with a light ring, orange / blue / green, `.lv-ico-c`, `.lv-ico--home/visa/money`) beside a "Rough monthly costs" card (maroon header "Per month, in <currency name>"; "Show in"
