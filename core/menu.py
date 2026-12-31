@@ -34,14 +34,14 @@ def _builtin(slug):
             out.append(Link("International students", reverse("core:international"),
                             "Entry requirements, applying and fees, in short.", "why-bhutan"))
     elif slug == "plan-and-apply":
-        out = [Link("How applying works", _home("how"), "The steps from enquiry to admission.", "plan-and-apply"),
-               Link("Ask our team", reverse("core:apply"), "Free help from our counsellors.", "question")]
+        out = [Link("How applying works", _home("how"), "The steps from choosing a study area to arrival.", "plan-and-apply"),
+               Link("Contact us", reverse("core:contact"), "Our email, phone and office address.", "question")]
     elif slug == "student-life":
         out = [Link("Cost of living", _home("living"), "Rough monthly costs, in your currency.", "cost")]
     elif slug == "educational-tours":
         out = [Link(m.title, m.url, "", "educational-tours", m.external) for m in MenuLink.objects.filter(is_active=True)]
     elif slug == "partner-with-us":
-        out = [Link("Get in touch", reverse("core:apply"), "Tell us how you would like to work with us.", "question")]
+        out = [Link("Contact us", reverse("core:contact"), "Get in touch about working with us.", "question")]
     return out
 
 

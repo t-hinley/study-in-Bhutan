@@ -13,13 +13,13 @@ that page. views.international.{% endcomment %}
     {% if intl_photo.photo %}<img class="intl-ph" src="{{ intl_photo.photo_url }}" alt="{{ intl_photo.alt }}">{% else %}<div class="ahero-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></div>{% endif %}
     <div class="ihero-txt">
       <h1 class="pageh">International students</h1>
-      <p class="lead">What the {{ intl.uni.name }} asks of international students, in brief. All programmes are taught in English, and a counsellor helps you choose a course and apply, free of charge.</p>
+      <p class="lead">What the {{ intl.uni.name }} asks of international students, in brief. All programmes are taught in English.</p>
       <ul class="ifacts">
         <li>Taught in English</li>
         <li>IELTS <b>5.5</b> or equivalent</li>
         <li class="ifact-when"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Applications usually March to May</li>
       </ul>
-      <div class="ihero-btns"><a class="btn" href="{% url 'core:apply' %}">Ask our team<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn alt" href="{% url 'core:programs' %}">Explore study areas</a></div>
+      <div class="ihero-btns"><a class="btn" href="{% url 'core:programs' %}">Explore study areas<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn alt" href="{% url 'core:contact' %}">Contact us</a></div>
     </div>
   </div>
 </div></section>

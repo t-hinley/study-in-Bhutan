@@ -15,7 +15,7 @@
     <p class="gupdated">Last updated {{ page.updated_at|date:"j F Y" }}</p>
   </article>
   <aside class="gside">
-    <div class="gside-ask"><h2>Have a question?</h2><p>Our team helps you free of charge.</p><a class="btn" href="{% url 'core:apply' %}">Ask our team</a></div>
+    <div class="gside-ask"><h2>Have a question?</h2><p>Email or call us.</p><a class="btn" href="{% url 'core:contact' %}">Contact us</a></div>
     {% if more %}<nav class="gside-more" aria-label="More in {{ sec.title }}"><h2>More in {{ sec.title }}</h2><ul>{% for l in more %}
       <li><a href="{{ l.url }}"{% if l.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ l.title }}{% if l.external %}<span class="sr-only"> (opens in a new tab)</span>{% endif %}</a></li>{% endfor %}</ul></nav>{% endif %}
   </aside>

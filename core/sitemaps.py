@@ -9,7 +9,7 @@ class StaticViewSitemap(Sitemap):
     changefreq = "monthly"
 
     def items(self):
-        return ["core:home", "core:programs", "core:international", "core:apply", "core:privacy"]
+        return ["core:home", "core:programs", "core:international", "core:contact", "core:privacy"]
 
     def priority(self, item):
         return {"core:home": 1.0, "core:privacy": 0.3}.get(item, 0.8)

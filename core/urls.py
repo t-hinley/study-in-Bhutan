@@ -33,8 +33,9 @@ urlpatterns = [
     path("promotion/photo/", views.home_promo_photo, name="home_promo_photo"),
     path("slides/<int:pk>/video/", views.slide_video, name="slide_video"),
     path("international-students/", views.international, name="international"),
-    path("apply/", views.apply, name="apply"),
-    path("thank-you/", views.thanks, name="thanks"),
+    path("contact/", views.contact, name="contact"),
+    path("apply/", views.old_form_page),  # the old enquiry form (removed December 2026)
+    path("thank-you/", views.old_form_page),
     path("privacy/", views.privacy, name="privacy"),
     # Gateway sections and their information pages (design option A, December 2026).
     path("<section:slug>/", views.section, name="section"),

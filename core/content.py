@@ -78,9 +78,9 @@ WHY_ICON_DEFAULT = '<path d="M5 12l4 4 10-10"/>'
 
 STEPS = [
     ("Choose a study area", "See the levels, colleges and intakes in the area you want to study.", "#1d5fa8", "#fff"),
-    ("Send your details", "Fill in the short enquiry form. A counsellor helps you choose a course and checks your documents.", "#f2a81d", "#2a1216"),
-    ("We apply with you", "We help you prepare and send your application to the college, and keep you updated.", "#c8202f", "#fff"),
-    ("Offer and entry permit", "Accept your offer, and the college helps with the student visa paperwork.", "#17803d", "#fff"),
+    ("Check the requirements", "Read the entry requirements, fees and dates for your programme on the college's own website.", "#f2a81d", "#2a1216"),
+    ("Apply to the college", "Apply through the college's or university's own admission process.", "#c8202f", "#fff"),
+    ("Offer and arrival", "Accept your offer. International students then arrange their student visa with the college's help.", "#17803d", "#fff"),
 ]
 
 # Each university's own page for international students (by Institution slug). The home page section
@@ -116,7 +116,7 @@ SUMMER_URL = "https://summerprogramme.dgi.edu.bt/"
 SECTIONS = [
     ("why-bhutan", "Why Bhutan", "Why students choose Bhutan, and what living and learning here is like."),
     ("study", "Study", "Colleges, study areas, the education system and scholarships in Bhutan."),
-    ("plan-and-apply", "Plan & apply", "Free help from your first question to admission, visas and arrival."),
+    ("plan-and-apply", "Plan & apply", "Entry requirements, how to apply, visas and arriving in Bhutan."),
     ("student-life", "Student life", "Accommodation, transport, insurance and the cost of living."),
     ("educational-tours", "Educational tours", "Study visits, exchanges, cultural immersion, research and short programmes."),
     ("partner-with-us", "Partner with us", "For Bhutanese institutions, education agents and partners around the world."),
@@ -147,13 +147,13 @@ GATE_ICONS = {
 # A card with a page slug opens that page once it is on the website, else its section's page.
 PILLARS = [
     ("Study in Bhutan", "Colleges, study areas, the education system and scholarships.", "study", ""),
-    ("Enquire & apply", "Free help from your first question to admission, before and after you arrive.", "plan-and-apply", ""),
+    ("Plan & apply", "Entry requirements, how to apply, and what to do before and after you arrive.", "plan-and-apply", ""),
     ("Educational tours", "Study visits, exchanges, cultural immersion, research and short programmes.", "educational-tours", ""),
-    ("Visa & immigration", "Student visas, permits and what you need, step by step.", "plan-and-apply", "visa-and-immigration"),
+    ("Visa & immigration", "For international students: student visas, permits and what you need, step by step.", "plan-and-apply", "visa-and-immigration"),
     ("Student life", "Accommodation, transport, insurance and the cost of living.", "student-life", ""),
     ("Partner with us", "For Bhutanese institutions, education agents and global partners.", "partner-with-us", ""),
 ]
-PILLAR_ICONS = {"Visa & immigration": "visa", "Enquire & apply": "plan-and-apply"}
+PILLAR_ICONS = {"Visa & immigration": "visa"}
 
 # Home "Useful information" row: (label, icon, information page slug, built-in fallback or ""). Shown only when the
 # page is on the website, or there is a fallback.

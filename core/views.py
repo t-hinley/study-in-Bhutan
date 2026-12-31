@@ -9,11 +9,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_GET, require_POST
 
-from . import content, security
-from .forms import EnquiryForm
+from . import content
 from .models import (FIELDS, LEVELS, CostItem, Faq, HomePhoto, HomePromo, IntlPhoto, HomeSlide, HomeVideo, Institution, Offering, Program, StudyAreaPhoto,
                      field_from_slug, field_slug)
-from .notifications import send_student_email, send_team_email
 
 def _common():
     return {"levels": LEVELS, "fields": [f for f, _ in FIELDS]}
@@ -181,7 +179,7 @@ def _intake_labels(colleges):
 
 
 def area(request, slug):
-    """A study area's page: levels, colleges that teach it, intakes, and an enquiry form (no program names).
+    """A study area's page: levels, the colleges that teach it and intakes (no program names, no form).
     An old program address (/programs/<program slug>/) moves permanently to its area."""
     field = field_from_slug(slug)
     if field is None:
@@ -204,57 +202,22 @@ def area(request, slug):
     i = [f for f, _ in FIELDS].index(field)
     tile = {"name": field, "slug": slug, "icon": content.FIELD_ICONS.get(field, ""), "colour": "fc%d" % (i % 8)}
     others = [t for t in _field_tiles(Offering.objects.live()) if t["name"] != field]
-    return _enquiry(request, "core/area.html", {
-        "area": tile, "colleges": colleges,
+    return render(request, "core/area.html", {
+        **_common(), "area": tile, "colleges": colleges,
         "levels_here": [label for _, label in area_levels], "levels_text": _and([label for _, label in area_levels]),
         "intakes": _intake_labels([r["inst"] for r in colleges]), "others": others,
-    }, area=field, area_levels=area_levels, initial_level=request.GET.get("level", ""))
+    })
 
 
-def apply(request):
-    """General enquiry ("Ask our team"): study area and level are optional."""
-    live = Offering.objects.live()
-    fields_used = set(live.values_list("field", flat=True))
-    return _enquiry(request, "core/apply.html", {}, fields=[f for f, _ in FIELDS if f in fields_used],
-                    levels=_levels_offered(live), initial_level=request.GET.get("level", ""))
+def contact(request):
+    """Contact us (December 2026: the site is an information centre and collects no details, decided; no form):
+    the office's email, phone, address and social media, all as links."""
+    return render(request, "core/contact.html", {})
 
 
-def _enquiry(request, template, extra, **form_kwargs):
-    form = EnquiryForm(**form_kwargs)
-    if form_kwargs.get("fields") and request.GET.get("field") in form_kwargs["fields"]:
-        form.initial["field"] = request.GET["field"]
-    status = 200
-    if request.method == "POST":
-        form = EnquiryForm(request.POST, **form_kwargs)
-        if form.is_valid() and request.POST.get("website"):
-            return redirect("core:thanks")  # honeypot filled: a robot. Pretend it worked, save nothing.
-        if form.is_valid() and not security.submission_allowed(request, "enquiry"):
-            form.add_error(None, security.FORM_LIMIT_MESSAGE)
-            status = 429
-        elif form.is_valid():
-            enquiry = form.save()
-            security.record_submission(request, "enquiry")
-            send_team_email(enquiry, request)
-            send_student_email(enquiry, request)
-            request.session["enquiry_sent"] = enquiry.subject if (enquiry.field or enquiry.level) else ""
-            request.session["enquiry_back"] = request.path + ("#enquire" if form_kwargs.get("area") else "")
-            return redirect("core:thanks")
-        else:
-            status = 400
-    return render(request, template, {**_common(), **extra, "form": form}, status=status)
-
-
-THANKS_SECONDS = 6  # the thank-you page goes back to the form page after this many seconds
-
-
-def thanks(request):
-    if "enquiry_sent" not in request.session:
-        return redirect("core:home")
-    back = request.session.pop("enquiry_back", "")
-    if not back.startswith("/") or back.startswith("//"):
-        back = reverse("core:apply")
-    return render(request, "core/thanks.html", {"asked_about": request.session.pop("enquiry_sent"), "back": back,
-                                                "back_seconds": THANKS_SECONDS})
+def old_form_page(request):
+    """/apply/ (the old enquiry form) and /thank-you/ move to Contact us."""
+    return redirect("core:contact", permanent=True)
 
 
 def institution(request, slug):

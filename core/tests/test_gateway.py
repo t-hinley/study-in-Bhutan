@@ -19,7 +19,7 @@ class GatewayMenuTests(TestCase):
         for slug in content.SECTION_SLUGS:
             r = self.client.get(reverse("core:section", args=[slug]))
             self.assertEqual(r.status_code, 200, slug)
-            self.assertContains(r, "Ask our team")
+            self.assertContains(r, "Contact us")
 
     def test_other_addresses_not_caught(self):
         self.assertEqual(self.client.get("/not-a-section/").status_code, 404)

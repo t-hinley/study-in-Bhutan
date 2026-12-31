@@ -1,7 +1,24 @@
 # Study in Bhutan website
 
-Django 5.2 site for international students who want to study in Bhutan. Separate project from SD Education
+Django 5.2 site: an information centre about studying in Bhutan, for international and Bhutanese (domestic) students. Separate project from SD Education
 (own database and admin); admin sign-in, security headers and deploy files follow SD Recruitment.
+
+## No forms on the website (decided December 2026, the owner: "we dont want to collect information from the user")
+The public website asks for and keeps no personal details: no enquiry form anywhere (removed from `/apply/`, the study
+area pages and the thank-you page; `EnquiryForm`, `_apply_form.html`, `_apply_field.html`, `apply.html`, `thanks.html`
+and `core/notifications.py` deleted). Every "Enquire" / "Ask our team" button became "Contact us": `/contact/`
+(`views.contact`, `contact.html`, `.ccard*` in `site.css`): Email, Phone and Office cards from `content.CONTACT` (mailto:
+and tel: links), the social icons when set, then "Looking for something?" (Explore study areas). `/apply/` and
+`/thank-you/` 301 to `/contact/` (`views.old_form_page`). Students explore programmes and apply on each college's own
+website (college pages: "Interested in <label>?" band with "Visit the <label> website", only when it has a website).
+"How applying works" steps: Choose a study area, Check the requirements, Apply to the college, Offer and arrival.
+Wording speaks to international and Bhutanese students (top strip "Information for international and Bhutanese
+students", footer line, hero line); no counsellors on the website. Enquiries already received stay in the admin
+(Enquiries, hand-overs, documents, reports and Airtable still work on them; nothing new arrives). Privacy page: no
+forms, no personal details kept. The form helpers left in `site.js` (`data-name`, `data-email`, `data-countdown`)
+and `core/forms.py` (`EMAIL_RE`, used by the admin's contact correction) are no longer used by public pages.
+Don't add a form that collects personal details without asking. Notes below that mention the enquiry form, the
+thank-you page, "Enquire now" or "Ask our team" describe the old site.
 
 ## Run and test
 - `DJANGO_DEBUG=True python manage.py runserver`; settings from `.env` (copy `.env.example`, never commit `.env`).
@@ -41,8 +58,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
 The client's vision: Study in Bhutan as the national gateway to education in Bhutan (like studyinjapan.go.jp), covering
 education information, student recruitment, educational tourism, visa and immigration, student support and
 institutional collaboration. Stage 1 (built): menu, home page, section and information pages. Still to come: 2 the
-Plan & apply and Student life pages' content, 3 educational tours with their own enquiry forms, 4 Partner with us form
-for institutions and agents, 5 News & events and student stories.
+Plan & apply and Student life pages' content, 3 educational tours, 4 Partner with us (information only, no forms:
+see "No forms on the website"), 5 News & events and student stories.
 - Sections (`content.SECTIONS`, `SECTION_SLUGS`): Why Bhutan, Study, Plan & apply, Student life, Educational tours,
   Partner with us. Each is a top menu item with a large dropdown (`base.html` `.navdd--mega`, `.mega-*` in `site.css`:
   the section's links in two columns, then a peach box with its icon, line and "See all"; the panel hangs from the
@@ -50,10 +67,10 @@ for institutions and agents, 5 News & events and student stories.
   down into it; same `data-navdd` code in `site.js`; folded menu (1240px and under): the links open indented under each
   section, no lines). Links come from `core/menu.py` `sections()` (`gate_menu` in the context processor, lazy):
   built-in pages per section (`_builtin`: e.g. Study areas, each university, International students; How applying
-  works, Ask our team; Cost of living; Educational tours = the admin's "Programme menu" links (the old Programme
+  works, Contact us; Cost of living; Educational tours = the admin's "Programme menu" links (the old Programme
   dropdown, folded in; another website opens in a new tab)) then that section's information pages on the website.
 - Section page `/<section>/` (`views.section`, `section.html`, `.glink*`, `.gask`): header panel with the section's
-  icon, a card per link, "Can't find what you need?" with Ask our team. Only these six addresses are caught
+  icon, a card per link, "Can't find what you need?" with Contact us. Only these six addresses are caught
   (`SectionConverter` in `core/urls.py`).
 - Information pages (`InfoPage`, migration 0033; admin "Information pages" under Website pages, `InfoPageAdmin`, card
   page `admin/core/infopage/change_form.html`: Menu section, Title, Page address (filled from the title when empty),
@@ -62,7 +79,7 @@ for institutions and agents, 5 News & events and student stories.
   website / Preview (staff only); list without tick boxes, "Text: Written / Not written yet"; access row "Information
   pages"). On the website only while switched on and written (`InfoPage.objects.live()`; a shown page needs text);
   staff can preview drafts. `/<section>/<page address>/` (`views.info_page`, `info_page.html`, `.gpage*`): title,
-  summary, text, "Last updated", side cards "Have a question?" and "More in <section>". Migration 0034 made 16 empty
+  summary, text, "Last updated", side cards "Have a question?" (Contact us) and "More in <section>". Migration 0034 made 16 empty
   drafts, switched off (Education system, Scholarships, Admission requirements, Visa and immigration, Before/After you
   arrive, Accommodation, Transport, Insurance, Study visits, Student exchange, Cultural immersion, Research visits, For
   Bhutanese institutions / education agents / global partners): no facts were written for them; staff write them.
@@ -78,9 +95,11 @@ for institutions and agents, 5 News & events and student stories.
   "Information for everyone" (`.gaud-*`: Students, Institutions & agents, Tour & exchange groups), "Institutions in
   Bhutan" (round logos of the colleges shown on the website, `.gprt-*`), the FAQ, a navy "Partner with Study in Bhutan"
   band (`.gpband`) and the closing orange band. Line icons: `content.GATE_ICONS` (`gate_icon` filter).
-- Top contact strip: "For institutions & agents" (Partner with us) after "Free help from our counsellors". Footer:
-  "Explore" = the six sections, "Popular" = Study areas, International students, How to apply, Cost of living,
-  Questions; then Contact.
+- Top contact strip: "For institutions & agents" (Partner with us) after "Information for international and Bhutanese
+  students". Header button "Contact us" (was Enquire now). Footer: "Explore" = the six sections, "Popular" = Study
+  areas, International students, How to apply, Cost of living, Questions; then Contact (its last link Contact us).
+  Service card "Plan & apply" (was "Enquire & apply"). Study area tiles end with a "Have a question?" tile (Contact us;
+  was "Not sure yet?").
 
 ## Rules to keep
 - Website colours from the logo (design B, decided from two mock-ups, December 2026; public pages only, `site.css`):

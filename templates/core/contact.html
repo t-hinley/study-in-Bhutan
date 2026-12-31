@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Contact us – Study in Bhutan{% endblock %}
+{% block description %}Email, phone and address for Study in Bhutan, the information centre for studying in Bhutan.{% endblock %}
+{% block content %}
+{% comment %}Contact us (December 2026: no enquiry form on the website, decided: the site collects no personal details).
+The office's email, phone, address and social media from content.CONTACT / SOCIAL, all as links (views.contact).{% endcomment %}
+<section class="band ihero-band"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a><span aria-hidden="true">›</span><span aria-current="page">Contact us</span></nav>
+  <h1 class="pageh">Contact us</h1>
+  <p class="lead">Questions about studying in Bhutan? Email or call us. For a programme's entry requirements, fees and how to apply, the college's own website is the best place to look.</p>
+</div></section>
+<section class="band"><div class="wrap">
+  <ul class="ccards">
+    {% if contact.email %}<li><a class="ccard" href="mailto:{{ contact.email }}"><span class="ccard-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></span><b>Email</b><span>{{ contact.email }}</span></a></li>{% endif %}
+    {% if contact.phone_display %}<li><a class="ccard" href="tel:{{ contact.phone_tel }}"><span class="ccard-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/></svg></span><b>Phone</b><span>{{ contact.phone_display }}</span></a></li>{% endif %}
+    {% if contact.address %}<li><div class="ccard"><span class="ccard-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><b>Office</b><span>{{ contact.address }}</span></div></li>{% endif %}
+  </ul>
+  {% if social %}<div class="csoc">{% include "core/_social.html" %}</div>{% endif %}
+  <div class="gask"><div><h2>Looking for something?</h2><p>Study areas, colleges, applying, visas and student life are all on this website.</p></div><a class="btn" href="{% url 'core:programs' %}">Explore study areas<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+</div></section>
+{% endblock %}

@@ -844,3 +844,12 @@ nav.top .links .mega-feat .btn{color:#fff;padding:9px 16px}
 .gside-more ul{list-style:none;margin:0;padding:0}.gside-more li{border-top:1px solid var(--line)}.gside-more li:first-child{border-top:0}
 .gside-more a{display:block;padding:9px 0;font-weight:600;text-decoration:none}
 @media(max-width:900px){.gpage-grid{grid-template-columns:minmax(0,1fr)}.gside{position:static}}
+/* Contact us (December 2026: no enquiry form, decided). */
+.ccards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ccard{height:100%;display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;color:var(--ink);text-decoration:none;transition:transform .2s,border-color .2s}
+a.ccard:hover,a.ccard:focus-visible{transform:translateY(-4px);border-color:var(--robe)}
+.ccard b{font-size:20px;color:var(--maroon)}.ccard span:last-child{font-size:17px;color:var(--soft);overflow-wrap:anywhere}
+.ccard-ic{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--maroon);margin-bottom:6px}
+.ccard-ic svg{width:26px;height:26px;fill:none;stroke:var(--saf);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.csoc{margin-top:22px}.csoc .foot2-soc p{color:var(--maroon);font-weight:700}
+@media(max-width:800px){.ccards{grid-template-columns:minmax(0,1fr)}}

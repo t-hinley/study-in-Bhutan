@@ -40,7 +40,7 @@ class SiteTests(TestCase):
         cache.clear()
 
     def test_pages_load(self):
-        for url in ("/", "/programs/", self.civil.get_absolute_url(), self.uni.get_absolute_url(), "/apply/",
+        for url in ("/", "/programs/", self.civil.get_absolute_url(), self.uni.get_absolute_url(), "/contact/",
                     "/privacy/", "/sitemap.xml", "/robots.txt"):
             self.assertEqual(self.client.get(url).status_code, 200, url)
         self.assertEqual(self.civil.get_absolute_url(), "/programs/engineering-it/")  # its study area
@@ -67,7 +67,7 @@ class SiteTests(TestCase):
         self.assertContains(r, 'href="/programs/humanities-culture/"')
         self.assertNotContains(r, "/programs/health/")  # no programs in that area
         self.assertNotContains(r, "/programs/business/")  # only a hidden program there
-        self.assertContains(r, "Not sure yet?")
+        self.assertContains(r, "Have a question?")
         self.assertContains(r, '<select name="field"')  # hero: choose an area, not a text search
         self.assertNotContains(r, 'name="q"')
         self.assertNotContains(r, self.civil.name)
@@ -97,36 +97,8 @@ class SiteTests(TestCase):
         self.assertContains(r, "Intake: Jul 2099")
         self.assertContains(r, "at Bachelor&#x27;s level")
         self.assertNotContains(r, self.civil.name)  # no program names
-        self.assertNotContains(r, 'name="field"')  # the area is fixed on this form
+        self.assertNotContains(r, "<form")  # no enquiry form (December 2026)
         self.assertContains(r, "Humanities &amp; culture")  # other study areas
-        r = self.client.get("/programs/engineering-it/", {"level": "Bachelor"})
-        self.assertContains(r, '<option value="Bachelor" selected>')
-
-    def test_area_enquiry_saves_area_and_level(self):
-        r = self.client.post("/programs/engineering-it/", {**PERSON, "level": "Bachelor"})
-        self.assertRedirects(r, reverse("core:thanks"), fetch_redirect_response=False)
-        e = Enquiry.objects.get()
-        self.assertEqual((e.field, e.level, e.phone), ("Engineering & IT", "Bachelor", "+34612345678"))
-        self.assertIsNone(e.program)
-        self.assertEqual([m.to for m in mail.outbox], [["team@example.com"], ["ana@example.com"]])
-        self.assertIn("Engineering & IT (Bachelor's)", mail.outbox[0].subject)
-        self.assertIn("Study area: Engineering & IT", mail.outbox[0].body)
-        self.assertIn("about Engineering & IT (Bachelor's)", mail.outbox[1].body)
-        r = self.client.get(reverse("core:thanks"))
-        self.assertContains(r, "You asked about <b>Engineering &amp; IT (Bachelor&#x27;s)</b>", html=False)
-        # It goes back to the form it came from after a few seconds (meta refresh; site.js counts down).
-        self.assertContains(r, '<meta http-equiv="refresh" content="6;url=/programs/engineering-it/#enquire">', html=False)
-        self.assertRedirects(self.client.get(reverse("core:thanks")), reverse("core:home"))  # shown once
-
-    def test_area_enquiry_checks_phone_and_level(self):
-        r = self.client.post("/programs/engineering-it/", {**PERSON, "phone": "0412 345 678", "level": "Master"})
-        self.assertEqual(r.status_code, 400)
-        self.assertContains(r, "mobile number in Spain", status_code=400)
-        self.assertContains(r, "Select a valid choice", status_code=400)  # no Master's in this area
-        self.assertFalse(Enquiry.objects.exists())
-        self.assertRedirects(self.client.post("/programs/engineering-it/", PERSON), reverse("core:thanks"),
-                             fetch_redirect_response=False)
-        self.assertEqual(Enquiry.objects.get().level, "")  # Not sure yet
 
     def test_no_program_counts_and_college_website_links(self):
         # Decided: no program counts; students explore programs on each college's own website, then enquire here.
@@ -158,103 +130,17 @@ class SiteTests(TestCase):
     def test_college_page_shows_study_areas(self):
         r = self.client.get(self.rtc.get_absolute_url())
         self.assertContains(r, "What you can study here")
-        self.assertContains(r, "Enquire about studying here")  # "Interested in ...?" band
+        self.assertNotContains(r, "Interested in RTC?")  # the band links the college's website; RTC has none
         self.assertNotContains(r, 'href="#study"')  # no "What you can study" button on a college page
         self.assertContains(r, "Humanities &amp; culture")
         self.assertNotContains(r, self.ba.name)
         self.assertNotContains(r, "Business")  # its only Business program is hidden
 
-    def test_country_of_residence_gives_the_mobile_code(self):
-        # Country of residence comes before the mobile number; its code is shown, so the student types only the number.
-        r = self.client.get("/programs/engineering-it/")
-        html = r.content.decode()
-        self.assertLess(html.index('name="residence"'), html.index('name="phone"'))
-        self.assertContains(r, '<option value="AU" data-dial="+61" data-example="412 345 678">Australia</option>', html=False)
-        self.client.post("/apply/", {**PERSON, "residence": "AU", "phone": "0412 345 678"})
-        e = Enquiry.objects.get()
-        self.assertEqual((e.residence, e.phone), ("Australia", "+61412345678"))
-        self.assertIn("Country of residence: Australia", mail.outbox[0].body)
-        # A number typed with + is kept (another country's mobile), "Other country" needs the code.
-        self.client.post("/apply/", {**PERSON, "email": "b@example.com", "residence": "AU", "phone": "+91 98765 43210"})
-        self.assertEqual(Enquiry.objects.get(email="b@example.com").phone, "+919876543210")
-        r = self.client.post("/apply/", {**PERSON, "email": "c@example.com", "residence": "OTHER", "phone": "11 91234 5678"})
-        self.assertContains(r, "Start with + and your country code", status_code=400)
-        self.client.post("/apply/", {**PERSON, "email": "c@example.com", "residence": "OTHER", "phone": "+55 11 91234 5678"})
-        self.assertEqual(Enquiry.objects.get(email="c@example.com").residence, "Other")
-        r = self.client.post("/apply/", {**PERSON, "email": "d@example.com", "residence": ""})
-        self.assertContains(r, "This field is required", status_code=400)
-        r = self.client.post("/apply/", {**PERSON, "email": "d@example.com", "residence": "AU", "phone": "0312 345 678"})
-        self.assertContains(r, "mobile number in Australia", status_code=400)
-
-    def test_citizenship_is_a_dropdown(self):
-        r = self.client.get("/apply/")
-        self.assertContains(r, '<select name="citizenship"')
-        self.assertContains(r, '<option value="IN">India</option>', html=False)
-        self.client.post("/apply/", PERSON)
-        self.assertEqual(Enquiry.objects.get().citizenship, "Spain")
-        self.client.post("/apply/", {**PERSON, "email": "b@example.com", "citizenship": "OTHER"})
-        self.assertEqual(Enquiry.objects.get(email="b@example.com").citizenship, "Other")
-        r = self.client.post("/apply/", {**PERSON, "email": "c@example.com", "citizenship": "Narnia"})
-        self.assertContains(r, "Select a valid choice", status_code=400)
-
-    def test_email_is_checked(self):
-        for bad in ("ana@example", "ana@@example.com", "ana..ruiz@example.com", "ana@example.c0m", ".ana@example.com",
-                    "ana @example.com"):
-            r = self.client.post("/apply/", {**PERSON, "email": bad})
-            self.assertContains(r, "Enter a valid email address", status_code=400, msg_prefix=bad)
-        self.assertFalse(Enquiry.objects.exists())
-        self.client.post("/apply/", {**PERSON, "email": " Ana.Ruiz+uni@Mail.Example.com "})
-        self.assertEqual(Enquiry.objects.get().email, "ana.ruiz+uni@mail.example.com")
-        self.assertContains(self.client.get("/apply/"), 'data-email="')  # the browser checks the same pattern
-
-    def test_name_is_checked_and_tidied(self):
-        from core.forms import tidy_name
-        self.assertEqual(tidy_name("karma dorji wangmo"), "Karma Dorji Wangmo")
-        self.assertEqual(tidy_name("KARMA DORJI"), "Karma Dorji")
-        self.assertEqual(tidy_name("mary-jane o'brien"), "Mary-Jane O'Brien")
-        self.assertEqual(tidy_name("ronald McDonald"), "Ronald McDonald")  # mixed case stays as typed
-        for bad in ("Ana 2", "Ana_Ruiz", "Ana@Ruiz", "www.spam.com", "Ana--Ruiz", "-Ana"):
-            r = self.client.post("/apply/", {**PERSON, "full_name": bad})
-            self.assertContains(r, "Use letters only", status_code=400, msg_prefix=bad)
-        self.assertFalse(Enquiry.objects.exists())
-        self.client.post("/apply/", {**PERSON, "full_name": "  josé   maría d. souza "})
-        self.assertEqual(Enquiry.objects.get().full_name, "José María D. Souza")
-        for ok, email in (("कर्मा दोर्जी", "b@example.com"), ("ཀརྨ་", "c@example.com")):
-            r = self.client.post("/apply/", {**PERSON, "full_name": ok, "email": email})
-            self.assertEqual(r.status_code, 302, ok)
-
-    def test_general_enquiry(self):
-        self.client.post("/apply/", {**PERSON, "message": "Which college is best for IT?"})
-        e = Enquiry.objects.get()
-        self.assertIsNone(e.program)
-        self.assertIn("General enquiry", mail.outbox[0].subject)
-        # Study area and level are optional choices on the general form, and can be filled in from the address.
-        self.assertContains(self.client.get("/apply/", {"field": "Engineering & IT"}),
-                            '<option value="Engineering &amp; IT" selected>')
-        self.client.post("/apply/", {**PERSON, "email": "b@example.com", "field": "Humanities & culture"})
-        self.assertEqual(Enquiry.objects.get(email="b@example.com").subject, "Humanities & culture")
-
-    def test_honeypot_saves_nothing(self):
-        r = self.client.post("/apply/", {**PERSON, "website": "spam"})
-        self.assertRedirects(r, reverse("core:thanks"), fetch_redirect_response=False)
-        self.assertFalse(Enquiry.objects.exists())
-        self.assertEqual(mail.outbox, [])
-
-    @override_settings(FORM_LIMIT_PER_HOUR=2)
-    def test_submission_limit(self):
-        from django.core.cache import cache
-        cache.clear()
-        for _ in range(2):
-            self.client.post("/apply/", PERSON)
-        r = self.client.post("/apply/", PERSON)
-        self.assertEqual(r.status_code, 429)
-        self.assertEqual(Enquiry.objects.count(), 2)
-
     def test_dashboard_and_enquiry_admin(self):
         from django.contrib.auth.models import User
         boss = User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1")
         self.client.force_login(boss)
-        self.client.post("/apply/", PERSON)
+        Enquiry.objects.create(full_name="Ana Ruiz", email="ana@example.com", residence="ES", phone="+34612345678")
         self.assertContains(self.client.get(reverse("admin:index")), "Ana Ruiz")
         e = Enquiry.objects.get()
         self.assertEqual(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])).status_code, 200)
@@ -541,12 +427,6 @@ class ClcsWebsiteMigrationTests(TestCase):
         self.assertEqual(other.website_url, "https://example.bt")
 
 
-class ThanksGoesBackTests(TestCase):
-    def test_general_form_goes_back_to_apply(self):
-        self.client.post("/apply/", {**PERSON, "residence": "AU", "phone": "0412 345 678"})
-        self.assertContains(self.client.get(reverse("core:thanks")), 'content="6;url=/apply/"', html=False)
-
-
 class EnquiryAdminTests(TestCase):
     """Admin enquiry page in cards: the student's details read only, Progress (Stage, Counsellor, Staff notes) saves."""
 
@@ -741,7 +621,7 @@ class PhdLevelTests(TestCase):
         r = self.client.get(cnr.get_absolute_url())
         self.assertContains(r, "PhD")
         self.assertNotContains(r, "Doctor of Philosophy")  # program names are never shown
-        self.assertContains(self.client.get(reverse("core:apply")), '<option value="PhD">PhD</option>', html=False)
+        self.assertContains(self.client.get("/"), '<option value="PhD">PhD</option>', html=False)  # home search
         self.assertContains(self.client.get(reverse("core:area", args=["environment-agriculture"])), "PhD")
 
 
@@ -1953,3 +1833,31 @@ class ProgrammeMenuTests(TestCase):
         self.assertEqual(ok.status_code, 302)
         self.assertTrue(MenuLink.objects.filter(title="Short courses").exists())
         self.assertContains(self.client.get(reverse("admin:core_menulink_changelist")), "Short courses")
+
+
+class NoFormsTests(TestCase):
+    """December 2026: the website is an information centre and collects no personal details (decided)."""
+
+    def test_no_enquiry_form_on_public_pages(self):
+        cst = Institution.objects.create(name="College of Science and Technology", short_name="CST",
+                                         website_url="https://www.cst.edu.bt")
+        Offering.objects.create(institution=cst, field="Engineering & IT", level="Bachelor")
+        for url in ("/", "/programs/", "/programs/engineering-it/", cst.get_absolute_url(), "/contact/", "/privacy/"):
+            html = self.client.get(url).content.decode()
+            self.assertNotIn('method="post"', html.lower(), url)
+            self.assertNotIn('name="email"', html, url)
+            self.assertNotIn("Enquire", html, url)
+        self.assertContains(self.client.get(cst.get_absolute_url()), "Visit the CST website")
+
+    def test_old_form_addresses_move_to_contact(self):
+        for url in ("/apply/", "/thank-you/"):
+            self.assertRedirects(self.client.get(url), "/contact/", status_code=301)
+        self.assertEqual(self.client.post("/apply/", {"full_name": "X"}).status_code, 301)
+        self.assertFalse(Enquiry.objects.exists())
+
+    def test_contact_page_shows_details_as_links(self):
+        from core import content
+        r = self.client.get("/contact/")
+        self.assertContains(r, 'href="mailto:%s"' % content.CONTACT["email"])
+        self.assertContains(r, 'href="tel:')
+        self.assertContains(self.client.get("/"), 'href="/contact/">Contact us</a>')
