@@ -110,7 +110,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   served at `/programs/<area slug>/photo/` (`views.area_photo`, public). With a photo the card gets `has-photo`: the
   photo 150px across the top, the icon overlapping its lower edge (`.ftile-ph`); on phones the photo is the small square
   in place of the icon; no photo = the icon card. Then a maroon
-  "Not sure yet?" tile (redesigned: saffron icon, "Free" pill, two ticked points, full-width saffron "Ask a counsellor"
+  "Not sure yet?" tile (redesigned: no icon (removed, decided December 2026), "Free" pill, two ticked points, full-width saffron "Ask a counsellor"
   button; `.ftile-ask`, `.fask-*`), and `_where.html` "Where you can study" (redesigned: a card per university with a 68px round logo, name, "9 colleges across
   Bhutan" (no town, decided: "9 colleges · Thimphu" read as if all were in Thimphu), its colleges as short-name chips, a filled "View university" button; `.fwhere*`). Used on the home
   page ("Choose a study area"; there "Where you can study" comes first, above the heading, and both headings are the same, a little smaller than other section headings, `#programs .hd h2, #programs .fwhere-t`, decided) and `/programs/` ("What would you like to study?", no line under the heading, decided; "Where you can study" comes first there too, above the tiles, with no heading: `no_heading` on the include, decided). 4 a row, 2 on tablets, one compact
