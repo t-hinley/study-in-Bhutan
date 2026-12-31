@@ -538,13 +538,31 @@ details p{margin:8px 0 0}
 @media(max-width:560px){.whypromo-in{padding:18px 16px 16px 20px}.whypromo-top{max-width:100%}.whypromo-foot{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.whypromo-btn,.whypromo-btn svg{transition:none}}
 .whyb.has-video>.whyb-list{grid-area:u;grid-template-columns:minmax(0,1fr)}
-.whyb-list li{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
-.whyb-list li:first-child,.whyb-list:not(.whyb.has-video .whyb-list) li:nth-child(2){border-top:1px solid var(--line)}
+/* Dropdown design B (decided December 2026): each heading a white card with a round + button; opened, the card turns
+   cream with an orange left edge, the button orange with a minus, and its paragraph slides open. Opening one closes the others. */
+.whyb-list{row-gap:10px;align-items:start}
+.whyb-list li{display:block}
+.whyd{background:#fff;border:1px solid var(--line);border-radius:16px;transition:background-color .2s,border-color .2s,box-shadow .2s;interpolate-size:allow-keywords}
+.whyd[open]{background:#fff8f1;border-color:#f3d9c2;box-shadow:inset 4px 0 0 #ea5a16,0 10px 24px rgba(10,38,66,.06)}
+.whyd summary{list-style:none;display:flex;align-items:center;gap:14px;padding:12px 14px;cursor:pointer;border-radius:16px}
+.whyd summary::-webkit-details-marker{display:none}
+.whyd summary:focus-visible{outline:2px solid var(--maroon);outline-offset:2px}
+.whyd summary b{flex:1;min-width:0}
+.whyd-pm{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--saf2);color:var(--maroon);transition:background-color .2s,color .2s}
+.whyd-pm svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.whyd-v{transition:opacity .2s}
+.whyd summary:hover .whyd-pm{background:#ffe2cc}
+.whyd[open] summary .whyd-pm,.whyd[open] summary:hover .whyd-pm{background:#ea5a16;color:#fff}
+.whyd[open] .whyd-v{opacity:0}
+.whyd p{margin:0;padding:0 18px 16px 72px;color:#3b4a5c;font-size:17px;line-height:1.6;max-width:none}
+.whyd::details-content{height:0;overflow:clip;transition:height .25s ease,content-visibility .25s allow-discrete}
+.whyd[open]::details-content{height:auto}
+@media(max-width:560px){.whyd p{padding:0 16px 14px}}
 .whyb-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--maroon)}
 .whyb-ic svg{width:24px;height:24px;fill:none;stroke:var(--saf);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .whyb-list b{font-size:clamp(19px,1.75vw,23px);line-height:1.15;color:var(--maroon)}
 @media(max-width:1000px){.whyb.has-video{grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "l" "v" "u"}#why .whyb.has-video>.whyside{margin:24px 0 6px}.whyb.has-video>.whyb-list{grid-template-columns:repeat(2,minmax(0,1fr))}.whyb.has-video .whyb-list li:nth-child(2){border-top:1px solid var(--line)}}
-@media(max-width:560px){.whyb-list,.whyb.has-video>.whyb-list{grid-template-columns:minmax(0,1fr)}.whyb-list li:nth-child(2),.whyb.has-video .whyb-list li:nth-child(2){border-top:0}}
+@media(max-width:560px){.whyb-list,.whyb.has-video>.whyb-list{grid-template-columns:minmax(0,1fr)}}
 .whyvid-frame{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#061626;box-shadow:0 22px 48px -14px rgba(16,28,46,.45)}
 /* Double line around the video (decided): a saffron line close to the frame, then a thin maroon line further out,
    with the page colour between them; drawn by .whyvid-ring so the frame keeps its overflow clipping. */
