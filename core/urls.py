@@ -36,6 +36,7 @@ urlpatterns = [
     path("contact/", views.contact, name="contact"),
     path("apply/", views.old_form_page),  # the old enquiry form (removed December 2026)
     path("thank-you/", views.old_form_page),
+    path("faq/", views.faq, name="faq"),
     path("privacy/", views.privacy, name="privacy"),
     path("news-and-events/", views.news, name="news"),
     path("news-and-events/<slug:slug>/", views.news_item, name="news_item"),

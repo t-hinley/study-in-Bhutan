@@ -48,7 +48,7 @@ class GatewaySitemap(Sitemap):
 
     def items(self):
         return ([("section", s) for s in content.SECTION_SLUGS] + [("page", p) for p in InfoPage.objects.live().order_by("pk")]
-                + [("url", "core:news"), ("url", "core:stories")] + [("page", n) for n in NewsItem.objects.live().order_by("pk")]
+                + [("url", "core:news"), ("url", "core:stories"), ("url", "core:faq")] + [("page", n) for n in NewsItem.objects.live().order_by("pk")]
                 + [("page", s) for s in StudentStory.live().order_by("pk")])
 
     def location(self, item):

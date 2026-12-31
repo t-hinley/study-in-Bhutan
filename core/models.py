@@ -443,7 +443,19 @@ def person_name(user):
 
 
 # ---- Page content -----------------------------------------------------------------------------------------------
+FAQ_CATEGORIES = [
+    ("studying", "Studying in Bhutan"),
+    ("applying", "Applying"),
+    ("costs", "Costs and scholarships"),
+    ("visa", "Visa and arrival"),
+    ("life", "Student life"),
+]
+FAQ_CATEGORY_SLUGS = {k: k.replace("_", "-") for k, _ in FAQ_CATEGORIES}
+
+
 class Faq(models.Model):
+    """A question on the FAQ page (`/faq/`, top menu "FAQ"), grouped by category (December 2026)."""
+    category = models.CharField(max_length=20, choices=FAQ_CATEGORIES, default="studying")
     question = models.CharField(max_length=200)
     answer = models.TextField(max_length=1500)
     sort_order = models.PositiveIntegerField(default=100)
@@ -456,6 +468,14 @@ class Faq(models.Model):
 
     def __str__(self):
         return self.question
+
+
+def faq_groups():
+    """[(key, label, [faqs])] for every category with a question shown on the website, in FAQ_CATEGORIES order."""
+    by = {}
+    for f in Faq.objects.filter(is_active=True):
+        by.setdefault(f.category, []).append(f)
+    return [(k, label, by[k]) for k, label in FAQ_CATEGORIES if k in by]
 
 
 class InfoPageQuerySet(models.QuerySet):

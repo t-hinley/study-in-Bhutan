@@ -168,17 +168,6 @@ stories"): latest news beside upcoming events, then stories; each part only when
   <ul class="scards">{% for s in home_stories %}{% include "core/_story_card.html" %}{% endfor %}</ul>
 </div></section>{% endif %}
 
-{% if faqs %}<section class="band soft" id="faq"><div class="wrap faqx">
-  {% comment %}FAQ (a common layout on education sites): heading and a short line on the left (sticky on wide screens; no buttons in this section, decided); on the right one panel of questions that open one at a time with a chevron.{% endcomment %}
-  <div class="faqx-side">
-    <h2>Questions students ask</h2>
-    <p>Quick answers to questions students often ask.</p>
-  </div>
-  <div class="faqx-list">{% for f in faqs %}
-    <details class="faqx-q" name="faq"><summary><span class="faqx-t">{{ f.question }}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></summary><div class="faqx-a"><p>{{ f.answer|linebreaksbr }}</p></div></details>{% endfor %}
-  </div>
-</div></section>{% endif %}
-
 <section class="band gpband-wrap"><div class="wrap"><div class="gpband">
   <div><h2>Partner with Study in Bhutan</h2><p>Bhutanese institutions, education agents and partners around the world: let's bring more students to Bhutan.</p></div>
   <a class="btn saf" href="{{ partner_url }}">Work with us<svg class="bico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>

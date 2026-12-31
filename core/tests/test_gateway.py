@@ -97,3 +97,23 @@ class CollegesRowTests(TestCase):
         self.assertIn("Royal Thimphu College", row)  # a stand-alone college stays
         self.assertNotIn("Royal University of Bhutan", row)
         self.assertNotIn("Where you can study", row)
+
+
+class FaqPageTests(TestCase):
+    def test_faq_page_menu_and_not_on_home(self):
+        from core.models import Faq
+        Faq.objects.create(category="visa", question="Do I need a visa?", answer="Yes.")
+        Faq.objects.create(category="applying", question="When do I apply?", answer="March to May.")
+        Faq.objects.create(category="life", question="Hidden one?", answer="x", is_active=False)
+        r = self.client.get("/faq/").content.decode()
+        self.assertIn("Do I need a visa?", r)
+        self.assertNotIn("Hidden one?", r)
+        self.assertLess(r.index('id="applying"'), r.index('id="visa"'))  # categories in their set order
+        self.assertNotIn('id="life"', r)
+        home = self.client.get("/").content.decode()
+        self.assertNotIn("Do I need a visa?", home)  # moved off the home page
+        nav = home[home.index("Contact us</a>"):home.index("</nav>", home.index("Contact us</a>"))]
+        self.assertIn(">FAQ<", nav)
+        self.assertIn('/faq/#visa">Visa and arrival', nav)
+        self.assertNotIn("Student life", nav)
+        self.assertContains(self.client.get("/sitemap.xml"), "/faq/")

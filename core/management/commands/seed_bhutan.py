@@ -105,6 +105,9 @@ SHORT = {
     "College of Language and Culture Studies": ("CLCS", "https://www.tchs.edu.bt/academics"),
 }
 
+FAQ_CATEGORY = {"Do I need to speak Dzongkha?": "studying", "When are the intakes?": "applying",
+                "Can I work while studying?": "visa", "Does it cost anything to apply through you?": "applying",
+                "Are there scholarships?": "costs"}
 FAQS = [
     ("Do I need to speak Dzongkha?", "No. Teaching is in English. Some colleges offer Dzongkha classes, and learning a "
      "few phrases is appreciated."),
@@ -157,7 +160,8 @@ class Command(BaseCommand):
                 college.intakes = INTAKES
                 college.save(update_fields=["intakes"])
         for n, (q, a) in enumerate(FAQS):
-            Faq.objects.get_or_create(question=q, defaults={"answer": a, "sort_order": 10 * (n + 1)})
+            Faq.objects.get_or_create(question=q, defaults={"answer": a, "sort_order": 10 * (n + 1),
+                                                            "category": FAQ_CATEGORY.get(q, "studying")})
         for n, (item, nu_from, nu_to) in enumerate(COSTS):
             CostItem.objects.get_or_create(item=item, defaults={"nu_from": nu_from, "nu_to": nu_to,
                                                                 "sort_order": 10 * (n + 1)})

@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from . import content
-from .models import (FIELDS, LEVELS, CostItem, Faq, HomePhoto, HomePromo, IntlPhoto, HomeSlide, HomeVideo, Institution, Offering, Program, StudyAreaPhoto,
+from .models import (FIELDS, LEVELS, CostItem, HomePhoto, faq_groups, HomePromo, IntlPhoto, HomeSlide, HomeVideo, Institution, Offering, Program, StudyAreaPhoto,
                      field_from_slug, field_slug)
 
 def _common():
@@ -24,7 +24,7 @@ def home(request):
     return render(request, "core/home.html", {
         **_common(),
         "why": [(t, text, content.WHY_ICONS.get(t, content.WHY_ICON_DEFAULT)) for t, text in content.WHY], "steps": content.STEPS, "visa_url": content.VISA_GUIDE_URL,
-        "faqs": Faq.objects.filter(is_active=True), **_costs(),
+        **_costs(),
         "field_tiles": tiles, "universities": _top_institutions(),
         "levels_offered": _levels_offered(offers), "video": HomeVideo.current(), "promo": HomePromo.current(),
         "slides": HomeSlide.live(), "home_photo": HomePhoto.current(),
@@ -306,6 +306,11 @@ def institution(request, slug):
         "levels_here": [label for _, label in level_cols],
         "intl": _intl(inst),
     })
+
+
+def faq(request):
+    """FAQ page (`/faq/`, top menu "FAQ"; December 2026, moved from the home page): a section per category."""
+    return render(request, "core/faq.html", {"groups": faq_groups()})
 
 
 def privacy(request):
