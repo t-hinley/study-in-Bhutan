@@ -806,6 +806,81 @@ class HomeVideoTests(TestCase):
         self.assertEqual(self.v.facebook_url, "https://www.facebook.com/studyinbhutan/videos/987/")
 
 
+class HomeVideoYouTubeTests(TestCase):
+    """Home page video from YouTube (December 2026): our cover until play, then YouTube's privacy-enhanced player;
+    plus the optional "Video courtesy" line for any source."""
+
+    def setUp(self):
+        from core.models import HomeVideo
+        self.v = HomeVideo.objects.get()
+
+    def test_link_checks(self):
+        from core.models import clean_youtube_url
+        want = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+        for ok in ("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=30s", "https://youtu.be/dQw4w9WgXcQ?si=abc",
+                   "https://m.youtube.com/watch?v=dQw4w9WgXcQ", "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+                   "https://www.youtube.com/live/dQw4w9WgXcQ", "https://www.youtube.com/embed/dQw4w9WgXcQ"):
+            self.assertEqual(clean_youtube_url(ok), want)
+        for bad in ("https://www.youtube.com/@studyinbhutan", "https://www.youtube.com/watch?v=short",
+                    "https://evil.example.com/watch?v=dQw4w9WgXcQ", "javascript:alert(1)"):
+            with self.assertRaises(ValueError):
+                clean_youtube_url(bad)
+
+    def test_shown_with_cover_link_and_courtesy(self):
+        self.v.source, self.v.youtube_url = "youtube", "https://youtu.be/dQw4w9WgXcQ"
+        self.v.courtesy, self.v.show_on_website = "Samtse College of Education", True
+        self.v.full_clean(); self.v.save()
+        r = self.client.get("/")
+        self.assertContains(r, 'href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"')
+        self.assertContains(r, 'data-ytvideo="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&amp;rel=0&amp;playsinline=1"')
+        self.assertContains(r, "Video courtesy: Samtse College of Education")
+        self.assertContains(r, "Plays from YouTube")
+        self.assertNotContains(r, "data-fbvideo")
+        self.assertNotContains(r, "<iframe")  # nothing from YouTube until play is pressed
+        self.assertIn("https://www.youtube-nocookie.com", r["Content-Security-Policy"])
+
+    def test_courtesy_with_facebook_and_none_when_empty(self):
+        self.v.facebook_url = "https://www.facebook.com/studyinbhutan/videos/1234567890"
+        self.v.show_on_website = True
+        self.v.save()
+        self.assertNotContains(self.client.get("/"), "Video courtesy")
+        self.v.courtesy = "Royal University of Bhutan"
+        self.v.save()
+        self.assertContains(self.client.get("/"), "Video courtesy: Royal University of Bhutan")
+
+    def test_channel_link(self):
+        from django.core.exceptions import ValidationError
+        from core.models import clean_youtube_channel_url
+        self.assertEqual(clean_youtube_channel_url("https://m.youtube.com/@SamtseCE/videos"), "https://www.youtube.com/@SamtseCE")
+        self.assertEqual(clean_youtube_channel_url("https://youtube.com/channel/UC123abc"), "https://www.youtube.com/channel/UC123abc")
+        for bad in ("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://evil.example.com/@x", "javascript:alert(1)"):
+            with self.assertRaises(ValueError):
+                clean_youtube_channel_url(bad)
+        self.v.channel_url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+        with self.assertRaises(ValidationError):
+            self.v.full_clean()
+        self.v.facebook_url = "https://www.facebook.com/studyinbhutan/videos/1234567890"
+        self.v.channel_url, self.v.show_on_website = "https://www.youtube.com/@SamtseCE", True
+        self.v.save()
+        r = self.client.get("/")
+        self.assertContains(r, 'class="whyvid-chan" href="https://www.youtube.com/@SamtseCE"')
+        self.assertNotContains(r, "Video courtesy:")
+
+    def test_admin_saves_youtube(self):
+        from django.contrib.auth.models import User
+        User.objects.create_superuser("boss", "boss@example.com", "a-long-password-123")
+        self.client.login(username="boss", password="a-long-password-123")
+        url = reverse("admin:core_homevideo_change", args=[self.v.pk])
+        self.assertContains(self.client.get(url), "YouTube video link")
+        r = self.client.post(url, {"source": "youtube", "youtube_url": "https://www.youtube.com/@x", "title": "T", "show_on_website": "on"})
+        self.assertContains(r, "This is not a video link")
+        r = self.client.post(url, {"source": "youtube", "youtube_url": "https://youtu.be/dQw4w9WgXcQ", "title": "T",
+                                   "courtesy": "CST", "show_on_website": "on"})
+        self.assertEqual(r.status_code, 302)
+        self.v.refresh_from_db()
+        self.assertEqual((self.v.source, self.v.youtube_url, self.v.courtesy), ("youtube", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "CST"))
+
+
 class HomeVideoUploadTests(TestCase):
     """The other source (both kept): an uploaded MP4/WebM in our own player, sent in parts (Range)."""
 

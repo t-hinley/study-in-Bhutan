@@ -691,7 +691,7 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .fb-dd select{-webkit-appearance:none;-moz-appearance:none;appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%237A1E2C' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/14px 14px!important;padding-right:34px!important;cursor:pointer}
 /* Home page video, "Play from": two option cards (Uploaded video / Facebook link), the chosen one maroon-edged with a
    tick; the boxes of the other one are dimmed but stay usable (both are kept, decided). */
-.hv-src{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 18px}
+.hv-src{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 18px}
 .hv-opt{position:relative;display:flex;gap:12px;align-items:center;padding:14px 44px 14px 14px;border:1.5px solid #EADBD2;border-radius:14px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
 .hv-opt:hover{border-color:#D9BFB2}
 .hv-opt input{position:absolute;opacity:0;pointer-events:none}
