@@ -500,6 +500,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   `content.SOCIAL` from `.env` SOCIAL_FACEBOOK / SOCIAL_INSTAGRAM / SOCIAL_TIKTOK / SOCIAL_YOUTUBE (https addresses only)
   and SOCIAL_WHATSAPP (a number, linked as wa.me); new tab; only those set are shown, none set = no "Follow us") with saffron headings and icons; links without underline until hovered; a
   bottom bar with the copyright ("© <year> Study in Bhutan"; no "Not an official ..." line, removed, decided), Privacy and Back to top.
+- College link icons (design A, decided December 2026): "What you can study", "Explore programs on the <label> website" and the college cards' "Programs on the <label> website" have their arrow in a small round badge (`.bico-b`; see-through white on a filled button, yellow on a white button and on card links; a diagonal arrow for the outside links instead of the box-and-arrow icon, a down arrow for "What you can study", `.bico-down`).
 - Buttons and links (decided, like SD Education): `.btn` 12px corners, soft shadow, lifts on hover, optional arrow
   icon `.bico` that nudges right; `.btn.alt` white outlined, `.btn.saf` saffron (on maroon); links maroon with an
   offset underline; breadcrumbs muted, no underline, current page bold.

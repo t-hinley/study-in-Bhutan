@@ -33,6 +33,13 @@ a:hover{color:#061a2e;text-decoration-thickness:2px}
 /* Arrow or new-tab icon inside a button (as on SD Education); it nudges right on hover. */
 .bico{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .btn:hover .bico{transform:translateX(3px)}
+/* College links (decided December 2026, design A): the arrow in a small round badge: see-through white on a filled button,
+   yellow on a white button and on the college cards' "Programs on the ... website" links; the outward arrow nudges up-right. */
+.bico-b{box-sizing:content-box;width:13px;height:13px;padding:5px;border-radius:50%;background:rgba(255,255,255,.22);transition:transform .15s,background-color .15s}
+.btn.alt .bico-b,.iweb .bico-b{background:var(--saf);color:#0a2642}
+.iweb .bico.bico-b{width:13px;height:13px;vertical-align:-6px}
+.btn:hover .bico-b,.iweb:hover .bico-b{transform:translate(2px,-2px)}
+.btn:hover .bico-down{transform:translateY(3px)}
 .btn.sm{min-height:38px;padding:0 14px;font-size:15px;margin:0;border-radius:10px;gap:6px}
 .btn.sm .bico{width:15px;height:15px}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
