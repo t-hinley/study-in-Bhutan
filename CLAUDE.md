@@ -92,8 +92,10 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   form and `data-search-enter`), Scholarships & the education system, Educational tours; "Useful information"
   (`content.USEFUL`, `.guse-*`, round icons; only pages on the website, plus How to apply and Cost of living which are
   built in); then Why choose Bhutan, Choose a study area, How applying works, Living in Bhutan as before; then
-  "Information for everyone" (`.gaud-*`: Students, Institutions & agents, Tour & exchange groups), "Institutions in
-  Bhutan" (round logos of the colleges shown on the website, `.gprt-*`), the FAQ, a navy "Partner with Study in Bhutan"
+  "Information for everyone" (`.gaud-*`: Students, Institutions & agents, Tour & exchange groups), "Colleges in
+  Bhutan" (renamed from Institutions in Bhutan, no "Where you can study" label above it, decided December 2026; round
+  logos of the colleges shown on the website, not a university that runs colleges, e.g. RUB (decided December 2026),
+  `.gprt-*`), the FAQ, a navy "Partner with Study in Bhutan"
   band (`.gpband`) and the closing orange band. Line icons: `content.GATE_ICONS` (`gate_icon` filter).
 - News & events and student stories (stage 5, built December 2026; migration 0035). `NewsItem` (admin "News & events",
   `NewsItemAdmin`, card page `admin/core/newsitem/change_form.html`: What it is News / Event, Show from, Title, Short

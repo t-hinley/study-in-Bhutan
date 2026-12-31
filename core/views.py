@@ -51,7 +51,9 @@ def _gateway():
         url = (page_url(slug) if slug else "") or (target(fallback) if fallback else "")
         if url:
             useful.append({"label": label, "url": url, "icon": content.GATE_ICONS[icon]})
-    partners = list(Institution.objects.filter(show_on_website=True).order_by("parent_id", "sort_order", "name"))
+    # Colleges only: a university that runs colleges (e.g. RUB) is left out (decided December 2026).
+    partners = list(Institution.objects.filter(show_on_website=True, colleges__isnull=True).distinct()
+                    .order_by("parent_id", "sort_order", "name"))
     from .models import NewsItem, StudentStory
     return {"pillars": pillars, "useful": useful, "partners": partners,
             "home_news": NewsItem.objects.news()[:3], "home_events": NewsItem.objects.upcoming_events()[:3],

@@ -147,7 +147,7 @@ the colleges shown on the website), then "Partner with Study in Bhutan".{% endco
 </div></section>
 
 {% if partners %}<section class="band soft gprt" aria-labelledby="gprt-h"><div class="wrap">
-  <div class="hd gcenter"><p class="kicker">Where you can study</p><h2 id="gprt-h">Institutions in Bhutan</h2></div>
+  <div class="hd gcenter"><h2 id="gprt-h">Colleges in Bhutan</h2></div>
   <ul class="gprt-row">{% for i in partners %}
     <li><a href="{{ i.get_absolute_url }}" title="{{ i.name }}">{% include "core/_logo.html" with i=i cls="gprt-logo" lazy=1 %}<span class="sr-only">{{ i.name }}</span></a></li>{% endfor %}
   </ul>

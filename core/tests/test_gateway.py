@@ -81,3 +81,19 @@ class GatewayHomeTests(TestCase):
         self.assertIn("Cost of living", html)  # built-in, always there
         self.assertNotIn(">Insurance</a>", html)  # page not written yet
         self.assertIn("Partner with Study in Bhutan", html)
+
+
+class CollegesRowTests(TestCase):
+    def test_colleges_only_no_university(self):
+        from core.models import Institution
+        uni = Institution.objects.create(name="Royal University of Bhutan", short_name="RUB")
+        Institution.objects.create(name="College of Science and Technology", short_name="CST", parent=uni)
+        Institution.objects.create(name="Royal Thimphu College", short_name="RTC")
+        html = self.client.get("/").content.decode()
+        row = html[html.index('id="gprt-h"'):]
+        row = row[:row.index("</section>")]
+        self.assertIn("Colleges in Bhutan", row)
+        self.assertIn("College of Science and Technology", row)
+        self.assertIn("Royal Thimphu College", row)  # a stand-alone college stays
+        self.assertNotIn("Royal University of Bhutan", row)
+        self.assertNotIn("Where you can study", row)
