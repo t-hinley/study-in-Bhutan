@@ -846,3 +846,10 @@ button.eq-qbtn{font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .sib-hint{display:block;margin-top:2px;color:#8a7a74;font-size:13px}
 @media(max-width:900px){.sib-cards--site{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.sib-cards--site{grid-template-columns:minmax(0,1fr)}}
+/* Dashboard "Top menu" switches (December 2026). */
+.sib-menu{max-width:720px}
+.sib-menu-hd h2{margin:0 0 2px}
+.sib-menu-hd p{margin:0 0 12px;color:#8a7a74;font-size:14px}
+.sib-menu .ia-switch span small{display:block;margin-top:2px;font-weight:400;font-size:13px;color:#8a7a74}
+.sib-menu .ia-switch:has(input:disabled){cursor:default;opacity:.7}
+.sib-menu-save{margin-top:10px}

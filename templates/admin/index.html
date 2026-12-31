@@ -7,5 +7,16 @@ part of the website with how many are shown, each linking to its list when the p
 <div class="sib-cards sib-cards--site">
   {% for c in cards %}{% if c.url %}<a class="sib-card" href="{{ c.url }}">{% else %}<div class="sib-card">{% endif %}<span class="sib-ico">{{ c.icon|safe }}</span><b>{{ c.n }}</b><span>{{ c.label }}</span><small class="sib-hint">{{ c.hint }}</small>{% if c.url %}</a>{% else %}</div>{% endif %}{% endfor %}
 </div>
+{% if menu_view %}
+{% comment %}Top menu switches (December 2026, decided): Partner with us on or off, saved as soon as it is switched
+(admin_ui.js data-autosubmit; without JavaScript the Save button stays).{% endcomment %}
+<section class="sib-panel sib-menu">
+  <div class="sib-menu-hd"><h2>Top menu</h2><p>Show or hide a menu item on the website. Its page still opens by its address.</p></div>
+  <form method="post" action="{% url 'admin:menu_switch' %}" data-autosubmit>{% csrf_token %}
+    <label class="ia-switch" for="sw-partner"><span>Partner with us<small>In the top menu, the footer and the top strip ("For institutions &amp; agents")</small></span><input type="checkbox" id="sw-partner" name="show_partner"{% if menu_setting.show_partner %} checked{% endif %}{% if not menu_edit %} disabled{% endif %}><i aria-hidden="true"></i></label>
+    {% if menu_edit %}<button class="button sib-menu-save" type="submit" data-autosubmit-btn>Save</button>{% endif %}
+  </form>
+</section>
+{% endif %}
 {% endblock %}
 {% block sidebar %}{% endblock %}

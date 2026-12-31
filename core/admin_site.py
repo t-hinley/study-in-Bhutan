@@ -60,6 +60,7 @@ class SiteAdmin(admin.AdminSite):
     def get_urls(self):
         return [path("profile/", self.admin_view(self.profile_view), name="profile"),
                 path("reports/", self.admin_view(self.reports_view), name="reports"),
+                path("menu-switch/", self.admin_view(self.menu_switch_view), name="menu_switch"),
                 path("two-step/", self._page("verify", signed_in=False), name="two_step"),
                 path("two-step/setup/", self._page("setup", signed_in=False), name="two_step_setup"),
                 path("two-step/backup-codes/", self._page("codes"), name="two_step_codes"),
@@ -185,10 +186,30 @@ class SiteAdmin(admin.AdminSite):
         rest = items(self.CONTENT) + items(self.SETTINGS) + items([k for k in found if k not in known])
         return {"main": main, "rest": rest}
 
+    def menu_switch_view(self, request):
+        """The dashboard's "Top menu" switch (December 2026, decided): Partner with us on or off. Administrators, and
+        staff with "Top menu" access Edit; POST only."""
+        from django.contrib import messages
+        from django.core.exceptions import PermissionDenied
+        from django.http import HttpResponseNotAllowed
+        from django.shortcuts import redirect
+
+        from .models import MenuSetting
+        if request.method != "POST":
+            return HttpResponseNotAllowed(["POST"])
+        if not request.user.has_perm("core.change_menusetting"):
+            raise PermissionDenied
+        row = MenuSetting.objects.first() or MenuSetting()
+        row.show_partner = request.POST.get("show_partner") == "on"
+        row.save()
+        messages.success(request, "Partner with us is now " + ("shown in" if row.show_partner else "hidden from")
+                         + " the menu.")
+        return redirect("admin:index")
+
     def index(self, request, extra_context=None):
         """Dashboard (December 2026, decided: the website collects no enquiries, so no enquiry cards or lists): what is
         on the website, a card each, linking to its list for staff who can open it."""
-        from .models import Faq, InfoPage, Institution, NewsItem, Offering, StudentStory
+        from .models import Faq, InfoPage, Institution, MenuSetting, NewsItem, Offering, StudentStory
         user = request.user
 
         def link(model):
@@ -209,5 +230,8 @@ class SiteAdmin(admin.AdminSite):
         ]
         extra_context = {**(extra_context or {}),
                          "cards": [{"label": a, "n": n, "url": u, "icon": icon(i, 22), "hint": h}
-                                   for a, n, u, i, h in cards]}
+                                   for a, n, u, i, h in cards],
+                         "menu_view": user.has_perm("core.view_menusetting") or user.has_perm("core.change_menusetting"),
+                         "menu_edit": user.has_perm("core.change_menusetting"),
+                         "menu_setting": MenuSetting.current()}
         return super().index(request, extra_context)

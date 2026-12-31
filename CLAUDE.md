@@ -434,6 +434,13 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   News & events, Student stories, FAQs (no enquiry cards, Latest enquiries, counsellor dashboard or Airtable card).
   Enquiries already received stay in the database and their admin pages still open by address. The notes below on
   the dashboard, Reports and the enquiry pages describe the old admin.
+  Under the cards a "Top menu" panel (December 2026, decided) with a "Partner with us" switch (`MenuSetting.show_partner`,
+  one row made by migration 0038; not in the sidebar): saved as soon as it is switched (`admin_ui.js` `data-autosubmit`,
+  POST to `<admin>/menu-switch/`, `SiteAdmin.menu_switch_view`; without JavaScript a Save button), shown to administrators
+  and staff with access row "Top menu" (View sees it greyed out, Edit can switch it). Off: Partner with us is left out of
+  the top menu, folded menu and footer Explore (`menu.hidden_sections()`), and the top strip's "For institutions &
+  agents" link goes (`partner_menu` in the context processor); its page `/partner-with-us/`, its information pages and
+  the home page's partner band, pill and card stay.
 - (Old) Admin dashboard (`SiteAdmin.index`, `admin/index.html`): administrators, and staff with Colleges access,
   see the site overview (enquiry cards, Colleges, Study areas on the website, Latest enquiries). Counsellors (enquiry
   access only) get their own (decided: no program or college cards): four cards with a coloured edge and a hint (My
