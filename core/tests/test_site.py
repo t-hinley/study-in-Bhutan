@@ -141,7 +141,7 @@ class SiteTests(TestCase):
         boss = User.objects.create_superuser("boss", "boss@example.com", "a-long-password-1")
         self.client.force_login(boss)
         Enquiry.objects.create(full_name="Ana Ruiz", email="ana@example.com", residence="ES", phone="+34612345678")
-        self.assertContains(self.client.get(reverse("admin:index")), "Ana Ruiz")
+        self.assertNotContains(self.client.get(reverse("admin:index")), "Ana Ruiz")  # no enquiries on the dashboard
         e = Enquiry.objects.get()
         self.assertEqual(self.client.get(reverse("admin:core_enquiry_change", args=[e.pk])).status_code, 200)
         for name in ("institution", "faq", "costitem"):
@@ -285,7 +285,7 @@ class ProgramsOutOfAdminTests(TestCase):
         r = self.client.get(reverse("admin:index"))
         self.assertNotContains(r, "/adm/core/program/")
         self.assertNotContains(r, "Programs on the website")
-        self.assertContains(r, "Study areas on the website")
+        self.assertContains(r, "Study areas")
         from core.user_admin import AREAS
         self.assertNotIn("program", [a[0] for a in AREAS])
 
@@ -835,24 +835,22 @@ class CounsellorDashboardTests(TestCase):
         Enquiry.objects.create(full_name="Waiting Student", **base)
         Enquiry.objects.create(full_name="Done Student", assigned_to=self.c, status=Enquiry.ENROLLED, **base)
 
-    def test_counsellor_sees_own_work(self):
-        self.client.login(username="coun", password="a-long-password-123")
-        r = self.client.get(reverse("admin:index"))
-        self.assertContains(r, "My students")
-        self.assertContains(r, "Waiting for a counsellor")
-        self.assertContains(r, "Mine Student")
-        self.assertContains(r, "Waiting Student")
-        self.assertNotContains(r, "Study areas on the website")
-        self.assertNotContains(r, "Colleges</span>")
-        self.assertEqual(r.context["stages"][-2]["n"], 1)  # one enrolled
-
-    def test_admin_keeps_site_overview(self):
+    def test_dashboard_has_no_enquiry_cards(self):
+        """December 2026, decided: the website collects no enquiries, so the dashboard shows website content only."""
         from django.contrib.auth.models import User
-        User.objects.create_superuser("boss", "boss@example.com", "a-long-password-123")
-        self.client.login(username="boss", password="a-long-password-123")
-        r = self.client.get(reverse("admin:index"))
-        self.assertContains(r, "Study areas on the website")
-        self.assertNotContains(r, "My students")
+        for who in ("coun", "boss"):
+            if who == "boss":
+                User.objects.create_superuser("boss", "boss@example.com", "a-long-password-123")
+            self.client.login(username=who, password="a-long-password-123")
+            r = self.client.get(reverse("admin:index")).content.decode()
+            for gone in ("My students", "Waiting for a counsellor", "Mine Student", "Latest enquiries", "New enquiries"):
+                self.assertNotIn(gone, r)
+        self.assertIn("Student stories", r)
+        self.assertIn("Information pages", r)
+        nav = r[r.index('class="sd-side'):] if 'class="sd-side' in r else r
+        self.assertNotIn(">Enquiries<", nav)
+        self.assertNotIn(">Reports<", nav)
+        self.assertNotIn(">Report downloads<", nav)
 
 
 class StageTakesOnTests(TestCase):
@@ -963,7 +961,6 @@ class HandoverTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.as_(self.b)
         self.assertContains(self.client.get(reverse("admin:core_enquiry_change", args=[self.e.pk])), "would like you to look after")
-        self.assertContains(self.client.get(reverse("admin:index")), "Offered to you")
         self.client.post(self.url, {"action": "accept"})
         self.e.refresh_from_db()
         self.assertEqual((self.e.assigned_to, self.e.handover_to), (self.b, None))

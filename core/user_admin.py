@@ -53,7 +53,6 @@ AREAS = [
     ("homepromo", "Home page promotion", ("view", "change")),
 ]
 ACCESS_GROUPS = [
-    ("Students", ["enquiry"]),
     ("Colleges", ["institution"]),
     ("Website pages", ["infopage", "newsitem", "newsphoto", "studentstory", "faq", "menulink", "costitem", "homeslide", "homevideo", "homepromo", "studyareaphoto", "intlphoto"]),
 ]
