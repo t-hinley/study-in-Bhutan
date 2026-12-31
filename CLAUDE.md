@@ -123,7 +123,8 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   name, From, studies and college) and `/student-stories/<page address>/` (`story.html`, `.shero`, `.squote`). Home page
   (before the FAQ, `views._gateway` `home_news`/`home_events`/`home_stories`): "News & events" (two news cards beside
   "Upcoming events"; three cards with no events) and "Student stories" (three cards), each only when there is something
-  to show. Links: top strip "News & events", Why Bhutan menu (Student stories, News & events), footer Popular, sitemap.
+  to show. Links: top strip "News & events", Why Bhutan menu (Student stories only; News & events removed December 2026,
+  decided: it is in the top strip), footer Popular, sitemap.
   Access rows "News & events", "Student stories". Tests: `core/tests/test_news.py`.
 - Top contact strip: "News & events" and "For institutions & agents" (Partner with us) on the right (the line
   "Information for international and Bhutanese students" was removed, December 2026, decided). Header button "Contact us" (was Enquire now). Footer: "Explore" = the six sections, "Popular" = Study
