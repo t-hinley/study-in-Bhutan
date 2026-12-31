@@ -141,7 +141,7 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   fails is skipped); it waits while the tab is hidden or the search card is in use. Without JavaScript, or with no slides, only the first slide shows (no slides = no slideshow code on the page).
 - Hero photo shape (decided, December 2026: photos and videos looked zoomed and soft): laptops and desktops: the hero
   is the picture only, 16:9 of the width (`min-height:min(56.25vw, 100svh - 143px)`, never taller than the screen below
-  the header), the heading at the bottom of the picture (`align-content:end`). The search card is not in the hero
+  the header), the heading near the bottom of the picture (`align-content:end`; moved a little up, December 2026: bottom padding `clamp(64px,9vw,140px)`, was 44-90px). The search card is not in the hero
   (decided, December 2026: it covered the bottom of slides, then sat on a navy strip): it sits under the slideshow, before
   "Why choose Bhutan" (`.hsearch` in `home.html`, a centred white card with a soft shadow). A video keeps its bottom in
   view and the top is trimmed (`.hs-video` `object-position:center bottom`, decided: words along the bottom of a college
