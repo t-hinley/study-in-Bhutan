@@ -901,3 +901,6 @@ nav.top .navdd--faq-top .navdd-menu li:first-child a{color:var(--maroon)}
 .faqsec{scroll-margin-top:110px}.faqsec+.faqsec{margin-top:44px}
 .faqask{margin-top:48px}
 @media(min-width:1241px){nav.top .wrap{column-gap:18px;flex-wrap:nowrap}nav.top .links{column-gap:16px!important}nav.top .logo{flex:none}}
+/* No "See all" in the menu (December 2026, decided): the folded menu has nothing left to show in the box. */
+@media(max-width:1240px){nav.top.has-menu .mega-feat{display:none}}
+.mega-feat p{margin-bottom:0}
