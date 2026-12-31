@@ -346,21 +346,30 @@ details p{margin:8px 0 0}
 .how-kicker{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#b8650f}
 /* How applying works: a timeline (design A, decided December 2026): big round navy icons (yellow symbols) joined by a dashed
    line, the words centred under each, no cards; the last step orange. 2 a row (no line) under 1000px; down the left on phones. */
-.hsteps{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;position:relative}
-.hsteps::before{content:"";position:absolute;top:36px;left:12.5%;right:12.5%;border-top:2px dashed #e7c9b0}
-.hstep{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 6px;text-align:center}
-.hstep-top{display:flex;justify-content:center;margin-bottom:18px;position:relative;z-index:1}
-.hstep-ico{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#0a2642;color:var(--saf);box-shadow:0 0 0 8px var(--saf2),0 10px 22px rgba(10,38,66,.18)}
-.hstep-ico svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.hstep:last-child .hstep-ico{background:#ea5a16;color:#fff}
-.hstep h3{margin:0 0 6px;font-size:21px;line-height:1.2}
-.hstep p{margin:0 auto;max-width:28ch;font-size:15.5px;color:var(--soft);line-height:1.5}
-@media(max-width:1000px){.hsteps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:34px}.hsteps::before{display:none}}
-@media(max-width:600px){.hsteps{grid-template-columns:minmax(0,1fr);row-gap:26px}
-.hsteps::before{display:block;top:28px;bottom:28px;left:36px;right:auto;border-top:0;border-left:2px dashed #e7c9b0}
-.hstep{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:16px;align-items:start;padding:0;text-align:left}
-.hstep-top{grid-row:1/span 2;margin:0}.hstep-ico{width:56px;height:56px;margin:0 8px}.hstep-ico svg{width:24px;height:24px}
-.hstep h3{margin:6px 0 4px}.hstep p{margin:0;max-width:none}}
+/* How applying works, design A (December 2026, from Study in Japan's flowchart): STEP bars opening one at a time. */
+.hsx-intro{margin:8px 0 0;color:var(--soft);font-size:18px}
+.hsx{list-style:none;margin:30px auto 0;padding:0;max-width:900px;display:grid;gap:14px}
+.hsx-st{padding:0;border:0;background:#fff;border-radius:14px;box-shadow:0 4px 14px rgba(16,28,46,.05);overflow:hidden}
+.hsx-st summary{list-style:none;display:grid;grid-template-columns:120px minmax(0,1fr) 40px;align-items:center;padding:18px 24px;background:#f3e6da;font-size:21px;cursor:pointer;transition:background-color .2s}
+.hsx-st summary::-webkit-details-marker{display:none}
+.hsx-st summary:hover{background:#efdccb}
+.hsx-st summary:focus-visible{outline:2px solid var(--maroon);outline-offset:-2px}
+.hsx-no{border-left:4px solid var(--robe);padding-left:14px;font-weight:700;color:var(--maroon);letter-spacing:.5px}
+.hsx-t{text-align:center;font-weight:700;color:var(--maroon)}
+.hsx-st summary i{justify-self:end;display:grid;place-items:center;width:30px;height:30px;color:var(--robe);transition:transform .25s}
+.hsx-st summary i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hsx-st[open] summary i{transform:rotate(180deg)}
+.hsx-body{display:grid;grid-template-columns:88px minmax(0,1fr);gap:22px;align-items:center;padding:24px 34px 28px}
+.hsx-ic{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:#0a2642}
+.hsx-ic svg{width:36px;height:36px;fill:none;stroke:var(--saf);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hsx li:last-child .hsx-ic{background:#ea5a16}.hsx li:last-child .hsx-ic svg{stroke:#fff}
+.hsx-body p{margin:0;font-size:18px;color:var(--soft);line-height:1.55;max-width:none}
+.hsx-body .btn{margin-top:14px}
+.hsx{interpolate-size:allow-keywords}
+.hsx-st::details-content{height:0;overflow:clip;transition:height .25s ease,content-visibility .25s allow-discrete}
+.hsx-st[open]::details-content{height:auto}
+@media(max-width:640px){.hsx-st summary{grid-template-columns:76px minmax(0,1fr) 30px;padding:14px 14px;font-size:17px}.hsx-no{padding-left:10px}.hsx-t{text-align:left}
+.hsx-body{grid-template-columns:56px minmax(0,1fr);gap:14px;padding:18px 16px 20px}.hsx-ic{width:56px;height:56px}.hsx-ic svg{width:26px;height:26px}.hsx-body p{font-size:16.5px}}
 
 /* ---- Living in Bhutan (home): info cards with icons beside a monthly costs card ---- */
 .lv-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
@@ -905,3 +914,4 @@ nav.top .navdd--faq-top .navdd-menu li:first-child a{color:var(--maroon)}
 .mega-in{grid-template-columns:minmax(0,1fr)}
 .mega-links{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:1240px){nav.top.has-menu .mega-links{display:block}}
+.tstrip-r a:first-child{margin-left:0;padding-left:0;border-left:0}
