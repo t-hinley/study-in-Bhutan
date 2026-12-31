@@ -331,6 +331,13 @@ details p{margin:8px 0 0}
 .lv-costs-h h3{margin:0;font-size:20px;color:#fff}
 .lv-costs-h p{margin:2px 0 0;font-size:14.5px;color:#dbe6f3}
 .lv-ico-w{background:rgba(255,255,255,.14);color:var(--saf)}
+/* Living in Bhutan card icons (design B, decided December 2026): white icons in a coloured circle with a light ring, one
+   colour per card (hostel orange, visa blue, money green). */
+.lv-ico-c{width:54px;height:54px;border-radius:50%;color:#fff;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 0 0 5px var(--ring),0 8px 16px var(--sh);margin:5px}
+.lv-ico-c svg{width:28px;height:28px;stroke-width:1.8}
+.lv-ico--home{--c1:#f27a3a;--c2:#d24a0e;--ring:#fde9dc;--sh:rgba(210,74,14,.25)}
+.lv-ico--visa{--c1:#3f7fd0;--c2:#1d4f94;--ring:#e2ecf9;--sh:rgba(29,79,148,.25)}
+.lv-ico--money{--c1:#2fa564;--c2:#16753f;--ring:#dff3e7;--sh:rgba(22,117,63,.25)}
 .lv-rows{list-style:none;margin:0;padding:6px 22px}
 .lv-rows li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px dashed var(--line);font-size:16px}
 .lv-rows li:last-child{border-bottom:0}

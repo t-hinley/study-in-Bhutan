@@ -376,7 +376,8 @@ Django 5.2 site for international students who want to study in Bhutan. Separate
   (`content.STEPS`; icon by position, no "Step N" pill (removed, decided; the `<ol>` keeps the order), the last icon filled maroon) joined by arrows on wide screens; no buttons
   or text under the steps (decided: "Choose a study area" and "Not sure yet? Ask us" removed). Stacks on phones.
 - Home "Living in Bhutan" (`#living`, `.lv-*`): kicker "Before you arrive", three info cards with icons (Where you
-  live, Student visa, Money) beside a "Rough monthly costs" card (maroon header "Per month, in <currency name>"; "Show in"
+  live, Student visa, Money; icons design B, decided December 2026: a hostel building, a passport with a globe and
+  banknotes, white in a coloured circle with a light ring, orange / blue / green, `.lv-ico-c`, `.lv-ico--home/visa/money`) beside a "Rough monthly costs" card (maroon header "Per month, in <currency name>"; "Show in"
   currency buttons BTN INR BDT NPR USD AUD (`.lv-cur`, the chosen one maroon; no "Show in" label on phones), each
   `CostItem` with its amount as a pill in the chosen currency (every currency is in the page, `views._costs`; `site.js`
   shows one and keeps the choice in localStorage `sib-currency`; without JavaScript Nu. and no buttons); the guide note at
