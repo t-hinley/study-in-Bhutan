@@ -1686,7 +1686,7 @@ class HomeSlideVideoTests(HomeSlideTests):
 
 
 class HomePhotoTests(HomeSlideTests):
-    """The first slide's photo can be replaced (the built-in one is only 1080 × 810); photo sizes are shown."""
+    """The first slide's photo can be replaced (the built-in one is 1536 × 1024); photo sizes are shown."""
 
     def test_first_slide_photo(self):
         import os
@@ -1694,7 +1694,7 @@ class HomePhotoTests(HomeSlideTests):
         lst = self.client.get(reverse("admin:core_homeslide_changelist"))
         self.assertContains(lst, "First slide: the home page's own photo")
         self.assertContains(lst, reverse("admin:core_homeslide_first"))
-        self.assertContains(lst, "1080 × 810")
+        self.assertContains(lst, "1536 × 1024")
         r = self.client.post(reverse("admin:core_homeslide_first"), {"photo": self.png("big.jpg", "JPEG", (1920, 1080))})
         self.assertEqual(r.status_code, 302)
         hp = HomePhoto.current(); path = hp.photo.path
@@ -1707,7 +1707,7 @@ class HomePhotoTests(HomeSlideTests):
         self.assertContains(self.client.get(reverse("admin:core_homeslide_changelist")), "1920 × 1080")
         self.client.post(reverse("admin:core_homeslide_first"), {"photo-clear": "on"})
         self.assertFalse(os.path.exists(path))
-        self.assertContains(self.client.get(reverse("core:home")), 'class="bgimg hs-img is-on" src="/static/images/bhutan-campus.jpg"')
+        self.assertContains(self.client.get(reverse("core:home")), 'class="bgimg hs-img is-on" src="/static/images/bhutan-valley.jpg"')
 
     def test_slide_photo_size_column(self):
         self.add()
