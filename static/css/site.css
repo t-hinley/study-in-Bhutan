@@ -758,10 +758,6 @@ nav.top .links .mega-feat .btn{color:#fff;padding:9px 16px}
 .tstrip-r a{margin-left:18px;padding-left:18px;border-left:1px solid rgba(255,255,255,.5);color:#fff;text-decoration:none}
 .tstrip-r a:hover{text-decoration:underline}
 /* Home: "I am ..." pills under the first slide's line. */
-.hwho{max-width:none!important;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 0!important;font-weight:700;font-size:16px!important}
-.hwho span{color:#fff;margin-right:2px}
-.hwho a{color:#fff;text-decoration:none;border:1.5px solid rgba(255,255,255,.6);background:rgba(10,26,44,.3);padding:6px 14px;white-space:nowrap;border-radius:999px;transition:background .2s,color .2s}
-.hwho a:hover,.hwho a:focus-visible{background:#fff;color:var(--maroon)}
 /* Home: six service cards, overlapping the bottom of the slideshow on wide screens. */
 .gpil-band{position:relative;z-index:2;padding:0 max(5vw,16px)}
 .gpil-band .wrap{padding:0}
@@ -925,3 +921,16 @@ nav.top .navdd--faq-top .navdd-menu li:first-child a{color:var(--maroon)}
 .nhero .pageh{color:#fff;margin:6px 0 10px}.nhero .lead{color:rgba(255,255,255,.92);margin:0}
 .nhero .crumbs a,.nhero .crumbs span{color:rgba(255,255,255,.8)}.nhero .crumbs [aria-current]{color:#fff}
 .nhero .crumbs a:hover{color:#fff}
+
+/* Home header design A (January 2027, from the owner's banner): a dark green shade from the left, the heading,
+   line and button in Source Serif 4, a yellow button; phones: the band under the photo in the same green. */
+.hero{background:#0e3422}
+.hero::after,.hero.has-slides::after{background:linear-gradient(90deg,rgba(14,52,34,.95) 0%,rgba(14,52,34,.86) 22%,rgba(14,52,34,.42) 42%,rgba(14,52,34,0) 60%)!important}
+.hero h1,.hero .hs-h{font-family:'Source Serif 4',Georgia,serif;font-weight:600;letter-spacing:-.01em;text-shadow:0 2px 14px rgba(0,0,0,.3)}
+.hero h1{max-width:none;font-size:clamp(56px,7vw,104px);line-height:1}
+.hero h1 span{display:block}
+.hero .hs-text p{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:clamp(19px,1.8vw,26px);line-height:1.5;max-width:22ch}
+.hero-go{justify-self:start;margin-top:8px;padding:14px 26px;border-radius:10px;background:var(--saf);color:#0a2642;font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:19px;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.22);transition:background-color .15s,transform .15s}
+.hero-go:hover,.hero-go:focus-visible{background:#ffc82e;color:#0a2642;transform:translateY(-2px)}
+.hero-go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:760px),(orientation:portrait) and (max-width:1100px){.hero::after,.hero.has-slides::after{background:linear-gradient(180deg,rgba(14,52,34,0) 62%,#0e3422 100%)!important}.hero h1{font-size:clamp(46px,12vw,64px)}.hero-go{font-size:18px}}

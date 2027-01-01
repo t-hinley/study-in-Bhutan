@@ -43,7 +43,7 @@ thank-you page, "Enquire now" or "Ask our team" describe the old site.
 - Admin: `core/admin_site.py` (sidebar, dashboard, profile, two-step pages), `core/admin.py`, `core/two_step.py`,
   `totp.py`, `backup_codes.py`, `auth_backends.py` (username or email), `security.py` (login pause, form limit).
 - Templates in `templates/` (`base.html`, `core/*`, `admin/*`); CSS `static/css/site.css`,
-  JS `static/js/site.js`. Fonts self-hosted in `static/core/fonts/` (Alegreya Sans, OFL; Cormorant Garamond italic only for the logo's tagline).
+  JS `static/js/site.js`. Fonts self-hosted in `static/core/fonts/` (Alegreya Sans, OFL; Cormorant Garamond italic only for the logo's tagline; Source Serif 4 600 only for the home page header, January 2027).
 
 - Live address: not decided yet (December 2026). The site is installed on the GoDaddy VPS (`/srv/studyinbhutan`,
   service running) but its Nginx file is not switched on, so visitors can't reach it until it has its own domain.
@@ -89,8 +89,13 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   arrive, Accommodation, Transport, Insurance, Study visits, Student exchange, Cultural immersion, Research visits, For
   Bhutanese institutions / education agents / global partners): no facts were written for them; staff write them.
   In the sitemap (`GatewaySitemap`: the six sections and live pages).
-- Home page (`home.html`, `views._gateway`): the first slide has "I am a student / a parent / an institution or agent"
-  pills (`.hwho`: Study, Plan & apply, Partner with us); six service cards overlapping the bottom of the slideshow
+- Home page (`home.html`, `views._gateway`): header design A (January 2027, from the owner's banner, chosen from two
+  mock-ups): the first slide says "Study in Bhutan" (h1, "Bhutan" on its own line), "Explore higher education in the
+  heart of the Himalayas." and a yellow "Explore colleges" button (`.hero-go`, the Study areas page, where the colleges
+  are; not "Universities": Bhutan has one university), all in Source Serif 4 (OFL, self-hosted, 600 only, `fonts.css`,
+  only here: the header's heading, line and button and the slides' headlines `.hs-h`); a dark green shade from the left
+  (#0e3422; phones and upright tablets: the band under the photo in that green); no "I am a student / a parent / an
+  institution or agent" pills (removed with design A); six service cards overlapping the bottom of the slideshow
   (`content.PILLARS`, `.gpil`/`.gpc`: navy icon square with yellow line icon, title, line, Learn more; Visa & immigration
   opens the Visa and immigration page once it is live, else Plan & apply; 3 a row, 2 on tablets, 1 on phones); "Find
   what you need" (`.gfind`): the study area search (moved here from the old `.hsearch` card under the slideshow, same
