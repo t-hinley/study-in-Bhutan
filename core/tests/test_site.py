@@ -1707,7 +1707,7 @@ class HomePhotoTests(HomeSlideTests):
         self.assertContains(self.client.get(reverse("admin:core_homeslide_changelist")), "1920 × 1080")
         self.client.post(reverse("admin:core_homeslide_first"), {"photo-clear": "on"})
         self.assertFalse(os.path.exists(path))
-        self.assertContains(self.client.get(reverse("core:home")), 'class="bgimg hs-img is-on" src="/static/images/bhutan-valley.jpg"')
+        self.assertContains(self.client.get(reverse("core:home")), 'class="bgimg hs-img is-on" src="/static/images/bhutan-lake.jpg"')
 
     def test_slide_photo_size_column(self):
         self.add()

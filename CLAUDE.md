@@ -246,7 +246,8 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   it. The slide page asks for 16:9 photos of at least 1920 × 1080 (2400 × 1350 sharpest) and full HD video, and warns
   when the chosen photo is smaller (`data-photo-small`, `.hsl-small`; it can still be saved).
   Photo and video sizes (decided, December 2026: "quality has not improved"): the built-in first photo
-  (`static/images/bhutan-valley.jpg` since January 2027: the owner's valley photo with a dzong by the river, 1536 × 1024,
+  (`static/images/bhutan-lake.jpg` since January 2027: the owner's photo of a dzong on a lake shore, 1536 × 1024, which
+  replaced their valley photo the same day,
   also the page preview picture `og:image`; the campus photo `bhutan-campus.jpg`, 1080 × 810, stays the default for the
   News & events header and the home promotion) is smaller than 1920 × 1080, so the first slide's photo can be replaced: `HomePhoto` (one
   row, made when first needed, migration 0023; empty = the built-in photo), a "First slide: the home page's own photo"
