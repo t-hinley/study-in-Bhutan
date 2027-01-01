@@ -93,8 +93,10 @@ see "No forms on the website"). Stage 5, News & events and student stories, is b
   mock-ups): the first slide says "Study in Bhutan" (h1, "Bhutan" on its own line), "Explore higher education in the
   heart of the Himalayas." and a yellow "Explore colleges" button (`.hero-go`, the Study areas page, where the colleges
   are; not "Universities": Bhutan has one university), all in Source Serif 4 (OFL, self-hosted, 600 only, `fonts.css`,
-  only here: the header's heading, line and button and the slides' headlines `.hs-h`); a dark green shade from the left
-  (#0e3422; phones and upright tablets: the band under the photo in that green); no "I am a student / a parent / an
+  only here: the header's heading, line and button and the slides' headlines `.hs-h`); no shade over the photo on wide
+  screens (the green shade from the left was removed, January 2027, the owner: "remove the navy like blur behind the
+  text"; a soft text shadow keeps the words readable); phones and upright tablets: the photo fades into a dark green
+  band (#0e3422) with the words under it; no "I am a student / a parent / an
   institution or agent" pills (removed with design A); six service cards overlapping the bottom of the slideshow
   (`content.PILLARS`, `.gpil`/`.gpc`: navy icon square with yellow line icon, title, line, Learn more; Visa & immigration
   opens the Visa and immigration page once it is live, else Plan & apply; 3 a row, 2 on tablets, 1 on phones); "Find
