@@ -1,19 +1,21 @@
 {% extends "base.html" %}{% load static %}
 {% block content %}
-{% comment %}Home photo slideshow (design B, decided): the first slide is the home page's own photo and heading; then the
+{% comment %}Header design A (January 2027, from the owner's banner): a dark green shade on the left, "Study in Bhutan"
+and a line in Source Serif 4, a yellow "Explore colleges" button (Study areas page); no "I am ..." pills (removed).
+Home photo slideshow (design B, decided): the first slide is the home page's own photo and heading; then the
 admin's "Home page slides" (a college or a promotion: a photo or a short video, small label, headline; no buttons,
 decided). A video slide plays muted from the start and moves on when it ends (at most 30 seconds). It changes by
 itself every 3 seconds (a video slide when its video ends) (site.js data-hero-slides, no arrows or dots, decided); the search box stays. Without JavaScript
 only the first slide shows (with reduced motion too it runs, decided); later photos load one slide ahead.{% endcomment %}
 <header class="hero{% if slides %} has-slides{% endif %}" id="top"{% if slides %} data-hero-slides{% endif %}>
-  <img class="bgimg hs-img is-on{% if home_photo.photo %} hs-photo{% endif %}" src="{% if home_photo.photo %}{{ home_photo.photo_url }}{% else %}{% static 'images/bhutan-valley.jpg' %}{% endif %}" alt="{% if not home_photo.photo %}A dzong beside a river in a green valley below forested mountains in Bhutan{% endif %}">
+  <img class="bgimg hs-img is-on{% if home_photo.photo %} hs-photo{% else %} hs-default{% endif %}" src="{% if home_photo.photo %}{{ home_photo.photo_url }}{% else %}{% static 'images/bhutan-lake.jpg' %}{% endif %}" alt="{% if not home_photo.photo %}A dzong on the shore of a lake below forested mountains in Bhutan{% endif %}">
   {% for s in slides %}{% if s.video %}<video class="bgimg hs-img hs-photo hs-video" muted playsinline preload="none" data-src="{{ s.video_url }}"{% if s.photo %} data-poster="{{ s.photo_url }}"{% endif %} aria-hidden="true"></video>{% else %}<img class="bgimg hs-img hs-photo" data-src="{{ s.photo_url }}" alt="">{% endif %}
   {% endfor %}<div class="in">
     <div class="hs-texts">
       <div class="hs-text is-on">
-        <h1>Study where the mountains teach too</h1>
-        <p>Everything you need to know about studying in Bhutan, for international and Bhutanese students: colleges, study areas, applying and life in Thimphu, Paro or beyond.</p>
-        <p class="hwho"><span>I am</span><a href="{% url 'core:section' 'study' %}">a student</a><a href="{% url 'core:section' 'plan-and-apply' %}">a parent</a><a href="{% url 'core:section' 'partner-with-us' %}">an institution or agent</a></p>
+        <h1>Study in <span>Bhutan</span></h1>
+        <p>Explore higher education in the heart of the Himalayas.</p>
+        <a class="hero-go" href="{% url 'core:programs' %}">Explore colleges</a>
       </div>{% for s in slides %}
       <div class="hs-text" aria-hidden="true">{% if s.show_text %}
         <span class="hs-pill">{% if s.kind == "college" %}{% include "core/_logo.html" with i=s.institution cls="hs-logo" %}{% else %}<span class="hs-star" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>{% endif %}{{ s.pill }}</span>

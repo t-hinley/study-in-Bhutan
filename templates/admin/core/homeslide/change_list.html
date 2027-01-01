@@ -1,10 +1,10 @@
 {% extends "admin/filterbar_change_list.html" %}
 {% comment %}Home page slides list, with the first slide on top: the home page's own photo, its size, and "Change photo"
-(HomeSlideAdmin.first_slide_view). The built-in valley photo is 1536 × 1024 pixels, under 1920 × 1080, so it gets the small-photo note.{% endcomment %}
+(HomeSlideAdmin.first_slide_view). The built-in lake photo is 1536 × 1024 pixels, under 1920 × 1080, so it gets the small-photo note.{% endcomment %}
 {% load static %}
 {% block search %}
 <div class="hsl-first">
-  <img src="{% if home_photo.photo %}{{ home_photo.photo_url }}{% else %}{% static 'images/bhutan-valley.jpg' %}{% endif %}" alt="">
+  <img src="{% if home_photo.photo %}{{ home_photo.photo_url }}{% else %}{% static 'images/bhutan-lake.jpg' %}{% endif %}" alt="">
   <div class="hsl-first-txt">
     <b>First slide: the home page's own photo</b>
     <span>{% if home_photo.photo %}Your photo{% else %}The built-in campus photo{% endif %}, <span class="sd-pill sd-pill--{% if home_photo_ok %}ok{% else %}warn{% endif %}">{{ home_photo_size.0 }} × {{ home_photo_size.1 }}</span>{% if not home_photo_ok %} smaller than 1920 × 1080, so it looks soft on large screens.{% endif %}</span>

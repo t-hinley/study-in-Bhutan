@@ -1568,7 +1568,10 @@ class HomeSlideTests(LogoTests):
     def test_no_slides_keeps_the_still_home_page(self):
         r = self.client.get(reverse("core:home"))
         self.assertNotContains(r, "data-hero-slides")
-        self.assertContains(r, "Study where the mountains teach too")
+        self.assertContains(r, "Study in <span>Bhutan</span>")  # header design A (January 2027)
+        self.assertContains(r, "Explore higher education in the heart of the Himalayas.")
+        self.assertContains(r, 'class="hero-go" href="/programs/">Explore colleges</a>')
+        self.assertNotContains(r, 'class="hwho"')
 
     def test_college_and_promo_slides_on_home_page(self):
         from core.models import HomeSlide
@@ -1707,7 +1710,7 @@ class HomePhotoTests(HomeSlideTests):
         self.assertContains(self.client.get(reverse("admin:core_homeslide_changelist")), "1920 × 1080")
         self.client.post(reverse("admin:core_homeslide_first"), {"photo-clear": "on"})
         self.assertFalse(os.path.exists(path))
-        self.assertContains(self.client.get(reverse("core:home")), 'class="bgimg hs-img is-on" src="/static/images/bhutan-valley.jpg"')
+        self.assertContains(self.client.get(reverse("core:home")), 'class="bgimg hs-img is-on hs-default" src="/static/images/bhutan-lake.jpg"')
 
     def test_slide_photo_size_column(self):
         self.add()

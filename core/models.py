@@ -831,7 +831,7 @@ def _remove_photo_of_deleted_slide(sender, instance, **kwargs):
 class HomePhoto(models.Model):
     """The first slide's photo, behind the home page's own heading and line (decided, December 2026: the built-in
     campus photo is only 1080 × 810 pixels and looks soft on laptops). One row, made when first needed; empty = the
-    built-in photo `static/images/bhutan-valley.jpg` (the valley photo, January 2027; was `bhutan-campus.jpg`). Changed from the Home page slides list ("First slide")."""
+    built-in photo `static/images/bhutan-lake.jpg` (the lake photo, January 2027; before it the valley photo, then `bhutan-campus.jpg`). Changed from the Home page slides list ("First slide")."""
     photo = models.ImageField(upload_to=slide_photo_path, blank=True, validators=[validate_photo])
     updated_at = models.DateTimeField(auto_now=True)
 
