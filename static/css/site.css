@@ -699,6 +699,8 @@ a:hover{color:#d24a0e}
    the top is trimmed instead. A slide with its words switched off has no dark shading over it (`is-plain`, site.js); on
    phones and upright tablets, where the words sit under the picture, the home page's own heading shows instead. */
 .hero .hs-video{object-position:center bottom}
+/* The built-in home photo (the lake photo, January 2027): more mountains and sky, less water, like the owner's banner. */
+.hero .hs-default{object-position:center 20%}
 .hero::after{transition:opacity .9s ease}
 .hero.is-plain::after{opacity:0}
 /* Laptops and desktops: the hero is the picture only, 16:9 of the width (never taller than the screen below the
