@@ -630,7 +630,7 @@ class HomeSlideAdmin(FilterBarMixin, admin.ModelAdmin):
         from .models import photo_size
         hp = HomePhoto.current()
         size = photo_size(hp.photo) if hp else None
-        extra = {"home_photo": hp, "home_photo_size": size or (1080, 810),
+        extra = {"home_photo": hp, "home_photo_size": size or (1536, 1024),
                  "home_photo_ok": bool(size and size[0] >= 1920 and size[1] >= 1080),
                  "can_change_first": self.has_change_permission(request)}
         return super().changelist_view(request, {**(extra_context or {}), **extra})

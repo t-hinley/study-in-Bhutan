@@ -10,9 +10,9 @@ and the small-photo note through data-photo-editor and data-slide-form in admin_
   <div class="ia-main">
     <section class="ia-card" data-photo-editor>
       <h2 class="ia-h"><span class="ia-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span>Photo behind the home page's heading</h2>
-      <p class="ia-note">The first thing visitors see, behind "Study in Bhutan" and the search box. Empty: the built-in campus photo (1080 × 810 pixels, a little soft on large screens).</p>
+      <p class="ia-note">The first thing visitors see, behind "Study in Bhutan" and the search box. Empty: the built-in valley photo (1536 × 1024 pixels, a little soft on very large screens).</p>
       <div class="hsl-prev has-photo" data-photo-prev>
-        <img src="{% if hp.photo %}{{ hp.photo_url }}{% else %}{% static 'images/bhutan-campus.jpg' %}{% endif %}" alt="" data-photo-img>
+        <img src="{% if hp.photo %}{{ hp.photo_url }}{% else %}{% static 'images/bhutan-valley.jpg' %}{% endif %}" alt="" data-photo-img>
       </div>
       <div class="ia-field{% if form.photo.errors %} has-error{% endif %}">
         <label for="id_photo">Photo</label>
